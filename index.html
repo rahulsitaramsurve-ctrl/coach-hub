@@ -2,452 +2,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
-  <title>Coach Hub</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Coach Hub</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #101010;
-      color: #ffffff;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 650px;
-      margin: 40px auto;
-    }
-
-    .logo {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .logo span {
-      color: #f4c542;
-    }
-
-    .subtitle {
-      color: #999;
-      margin-bottom: 30px;
-    }
-
-    .card {
-      background: #1b1b1b;
-      border: 1px solid #303030;
-      border-radius: 16px;
-      padding: 25px;
-      margin-bottom: 20px;
-    }
-
-    h2 {
-      margin-bottom: 20px;
-      font-size: 21px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: #aaa;
-      margin-bottom: 8px;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      border-radius: 9px;
-      border: 1px solid #383838;
-      background: #111;
-      color: white;
-      margin-bottom: 18px;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 9px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .primary {
-      background: #f4c542;
-      color: #111;
-    }
-
-    .secondary {
-      background: #303030;
-      color: white;
-    }
-
-    .text-button {
-      background: transparent;
-      color: #f4c542;
-      margin-top: 15px;
-    }
-
-    .message {
-      color: #f4c542;
-      font-size: 14px;
-      margin-top: 15px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .dashboard-title {
-      font-size: 25px;
-      margin-bottom: 10px;
-    }
-
-    .role {
-      color: #f4c542;
-      text-transform: uppercase;
-      font-size: 12px;
-      letter-spacing: 2px;
-      margin-bottom: 25px;
-    }
-
-    .feature {
-      background: #252525;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 12px;
-    }
-
-    .feature h3 {
-      margin-bottom: 7px;
-      font-size: 16px;
-    }
-
-    .feature p {
-      color: #999;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .small {
-      color: #777;
-      font-size: 12px;
-      margin-top: 20px;
-      line-height: 1.5;
-    }
-  </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101010;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:22px}
+.container{max-width:600px;margin:40px auto}
+.logo{font-size:30px;font-weight:850;margin-bottom:8px}
+.gold{color:#f4c542}
+.subtitle{color:#999;margin-bottom:30px}
+.card{background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:25px;margin-bottom:18px}
+h2{margin-bottom:22px}
+label{display:block;color:#aaa;font-size:14px;margin-bottom:8px}
+input{width:100%;padding:15px;margin-bottom:18px;background:#111;border:1px solid #444;border-radius:9px;color:white;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:9px;font-size:16px;font-weight:700;margin-top:9px;cursor:pointer}
+.primary{background:#f4c542;color:#111}
+.secondary{background:#333;color:white}
+.link{background:transparent;color:#f4c542}
+.message{font-size:14px;color:#f4c542;line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
+.hidden{display:none}
+.feature{background:#252525;padding:17px;border-radius:10px;margin-top:12px}
+.feature h3{font-size:16px;margin-bottom:7px}
+.feature p{font-size:13px;color:#aaa;line-height:1.5}
+.role{color:#f4c542;text-transform:uppercase;letter-spacing:2px;font-size:12px;margin:12px 0 20px}
+.small{font-size:12px;color:#777;line-height:1.5;margin-top:22px}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <div class="logo">COACH <span>HUB</span></div>
+  <div class="logo">COACH <span class="gold">HUB</span></div>
   <p class="subtitle">Your coaching business. One place.</p>
 
-  <!-- LOGIN / REGISTER -->
-  <div id="authSection" class="card">
-
+  <section id="authSection" class="card">
     <h2 id="formTitle">Welcome Back</h2>
 
-    <div id="nameField" class="hidden">
-      <label>Full Name</label>
-      <input id="fullName" type="text" placeholder="Enter your name">
-    </div>
+    <form id="authForm">
+      <div id="nameField" class="hidden">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text" placeholder="Enter your name">
+      </div>
 
-    <label>Email Address</label>
-    <input id="email" type="email" placeholder="you@example.com"
-      autocomplete="email">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" placeholder="you@example.com"
+        autocomplete="email" required>
 
-    <label>Password</label>
-    <input id="password" type="password" placeholder="Enter password"
-      autocomplete="current-password">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter password"
+        autocomplete="current-password" required>
 
-    <button id="mainButton" class="primary" onclick="handleAuth()">
-      Login
-    </button>
+      <button id="mainButton" class="primary" type="submit">Login</button>
+    </form>
 
-    <button id="toggleButton" class="text-button" onclick="toggleMode()">
+    <button id="toggleButton" class="link" type="button">
       Create New Account
     </button>
 
-    <div id="authMessage" class="message"></div>
+    <div id="authMessage" class="message" role="status"></div>
+    <p class="small">Coach Hub • Strength, Performance & Client Management</p>
+  </section>
 
-    <p class="small">
-      Coach Hub • Strength, Performance & Client Management
-    </p>
-
-  </div>
-
-  <!-- DASHBOARD -->
-  <div id="dashboard" class="hidden">
-
+  <section id="dashboard" class="hidden">
     <div class="card">
-      <h1 class="dashboard-title">
-        Welcome, <span id="userName">Coach</span>
-      </h1>
-
-      <div id="userRole" class="role">Loading role...</div>
-
-      <p style="color:#aaa; line-height:1.6">
-        Your coaching workspace is ready.
-      </p>
+      <h2>Welcome, <span id="userName">Coach</span></h2>
+      <div id="userRole" class="role">Loading...</div>
+      <p style="color:#aaa">Your coaching workspace.</p>
     </div>
 
     <div id="coachFeatures" class="hidden">
-
-      <div class="feature">
-        <h3>👥 Client Management</h3>
-        <p>Manage client profiles and coaching details.</p>
-      </div>
-
-      <div class="feature">
-        <h3>📅 Sessions & Attendance</h3>
-        <p>Track sessions, schedules and attendance.</p>
-      </div>
-
-      <div class="feature">
-        <h3>💰 Fees & Payments</h3>
-        <p>Keep track of fees received and outstanding payments.</p>
-      </div>
-
-      <div class="feature">
-        <h3>💪 Workout Plans</h3>
-        <p>Create and manage individual training programs.</p>
-      </div>
-
-      <div class="feature">
-        <h3>🥗 Diet Plans</h3>
-        <p>Manage client nutrition plans.</p>
-      </div>
-
-      <div class="feature">
-        <h3>📈 Progress Tracking</h3>
-        <p>Monitor client progress and measurements.</p>
-      </div>
-
+      <div class="feature"><h3>👥 Client Management</h3><p>Manage client profiles and coaching details.</p></div>
+      <div class="feature"><h3>📅 Sessions & Attendance</h3><p>Track sessions and schedules.</p></div>
+      <div class="feature"><h3>💰 Fees & Payments</h3><p>Track fees and payments.</p></div>
+      <div class="feature"><h3>💪 Workout Plans</h3><p>Manage individual training programs.</p></div>
+      <div class="feature"><h3>🥗 Diet Plans</h3><p>Manage client nutrition plans.</p></div>
+      <div class="feature"><h3>📈 Progress Tracking</h3><p>Monitor client progress.</p></div>
     </div>
 
     <div id="clientFeatures" class="hidden">
-
-      <div class="feature">
-        <h3>My Workout Plan</h3>
-        <p>Your assigned training program will appear here.</p>
-      </div>
-
-      <div class="feature">
-        <h3>My Diet Plan</h3>
-        <p>Your nutrition plan will appear here.</p>
-      </div>
-
-      <div class="feature">
-        <h3>My Progress</h3>
-        <p>Track your fitness progress here.</p>
-      </div>
-
+      <div class="feature"><h3>My Workout Plan</h3><p>Your assigned training program.</p></div>
+      <div class="feature"><h3>My Diet Plan</h3><p>Your nutrition plan.</p></div>
+      <div class="feature"><h3>My Progress</h3><p>Your fitness progress.</p></div>
     </div>
 
     <div id="dashboardMessage" class="message"></div>
+    <button id="logoutButton" class="secondary" type="button">Logout</button>
+  </section>
 
-    <button class="secondary" onclick="logout()">Logout</button>
-
-  </div>
-
+  <div id="systemMessage" class="message"></div>
 </div>
 
-<script>
-  const SUPABASE_URL = "https://uyxfagrzqiqzthrxhfwe.supabase.co";
+<script type="module">
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-  const SUPABASE_KEY =
-    "sb_publishable_QmYK0RYg2JucfrmM_CK2Pw_sJ_LekjI";
+const SUPABASE_URL = "https://uyxfagrzqiqzthrxhfwe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QmYK0RYg2JucfrmM_CK2Pw_sJ_LekjI";
 
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const $ = id => document.getElementById(id);
 
-  let isRegister = false;
+let client;
+let isRegister = false;
 
-  function toggleMode() {
-    isRegister = !isRegister;
+function showMessage(id, message) {
+  $(id).textContent = message;
+}
 
-    document.getElementById("formTitle").textContent =
-      isRegister ? "Create Account" : "Welcome Back";
+function showAuth() {
+  $("authSection").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("coachFeatures").classList.add("hidden");
+  $("clientFeatures").classList.add("hidden");
+}
 
-    document.getElementById("mainButton").textContent =
-      isRegister ? "Register" : "Login";
+function showDashboard() {
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
 
-    document.getElementById("toggleButton").textContent =
-      isRegister ? "Already have an account? Login" :
-      "Create New Account";
+function setLoading(loading) {
+  $("mainButton").disabled = loading;
+  $("mainButton").textContent = loading
+    ? "Please wait..."
+    : isRegister ? "Register" : "Login";
+}
 
-    document.getElementById("nameField").classList.toggle("hidden",
-      !isRegister);
+function toggleMode() {
+  isRegister = !isRegister;
 
-    document.getElementById("authMessage").textContent = "";
+  $("formTitle").textContent =
+    isRegister ? "Create Account" : "Welcome Back";
+
+  $("mainButton").textContent =
+    isRegister ? "Register" : "Login";
+
+  $("toggleButton").textContent =
+    isRegister ? "Already have an account? Login" :
+    "Create New Account";
+
+  $("nameField").classList.toggle("hidden", !isRegister);
+  $("fullName").required = isRegister;
+
+  showMessage("authMessage", "");
+}
+
+async function loadDashboard(user) {
+  showDashboard();
+
+  $("userName").textContent =
+    user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
+
+  $("userRole").textContent = "Loading role...";
+  showMessage("dashboardMessage", "");
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("role, full_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    $("userRole").textContent = "Profile error";
+    showMessage("dashboardMessage", error.message);
+    return;
   }
 
-  async function handleAuth() {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const fullName = document.getElementById("fullName").value.trim();
+  if (!data) {
+    $("userRole").textContent = "Profile missing";
+    showMessage("dashboardMessage",
+      "Your profile was not found. Please contact the administrator.");
+    return;
+  }
 
-    const message = document.getElementById("authMessage");
-    const button = document.getElementById("mainButton");
+  $("userRole").textContent = data.role || "client";
 
-    message.textContent = "";
+  if (data.full_name) {
+    $("userName").textContent = data.full_name;
+  }
 
-    if (!email || !password) {
-      message.textContent = "Please enter email and password.";
-      return;
-    }
+  if (data.role === "coach") {
+    $("coachFeatures").classList.remove("hidden");
+  } else {
+    $("clientFeatures").classList.remove("hidden");
+  }
+}
 
-    if (isRegister && !fullName) {
-      message.textContent = "Please enter your full name.";
-      return;
-    }
+async function handleAuth(event) {
+  event.preventDefault();
 
-    button.disabled = true;
-    button.textContent = "Please wait...";
+  showMessage("authMessage", "");
 
-    try {
-      if (isRegister) {
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: {
-              full_name: fullName
-            }
-          }
-        });
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const fullName = $("fullName").value.trim();
 
-        if (error) throw error;
+  if (isRegister && !fullName) {
+    showMessage("authMessage", "Please enter your full name.");
+    return;
+  }
 
-        if (data.session) {
-          await loadDashboard(data.session.user);
-        } else {
-          message.textContent =
-            "Account created! Check your email to confirm your account, then login.";
+  setLoading(true);
+
+  try {
+    if (isRegister) {
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName }
         }
+      });
 
-      } else {
-        const { data, error } =
-          await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
-          });
+      if (error) throw error;
 
-        if (error) throw error;
-
+      if (data.session) {
         await loadDashboard(data.user);
+      } else {
+        showMessage("authMessage",
+          "Account created. Check your email to confirm your account, then log in.");
       }
-
-    } catch (error) {
-      message.textContent = error.message;
-    }
-
-    button.disabled = false;
-    button.textContent = isRegister ? "Register" : "Login";
-  }
-
-  async function loadDashboard(user) {
-    document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
-
-    document.getElementById("userName").textContent =
-      user.user_metadata?.full_name ||
-      user.email.split("@")[0];
-
-    const roleElement = document.getElementById("userRole");
-    const message = document.getElementById("dashboardMessage");
-
-    roleElement.textContent = "Loading role...";
-    message.textContent = "";
-
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("role, full_name")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error) {
-      roleElement.textContent = "Account";
-      message.textContent =
-        "Could not load profile. Please check your database policies.";
-      return;
-    }
-
-    if (!profile) {
-      roleElement.textContent = "Account";
-      message.textContent =
-        "Your profile is not available yet. Contact your coach or administrator.";
-      return;
-    }
-
-    const role = profile.role;
-
-    roleElement.textContent = role;
-
-    if (profile.full_name) {
-      document.getElementById("userName").textContent =
-        profile.full_name;
-    }
-
-    if (role === "coach") {
-      document.getElementById("coachFeatures")
-        .classList.remove("hidden");
     } else {
-      document.getElementById("clientFeatures")
-        .classList.remove("hidden");
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      await loadDashboard(data.user);
     }
+  } catch (error) {
+    showMessage("authMessage", error.message || "Something went wrong.");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function logout() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    showMessage("dashboardMessage", error.message);
+    return;
   }
 
-  async function logout() {
-    await supabase.auth.signOut();
+  showAuth();
+  showMessage("authMessage", "You have logged out.");
+}
 
-    document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("authSection").classList.remove("hidden");
-    document.getElementById("coachFeatures").classList.add("hidden");
-    document.getElementById("clientFeatures").classList.add("hidden");
+async function startApp() {
+  try {
+    client = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    document.getElementById("authMessage").textContent =
-      "You have logged out.";
-  }
+    $("authForm").addEventListener("submit", handleAuth);
+    $("toggleButton").addEventListener("click", toggleMode);
+    $("logoutButton").addEventListener("click", logout);
 
-  async function checkSession() {
-    const { data } = await supabase.auth.getSession();
+    const { data, error } = await client.auth.getSession();
+
+    if (error) throw error;
 
     if (data.session) {
       await loadDashboard(data.session.user);
     }
+
+  } catch (error) {
+    showMessage("systemMessage",
+      "App loading error: " + (error.message || error));
   }
+}
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      document.getElementById("dashboard").classList.add("hidden");
-      document.getElementById("authSection").classList.remove("hidden");
-    }
-  });
-
-  checkSession();
+startApp();
 </script>
-
 </body>
 </html>
+

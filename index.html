@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>Coach Hub</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#101010;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px}
@@ -19,11 +17,7 @@ body{background:#101010;color:white;font-family:-apple-system,BlinkMacSystemFont
 h2{margin-bottom:18px}
 h3{margin-bottom:10px}
 label{display:block;color:#aaa;font-size:14px;margin-bottom:8px}
-input,select,textarea{
- width:100%;padding:14px;margin-bottom:16px;
- background:#111;border:1px solid #444;border-radius:9px;
- color:white;font-size:16px;font-family:inherit
-}
+input,select,textarea{width:100%;padding:14px;margin-bottom:16px;background:#111;border:1px solid #444;border-radius:9px;color:white;font-size:16px;font-family:inherit}
 textarea{min-height:90px;resize:vertical}
 button{width:100%;padding:15px;border:0;border-radius:9px;font-size:16px;font-weight:700;margin-top:9px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -49,44 +43,38 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .section-heading h2{margin:0}
 .count{color:#aaa;font-size:13px}
 hr{border:0;border-top:1px solid #333;margin:18px 0}
+.package-card{background:#252525;border:1px solid #3a3a3a;border-radius:12px;padding:17px;margin-top:13px}
+.package-card h3{color:#f4c542;font-size:17px}
+.package-info{font-size:13px;color:#bbb;line-height:1.8;overflow-wrap:anywhere}
+.balance{font-size:24px;font-weight:800;margin:12px 0 5px;color:#f4c542}
+.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#333;color:#ddd;font-size:12px;margin-top:8px}
 </style>
 </head>
-
 <body>
 <div class="container">
 
 <div class="logo">COACH <span class="gold">HUB</span></div>
 <p class="subtitle">Your coaching business. One place.</p>
 
-<!-- LOGIN / REGISTER -->
-
 <section id="authSection" class="card">
 <h2 id="formTitle">Welcome Back</h2>
-
 <form id="authForm">
 <div id="nameField" class="hidden">
 <label for="fullName">Full Name</label>
 <input id="fullName" type="text" placeholder="Enter your name">
 </div>
-
 <label for="email">Email Address</label>
 <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-
 <label for="password">Password</label>
 <input id="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
-
 <button id="mainButton" class="primary" type="submit">Login</button>
 </form>
-
 <button id="toggleButton" class="link" type="button">Create New Account</button>
 <div id="authMessage" class="message" role="status"></div>
 <p class="small">Coach Hub • Strength, Performance & Client Management</p>
 </section>
 
-<!-- DASHBOARD -->
-
 <section id="dashboard" class="hidden">
-
 <div class="card">
 <h2>Welcome, <span id="userName">Coach</span></h2>
 <div id="userRole" class="role">Loading...</div>
@@ -94,18 +82,18 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </div>
 
 <div id="coachFeatures" class="hidden">
-
 <button id="openClientsButton" class="feature feature-button" type="button">
-<h3>👥 Client Management</h3>
-<p>Manage client profiles and coaching details.</p>
+<h3>👥 Client Management</h3><p>Manage client profiles and coaching details.</p>
 </button>
-
-<div class="feature"><h3>📅 Sessions & Attendance</h3><p>Track sessions and schedules.</p></div>
-<div class="feature"><h3>💰 Fees & Payments</h3><p>Track fees and payments.</p></div>
+<button id="openPackagesButton" class="feature feature-button" type="button">
+<h3>💰 Monthly Packages</h3><p>Create 12-session packages, track validity and remaining sessions.</p>
+</button>
+<div class="feature"><h3>📅 Sessions & Attendance</h3><p>Coming next: attendance and session deductions.</p></div>
+<div class="feature"><h3>🗓️ Client Timetable</h3><p>Coming next: recurring schedules and appointment bookings.</p></div>
+<div class="feature"><h3>💳 Fees & Payments</h3><p>Coming next: payment history and pending fees.</p></div>
 <div class="feature"><h3>💪 Workout Plans</h3><p>Manage individual training programs.</p></div>
 <div class="feature"><h3>🥗 Diet Plans</h3><p>Manage individual nutrition plans.</p></div>
 <div class="feature"><h3>📈 Progress Tracking</h3><p>Monitor client progress.</p></div>
-
 </div>
 
 <div id="clientFeatures" class="hidden">
@@ -118,86 +106,93 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <button id="logoutButton" class="secondary" type="button">Logout</button>
 </section>
 
-<!-- CLIENT MANAGEMENT -->
-
 <section id="clientManagement" class="hidden">
-
 <div class="card">
 <button id="backDashboardButton" class="secondary" type="button">← Back to Dashboard</button>
-
 <div class="section-heading" style="margin-top:22px">
-<h2>Client Management</h2>
-<span id="clientCount" class="count">0 clients</span>
+<h2>Client Management</h2><span id="clientCount" class="count">0 clients</span>
 </div>
-
 <button id="addClientButton" class="primary" type="button">+ Add New Client</button>
-
 <label for="clientSearch" style="margin-top:22px">Search Clients</label>
 <input id="clientSearch" type="search" placeholder="Search by name, phone or email">
 <div id="clientListMessage" class="message"></div>
 <div id="clientList"></div>
 </div>
 
-<!-- ADD / EDIT CLIENT FORM -->
-
 <div id="clientFormCard" class="card hidden">
 <h2 id="clientFormTitle">Add New Client</h2>
-
 <form id="clientForm">
-
 <label for="clientName">Full Name *</label>
 <input id="clientName" type="text" placeholder="Client full name" required>
-
 <label for="clientPhone">Phone Number</label>
 <input id="clientPhone" type="tel" placeholder="Phone number">
-
 <label for="clientEmail">Email Address</label>
 <input id="clientEmail" type="email" placeholder="Email address">
-
 <label for="clientDob">Date of Birth</label>
 <input id="clientDob" type="date">
-
 <label for="clientGender">Gender</label>
 <select id="clientGender">
-<option value="">Select gender</option>
-<option value="Male">Male</option>
-<option value="Female">Female</option>
-<option value="Other">Other</option>
-<option value="Prefer not to say">Prefer not to say</option>
+<option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
 </select>
-
 <label for="clientHeight">Height (cm)</label>
 <input id="clientHeight" type="number" min="1" max="300" step="0.1" placeholder="e.g. 175">
-
 <label for="clientWeight">Current Weight (kg)</label>
 <input id="clientWeight" type="number" min="1" max="500" step="0.1" placeholder="e.g. 70">
-
 <label for="clientGoal">Fitness Goal</label>
 <textarea id="clientGoal" placeholder="Strength, fat loss, muscle gain, athletic performance..."></textarea>
-
 <label for="clientInjury">Injury / Health Notes</label>
 <textarea id="clientInjury" placeholder="Relevant injuries or coaching considerations..."></textarea>
-
 <button id="saveClientButton" class="primary" type="submit">Save Client</button>
 <button id="cancelClientButton" class="secondary" type="button">Cancel</button>
-
 <div id="clientFormMessage" class="message"></div>
 </form>
 </div>
+</section>
 
+<!-- MONTHLY PACKAGES -->
+<section id="packageManagement" class="hidden">
+<div class="card">
+<button id="backFromPackagesButton" class="secondary" type="button">← Back to Dashboard</button>
+<div class="section-heading" style="margin-top:22px">
+<h2>Monthly Packages</h2>
+</div>
+<p class="client-info">Every package contains exactly 12 sessions. Session balance is calculated from attendance records.</p>
+<button id="newPackageButton" class="primary" type="button">+ Create New Package</button>
+<div id="packageListMessage" class="message"></div>
+<div id="packageList"></div>
+</div>
+
+<div id="packageFormCard" class="card hidden">
+<h2>Create 12-Session Package</h2>
+<form id="packageForm">
+<label for="packageClient">Select Client *</label>
+<select id="packageClient" required>
+<option value="">Choose a client</option>
+</select>
+<label for="packageName">Package Name</label>
+<input id="packageName" type="text" value="12-Session Monthly Package" required>
+<label for="packagePrice">Package Price (₹) *</label>
+<input id="packagePrice" type="number" min="0" step="0.01" placeholder="Enter package price" required>
+<label for="packageStart">Start Date *</label>
+<input id="packageStart" type="date" required>
+<label for="packageExpiry">Expiry Date *</label>
+<input id="packageExpiry" type="date" required>
+<p class="client-info">Total sessions: <strong>12</strong>. The database enforces this limit.</p>
+<button id="savePackageButton" class="primary" type="submit">Create Package</button>
+<button id="cancelPackageButton" class="secondary" type="button">Cancel</button>
+<div id="packageFormMessage" class="message"></div>
+</form>
+</div>
 </section>
 
 <div id="systemMessage" class="message"></div>
-
 </div>
 
 <script type="module">
-import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://uyxfagrzqiqzthrxhfwe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QmYK0RYg2JucfrmM_CK2Pw_sJ_LekjI";
-
 const $ = id => document.getElementById(id);
 
 let client;
@@ -206,449 +201,380 @@ let currentUser = null;
 let currentRole = null;
 let editingClientId = null;
 let allClients = [];
+let allPackages = [];
+let sessionCounts = {};
 
-function showMessage(id, message) {
-  $(id).textContent = message;
+function showMessage(id,message){$(id).textContent=message||"";}
+
+function hideAllSections(){
+  ["authSection","dashboard","clientManagement","packageManagement"].forEach(id=>$(id).classList.add("hidden"));
+}
+function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
+function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}
+
+function setLoading(loading){
+  $("mainButton").disabled=loading;
+  $("mainButton").textContent=loading?"Please wait...":isRegister?"Register":"Login";
 }
 
-function showAuth() {
-  $("authSection").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  $("clientManagement").classList.add("hidden");
+function toggleMode(){
+  isRegister=!isRegister;
+  $("formTitle").textContent=isRegister?"Create Account":"Welcome Back";
+  $("mainButton").textContent=isRegister?"Register":"Login";
+  $("toggleButton").textContent=isRegister?"Already have an account? Login":"Create New Account";
+  $("nameField").classList.toggle("hidden",!isRegister);
+  $("fullName").required=isRegister;
+  showMessage("authMessage","");
 }
 
-function showDashboard() {
-  $("authSection").classList.add("hidden");
-  $("clientManagement").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-}
-
-function setLoading(loading) {
-  $("mainButton").disabled = loading;
-  $("mainButton").textContent = loading
-    ? "Please wait..."
-    : isRegister ? "Register" : "Login";
-}
-
-function toggleMode() {
-  isRegister = !isRegister;
-
-  $("formTitle").textContent =
-    isRegister ? "Create Account" : "Welcome Back";
-
-  $("mainButton").textContent =
-    isRegister ? "Register" : "Login";
-
-  $("toggleButton").textContent =
-    isRegister ? "Already have an account? Login" :
-    "Create New Account";
-
-  $("nameField").classList.toggle("hidden", !isRegister);
-  $("fullName").required = isRegister;
-
-  showMessage("authMessage", "");
-}
-
-async function loadDashboard(user) {
-  currentUser = user;
+async function loadDashboard(user){
+  currentUser=user;
   showDashboard();
-
-  $("userName").textContent =
-    user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
-
-  $("userRole").textContent = "Loading role...";
+  $("userName").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"User";
+  $("userRole").textContent="Loading role...";
   $("coachFeatures").classList.add("hidden");
   $("clientFeatures").classList.add("hidden");
-  showMessage("dashboardMessage", "");
+  showMessage("dashboardMessage","");
 
-  const { data, error } = await client
-    .from("profiles")
-    .select("role, full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  const {data,error}=await client.from("profiles").select("role, full_name").eq("id",user.id).maybeSingle();
+  if(error){$("userRole").textContent="Profile error";showMessage("dashboardMessage",error.message);return;}
+  if(!data){$("userRole").textContent="Profile missing";showMessage("dashboardMessage","Your profile was not found.");return;}
 
-  if (error) {
-    $("userRole").textContent = "Profile error";
-    showMessage("dashboardMessage", error.message);
-    return;
-  }
-
-  if (!data) {
-    $("userRole").textContent = "Profile missing";
-    showMessage("dashboardMessage",
-      "Your profile was not found. Please contact the administrator.");
-    return;
-  }
-
-  currentRole = data.role;
-
-  $("userRole").textContent = data.role || "client";
-
-  if (data.full_name) {
-    $("userName").textContent = data.full_name;
-  }
-
-  if (data.role === "coach") {
-    $("coachFeatures").classList.remove("hidden");
-  } else {
-    $("clientFeatures").classList.remove("hidden");
-  }
+  currentRole=data.role;
+  $("userRole").textContent=data.role||"client";
+  if(data.full_name)$("userName").textContent=data.full_name;
+  if(data.role==="coach")$("coachFeatures").classList.remove("hidden");
+  else $("clientFeatures").classList.remove("hidden");
 }
 
-async function handleAuth(event) {
+async function handleAuth(event){
   event.preventDefault();
-
-  showMessage("authMessage", "");
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const fullName = $("fullName").value.trim();
-
-  if (isRegister && !fullName) {
-    showMessage("authMessage", "Please enter your full name.");
-    return;
-  }
-
+  showMessage("authMessage","");
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const fullName=$("fullName").value.trim();
+  if(isRegister&&!fullName){showMessage("authMessage","Please enter your full name.");return;}
   setLoading(true);
-
-  try {
-    if (isRegister) {
-      const { data, error } = await client.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: fullName } }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        await loadDashboard(data.user);
-      } else {
-        showMessage("authMessage",
-          "Account created. Check your email to confirm your account, then log in.");
-      }
-    } else {
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-
+  try{
+    if(isRegister){
+      const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+      if(error)throw error;
+      if(data.session)await loadDashboard(data.user);
+      else showMessage("authMessage","Account created. Check your email to confirm your account, then log in.");
+    }else{
+      const {data,error}=await client.auth.signInWithPassword({email,password});
+      if(error)throw error;
       await loadDashboard(data.user);
     }
-  } catch (error) {
-    showMessage("authMessage", error.message || "Something went wrong.");
-  } finally {
-    setLoading(false);
-  }
+  }catch(error){showMessage("authMessage",error.message||"Something went wrong.");}
+  finally{setLoading(false);}
 }
 
-async function logout() {
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    showMessage("dashboardMessage", error.message);
-    return;
-  }
-
-  currentUser = null;
-  currentRole = null;
-  showAuth();
-  showMessage("authMessage", "You have logged out.");
+async function logout(){
+  const {error}=await client.auth.signOut();
+  if(error){showMessage("dashboardMessage",error.message);return;}
+  currentUser=null;currentRole=null;showAuth();showMessage("authMessage","You have logged out.");
 }
 
-function openClientManagement() {
-  if (!currentUser || currentRole !== "coach") {
-    showMessage("dashboardMessage", "Coach access required.");
-    return;
-  }
-
-  $("dashboard").classList.add("hidden");
-  $("clientManagement").classList.remove("hidden");
-  $("clientFormCard").classList.add("hidden");
-  $("clientSearch").value = "";
+function openClientManagement(){
+  if(!currentUser||currentRole!=="coach"){showMessage("dashboardMessage","Coach access required.");return;}
+  hideAllSections();$("clientManagement").classList.remove("hidden");
+  $("clientFormCard").classList.add("hidden");$("clientSearch").value="";
   loadClients();
 }
+function backToDashboard(){showDashboard();$("clientFormCard").classList.add("hidden");}
 
-function backToDashboard() {
-  $("clientManagement").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("clientFormCard").classList.add("hidden");
+function setClientFormVisible(visible){
+  $("clientFormCard").classList.toggle("hidden",!visible);
+  if(visible)$("clientFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetClientForm(){
+  $("clientForm").reset();editingClientId=null;
+  $("clientFormTitle").textContent="Add New Client";
+  $("saveClientButton").textContent="Save Client";
+  showMessage("clientFormMessage","");
+}
+function addNewClient(){resetClientForm();setClientFormVisible(true);}
+
+function editClient(record){
+  editingClientId=record.id;
+  $("clientFormTitle").textContent="Edit Client";
+  $("saveClientButton").textContent="Update Client";
+  $("clientName").value=record.full_name||"";
+  $("clientPhone").value=record.phone||"";
+  $("clientEmail").value=record.email||"";
+  $("clientDob").value=record.date_of_birth||"";
+  $("clientGender").value=record.gender||"";
+  $("clientHeight").value=record.height_cm??"";
+  $("clientWeight").value=record.current_weight_kg??"";
+  $("clientGoal").value=record.fitness_goal||"";
+  $("clientInjury").value=record.injury_notes||"";
+  showMessage("clientFormMessage","");setClientFormVisible(true);
 }
 
-function setClientFormVisible(visible) {
-  $("clientFormCard").classList.toggle("hidden", !visible);
+function createInfoLine(label,value){
+  const line=document.createElement("div");line.className="client-info";
+  line.textContent=label+": "+(value||"Not added");return line;
+}
 
-  if (visible) {
-    $("clientFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+function renderClients(){
+  const search=$("clientSearch").value.trim().toLowerCase();
+  const filtered=allClients.filter(record=>[record.full_name,record.phone,record.email,record.fitness_goal].join(" ").toLowerCase().includes(search));
+  $("clientCount").textContent=allClients.length+(allClients.length===1?" client":" clients");
+  const list=$("clientList");list.replaceChildren();
+  if(filtered.length===0){
+    const empty=document.createElement("p");empty.className="client-info";empty.style.marginTop="18px";
+    empty.textContent=allClients.length===0?"No clients added yet. Tap Add New Client to get started.":"No matching clients found.";
+    list.appendChild(empty);return;
   }
-}
-
-function resetClientForm() {
-  $("clientForm").reset();
-  editingClientId = null;
-  $("clientFormTitle").textContent = "Add New Client";
-  $("saveClientButton").textContent = "Save Client";
-  showMessage("clientFormMessage", "");
-}
-
-function addNewClient() {
-  resetClientForm();
-  setClientFormVisible(true);
-}
-
-function editClient(record) {
-  editingClientId = record.id;
-
-  $("clientFormTitle").textContent = "Edit Client";
-  $("saveClientButton").textContent = "Update Client";
-
-  $("clientName").value = record.full_name || "";
-  $("clientPhone").value = record.phone || "";
-  $("clientEmail").value = record.email || "";
-  $("clientDob").value = record.date_of_birth || "";
-  $("clientGender").value = record.gender || "";
-  $("clientHeight").value = record.height_cm ?? "";
-  $("clientWeight").value = record.current_weight_kg ?? "";
-  $("clientGoal").value = record.fitness_goal || "";
-  $("clientInjury").value = record.injury_notes || "";
-
-  showMessage("clientFormMessage", "");
-  setClientFormVisible(true);
-}
-
-function createInfoLine(label, value) {
-  const line = document.createElement("div");
-  line.className = "client-info";
-  line.textContent = label + ": " + (value || "Not added");
-  return line;
-}
-
-function renderClients() {
-  const search = $("clientSearch").value.trim().toLowerCase();
-
-  const filtered = allClients.filter(record => {
-    const text = [
-      record.full_name,
-      record.phone,
-      record.email,
-      record.fitness_goal
-    ].join(" ").toLowerCase();
-
-    return text.includes(search);
+  filtered.forEach(record=>{
+    const card=document.createElement("div");card.className="client-card";
+    const name=document.createElement("h3");name.textContent=record.full_name;card.appendChild(name);
+    card.appendChild(createInfoLine("Phone",record.phone));
+    card.appendChild(createInfoLine("Email",record.email));
+    card.appendChild(createInfoLine("Date of Birth",record.date_of_birth));
+    card.appendChild(createInfoLine("Gender",record.gender));
+    card.appendChild(createInfoLine("Height",record.height_cm?record.height_cm+" cm":""));
+    card.appendChild(createInfoLine("Weight",record.current_weight_kg?record.current_weight_kg+" kg":""));
+    card.appendChild(createInfoLine("Fitness Goal",record.fitness_goal));
+    card.appendChild(createInfoLine("Injury / Health Notes",record.injury_notes));
+    const actions=document.createElement("div");actions.className="client-actions";
+    const edit=document.createElement("button");edit.className="edit-button";edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editClient(record));
+    const del=document.createElement("button");del.className="delete-button";del.type="button";del.textContent="Delete";del.addEventListener("click",()=>deleteClient(record));
+    actions.append(edit,del);card.appendChild(actions);list.appendChild(card);
   });
+}
 
-  $("clientCount").textContent =
-    allClients.length + (allClients.length === 1 ? " client" : " clients");
+async function loadClients(){
+  showMessage("clientListMessage","Loading clients...");$("clientList").replaceChildren();
+  const {data,error}=await client.from("clients").select("id, coach_id, user_id, full_name, phone, email, date_of_birth, gender, height_cm, current_weight_kg, fitness_goal, injury_notes, created_at").eq("coach_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){allClients=[];showMessage("clientListMessage","Could not load clients: "+error.message);renderClients();return;}
+  allClients=data||[];showMessage("clientListMessage","");renderClients();
+}
 
-  const list = $("clientList");
-  list.replaceChildren();
+function getClientPayload(){
+  const height=$("clientHeight").value,weight=$("clientWeight").value;
+  return {
+    coach_id:currentUser.id,full_name:$("clientName").value.trim(),
+    phone:$("clientPhone").value.trim()||null,email:$("clientEmail").value.trim()||null,
+    date_of_birth:$("clientDob").value||null,gender:$("clientGender").value||null,
+    height_cm:height?Number(height):null,current_weight_kg:weight?Number(weight):null,
+    fitness_goal:$("clientGoal").value.trim()||null,injury_notes:$("clientInjury").value.trim()||null
+  };
+}
 
-  if (filtered.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "client-info";
-    empty.style.marginTop = "18px";
-    empty.textContent = allClients.length === 0
-      ? "No clients added yet. Tap Add New Client to get started."
-      : "No matching clients found.";
+async function saveClient(event){
+  event.preventDefault();
+  if(!currentUser||currentRole!=="coach"){showMessage("clientFormMessage","Coach access required.");return;}
+  const wasEditing=Boolean(editingClientId);
+  const idBeingEdited=editingClientId;
+  const payload=getClientPayload();
+  if(!payload.full_name){showMessage("clientFormMessage","Please enter the client's name.");return;}
+  $("saveClientButton").disabled=true;$("saveClientButton").textContent="Saving...";
+  try{
+    let result;
+    if(wasEditing)result=await client.from("clients").update(payload).eq("id",idBeingEdited).eq("coach_id",currentUser.id);
+    else result=await client.from("clients").insert(payload);
+    if(result.error)throw result.error;
+    resetClientForm();setClientFormVisible(false);
+    await loadClients();
+    showMessage("clientListMessage",wasEditing?"Client updated successfully.":"Client saved successfully.");
+  }catch(error){showMessage("clientFormMessage","Could not save client: "+(error.message||error));}
+  finally{$("saveClientButton").disabled=false;$("saveClientButton").textContent="Save Client";}
+}
 
-    list.appendChild(empty);
-    return;
+async function deleteClient(record){
+  if(!confirm("Delete "+record.full_name+"?\n\nThis action cannot be undone."))return;
+  showMessage("clientListMessage","Deleting client...");
+  const {error}=await client.from("clients").delete().eq("id",record.id).eq("coach_id",currentUser.id);
+  if(error){showMessage("clientListMessage","Could not delete client: "+error.message);return;}
+  showMessage("clientListMessage","Client deleted.");await loadClients();
+}
+
+/* MONTHLY PACKAGES */
+
+function openPackages(){
+  if(!currentUser||currentRole!=="coach"){showMessage("dashboardMessage","Coach access required.");return;}
+  hideAllSections();$("packageManagement").classList.remove("hidden");
+  $("packageFormCard").classList.add("hidden");
+  loadPackages();
+}
+
+function backFromPackages(){showDashboard();$("packageFormCard").classList.add("hidden");}
+
+function localDateString(date){
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function preparePackageForm(){
+  $("packageForm").reset();
+  $("packageName").value="12-Session Monthly Package";
+  const today=new Date();
+  $("packageStart").value=localDateString(today);
+  const expiry=new Date(today.getFullYear(),today.getMonth()+1,today.getDate()-1);
+  $("packageExpiry").value=localDateString(expiry);
+  $("packageClient").replaceChildren();
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a client";$("packageClient").appendChild(placeholder);
+  allClients.forEach(person=>{
+    const option=document.createElement("option");option.value=person.id;option.textContent=person.full_name;$("packageClient").appendChild(option);
+  });
+  showMessage("packageFormMessage","");
+}
+
+async function showPackageForm(){
+  $("packageFormCard").classList.remove("hidden");
+  $("packageFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+  showMessage("packageListMessage","Loading clients...");
+  const {data,error}=await client.from("clients").select("id,full_name").eq("coach_id",currentUser.id).order("full_name");
+  if(error){showMessage("packageFormMessage","Could not load clients: "+error.message);return;}
+  allClients=data||[];
+  preparePackageForm();
+  showMessage("packageListMessage","");
+  if(allClients.length===0)showMessage("packageFormMessage","Add a client before creating a package.");
+}
+
+function hidePackageForm(){
+  $("packageFormCard").classList.add("hidden");
+  $("packageForm").reset();
+  showMessage("packageFormMessage","");
+}
+
+async function savePackage(event){
+  event.preventDefault();
+  if(!currentUser||currentRole!=="coach"){showMessage("packageFormMessage","Coach access required.");return;}
+  const clientId=$("packageClient").value;
+  const name=$("packageName").value.trim();
+  const price=Number($("packagePrice").value);
+  const start=$("packageStart").value;
+  const expiry=$("packageExpiry").value;
+
+  if(!clientId||!name||!start||!expiry||$("packagePrice").value===""){
+    showMessage("packageFormMessage","Please complete all required fields.");return;
+  }
+  if(!Number.isFinite(price)||price<0){showMessage("packageFormMessage","Enter a valid package price.");return;}
+  if(expiry<start){showMessage("packageFormMessage","Expiry date cannot be before the start date.");return;}
+
+  $("savePackageButton").disabled=true;$("savePackageButton").textContent="Creating...";
+  try{
+    const {error}=await client.from("packages").insert({
+      client_id:clientId,
+      package_name:name,
+      total_sessions:12,
+      price:price,
+      start_date:start,
+      expiry_date:expiry
+    });
+    if(error)throw error;
+    hidePackageForm();
+    showMessage("packageListMessage","Package created successfully.");
+    await loadPackages();
+  }catch(error){
+    showMessage("packageFormMessage","Could not create package: "+(error.message||error));
+  }finally{
+    $("savePackageButton").disabled=false;
+    $("savePackageButton").textContent="Create Package";
+  }
+}
+
+function formatDate(value){
+  if(!value)return "—";
+  const parts=value.split("-");
+  if(parts.length!==3)return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function renderPackages(){
+  const list=$("packageList");list.replaceChildren();
+  if(allPackages.length===0){
+    const empty=document.createElement("p");empty.className="client-info";empty.style.marginTop="18px";
+    empty.textContent="No packages created yet. Tap Create New Package to get started.";
+    list.appendChild(empty);return;
   }
 
-  filtered.forEach(record => {
-    const card = document.createElement("div");
-    card.className = "client-card";
+  const today=localDateString(new Date());
 
-    const name = document.createElement("h3");
-    name.textContent = record.full_name;
-    card.appendChild(name);
+  allPackages.forEach(pkg=>{
+    const person=allClients.find(c=>c.id===pkg.client_id);
+    const used=sessionCounts[pkg.id]||0;
+    const remaining=Math.max(0,Number(pkg.total_sessions)-used);
+    let status="Upcoming";
+    if(today>=pkg.start_date&&today<=pkg.expiry_date)status="Active";
+    else if(today>pkg.expiry_date)status="Expired";
 
-    card.appendChild(createInfoLine("Phone", record.phone));
-    card.appendChild(createInfoLine("Email", record.email));
-    card.appendChild(createInfoLine("Date of Birth", record.date_of_birth));
-    card.appendChild(createInfoLine("Gender", record.gender));
-    card.appendChild(createInfoLine("Height", record.height_cm ? record.height_cm + " cm" : ""));
-    card.appendChild(createInfoLine("Weight", record.current_weight_kg ? record.current_weight_kg + " kg" : ""));
-    card.appendChild(createInfoLine("Fitness Goal", record.fitness_goal));
-    card.appendChild(createInfoLine("Injury / Health Notes", record.injury_notes));
+    const card=document.createElement("div");card.className="package-card";
+    const heading=document.createElement("h3");heading.textContent=person?.full_name||"Client";card.appendChild(heading);
+    const title=document.createElement("div");title.className="package-info";title.textContent=pkg.package_name;card.appendChild(title);
 
-    const actions = document.createElement("div");
-    actions.className = "client-actions";
+    const balance=document.createElement("div");balance.className="balance";balance.textContent=remaining+" / "+pkg.total_sessions+" sessions remaining";card.appendChild(balance);
 
-    const editButton = document.createElement("button");
-    editButton.className = "edit-button";
-    editButton.type = "button";
-    editButton.textContent = "Edit";
-    editButton.addEventListener("click", () => editClient(record));
+    const info=document.createElement("div");info.className="package-info";
+    info.textContent="Sessions used: "+used+"\nPackage price: ₹"+Number(pkg.price).toLocaleString("en-IN")+"\nStart: "+formatDate(pkg.start_date)+"\nExpiry: "+formatDate(pkg.expiry_date);
+    info.style.whiteSpace="pre-line";card.appendChild(info);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
-    deleteButton.addEventListener("click", () => deleteClient(record));
-
-    actions.append(editButton, deleteButton);
-    card.appendChild(actions);
+    const tag=document.createElement("span");tag.className="status";tag.textContent=status;card.appendChild(tag);
     list.appendChild(card);
   });
 }
 
-async function loadClients() {
-  showMessage("clientListMessage", "Loading clients...");
-  $("clientList").replaceChildren();
+async function loadPackages(){
+  showMessage("packageListMessage","Loading packages...");
+  $("packageList").replaceChildren();
 
-  const { data, error } = await client
-    .from("clients")
-    .select("id, coach_id, user_id, full_name, phone, email, date_of_birth, gender, height_cm, current_weight_kg, fitness_goal, injury_notes, created_at")
-    .eq("coach_id", currentUser.id)
-    .order("created_at", {ascending:false});
+  const [clientResult,packageResult]=await Promise.all([
+    client.from("clients").select("id,full_name").eq("coach_id",currentUser.id),
+    client.from("packages").select("id,client_id,package_name,total_sessions,price,start_date,expiry_date,created_at").order("start_date",{ascending:false})
+  ]);
 
-  if (error) {
-    allClients = [];
-    showMessage("clientListMessage", "Could not load clients: " + error.message);
-    renderClients();
-    return;
-  }
+  if(clientResult.error){showMessage("packageListMessage","Could not load clients: "+clientResult.error.message);return;}
+  if(packageResult.error){showMessage("packageListMessage","Could not load packages: "+packageResult.error.message);return;}
 
-  allClients = data || [];
-  showMessage("clientListMessage", "");
-  renderClients();
-}
+  allClients=clientResult.data||[];
+  allPackages=packageResult.data||[];
+  sessionCounts={};
 
-function getClientPayload() {
-  const height = $("clientHeight").value;
-  const weight = $("clientWeight").value;
-
-  return {
-    coach_id: currentUser.id,
-    full_name: $("clientName").value.trim(),
-    phone: $("clientPhone").value.trim() || null,
-    email: $("clientEmail").value.trim() || null,
-    date_of_birth: $("clientDob").value || null,
-    gender: $("clientGender").value || null,
-    height_cm: height ? Number(height) : null,
-    current_weight_kg: weight ? Number(weight) : null,
-    fitness_goal: $("clientGoal").value.trim() || null,
-    injury_notes: $("clientInjury").value.trim() || null
-  };
-}
-
-async function saveClient(event) {
-  event.preventDefault();
-
-  if (!currentUser || currentRole !== "coach") {
-    showMessage("clientFormMessage", "Coach access required.");
-    return;
-  }
-
-  const payload = getClientPayload();
-
-  if (!payload.full_name) {
-    showMessage("clientFormMessage", "Please enter the client's name.");
-    return;
-  }
-
-  $("saveClientButton").disabled = true;
-  $("saveClientButton").textContent = "Saving...";
-
-  try {
-    let result;
-
-    if (editingClientId) {
-      result = await client
-        .from("clients")
-        .update(payload)
-        .eq("id", editingClientId)
-        .eq("coach_id", currentUser.id);
-    } else {
-      result = await client
-        .from("clients")
-        .insert(payload);
-    }
-
-    if (result.error) throw result.error;
-
-    resetClientForm();
-    setClientFormVisible(false);
-    showMessage("clientListMessage",
-      editingClientId ? "Client updated successfully." : "Client saved successfully.");
-
-    await loadClients();
-    showMessage("clientListMessage", "Saved successfully.");
-  } catch (error) {
-    showMessage("clientFormMessage",
-      "Could not save client: " + (error.message || error));
-  } finally {
-    $("saveClientButton").disabled = false;
-    $("saveClientButton").textContent =
-      editingClientId ? "Update Client" : "Save Client";
-  }
-}
-
-async function deleteClient(record) {
-  const confirmed = confirm(
-    "Delete " + record.full_name + "?\n\nThis action cannot be undone."
-  );
-
-  if (!confirmed) return;
-
-  showMessage("clientListMessage", "Deleting client...");
-
-  const { error } = await client
-    .from("clients")
-    .delete()
-    .eq("id", record.id)
-    .eq("coach_id", currentUser.id);
-
-  if (error) {
-    showMessage("clientListMessage", "Could not delete client: " + error.message);
-    return;
-  }
-
-  showMessage("clientListMessage", "Client deleted.");
-  await loadClients();
-}
-
-async function startApp() {
-  try {
-    client = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    $("authForm").addEventListener("submit", handleAuth);
-    $("toggleButton").addEventListener("click", toggleMode);
-    $("logoutButton").addEventListener("click", logout);
-
-    $("openClientsButton").addEventListener("click", openClientManagement);
-    $("backDashboardButton").addEventListener("click", backToDashboard);
-    $("addClientButton").addEventListener("click", addNewClient);
-
-    $("clientForm").addEventListener("submit", saveClient);
-
-    $("cancelClientButton").addEventListener("click", () => {
-      resetClientForm();
-      setClientFormVisible(false);
+  if(allPackages.length){
+    const ids=allPackages.map(p=>p.id);
+    const {data,error}=await client.from("sessions").select("package_id,status,deduct_session").in("package_id",ids);
+    if(error){showMessage("packageListMessage","Packages loaded, but attendance balances could not be calculated: "+error.message);return;}
+    (data||[]).forEach(session=>{
+      const deduct=session.status==="completed"||(session.status==="missed"&&session.deduct_session===true);
+      if(deduct)sessionCounts[session.package_id]=(sessionCounts[session.package_id]||0)+1;
     });
-
-    $("clientSearch").addEventListener("input", renderClients);
-
-    const { data, error } = await client.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session) {
-      await loadDashboard(data.session.user);
-    }
-
-  } catch (error) {
-    showMessage("systemMessage",
-      "App loading error: " + (error.message || error));
   }
+
+  showMessage("packageListMessage","");
+  renderPackages();
 }
 
+async function startApp(){
+  try{
+    client=createClient(SUPABASE_URL,SUPABASE_KEY);
+    $("authForm").addEventListener("submit",handleAuth);
+    $("toggleButton").addEventListener("click",toggleMode);
+    $("logoutButton").addEventListener("click",logout);
+    $("openClientsButton").addEventListener("click",openClientManagement);
+    $("backDashboardButton").addEventListener("click",backToDashboard);
+    $("addClientButton").addEventListener("click",addNewClient);
+    $("clientForm").addEventListener("submit",saveClient);
+    $("cancelClientButton").addEventListener("click",()=>{resetClientForm();setClientFormVisible(false);});
+    $("clientSearch").addEventListener("input",renderClients);
+
+    $("openPackagesButton").addEventListener("click",openPackages);
+    $("backFromPackagesButton").addEventListener("click",backFromPackages);
+    $("newPackageButton").addEventListener("click",showPackageForm);
+    $("cancelPackageButton").addEventListener("click",hidePackageForm);
+    $("packageForm").addEventListener("submit",savePackage);
+
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+    if(data.session)await loadDashboard(data.session.user);
+  }catch(error){
+    showMessage("systemMessage","App loading error: "+(error.message||error));
+  }
+}
 startApp();
 </script>
 </body>
 </html>
-
 

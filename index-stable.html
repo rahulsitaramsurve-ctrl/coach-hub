@@ -1,0 +1,1360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Coach Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101010;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px}
+.container{max-width:600px;margin:30px auto}
+.logo{font-size:30px;font-weight:850;margin-bottom:8px}
+.gold{color:#f4c542}
+.subtitle{color:#999;margin-bottom:25px}
+.card{background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:22px;margin-bottom:18px}
+h2{margin-bottom:18px}
+h3{margin-bottom:10px}
+label{display:block;color:#aaa;font-size:14px;margin-bottom:8px}
+input,select,textarea{width:100%;padding:14px;margin-bottom:16px;background:#111;border:1px solid #444;border-radius:9px;color:white;font-size:16px;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:9px;font-size:16px;font-weight:700;margin-top:9px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#f4c542;color:#111}
+.secondary{background:#333;color:white}
+.link{background:transparent;color:#f4c542}
+.message{font-size:14px;color:#f4c542;line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.feature{background:#252525;padding:17px;border-radius:10px;margin-top:12px}
+.feature h3{font-size:16px;margin-bottom:7px}
+.feature p{font-size:13px;color:#aaa;line-height:1.5}
+.feature-button{text-align:left;color:white;font-family:inherit}
+.role{color:#f4c542;text-transform:uppercase;letter-spacing:2px;font-size:12px;margin:12px 0 20px}
+.small{font-size:12px;color:#777;line-height:1.5;margin-top:22px}
+.client-card{background:#252525;border:1px solid #3a3a3a;border-radius:12px;padding:17px;margin-top:13px}
+.client-card h3{font-size:18px;color:#f4c542}
+.client-info{font-size:13px;color:#bbb;line-height:1.7;overflow-wrap:anywhere}
+.client-actions{display:flex;gap:9px;margin-top:12px}
+.client-actions button{margin-top:0;padding:11px;font-size:14px}
+.edit-button{background:#f4c542;color:#111}
+.delete-button{background:#482626;color:#ffaaaa}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.section-heading h2{margin:0}
+.count{color:#aaa;font-size:13px}
+hr{border:0;border-top:1px solid #333;margin:18px 0}
+.package-card{background:#252525;border:1px solid #3a3a3a;border-radius:12px;padding:17px;margin-top:13px}
+.package-card h3{color:#f4c542;font-size:17px}
+.package-info{font-size:13px;color:#bbb;line-height:1.8;overflow-wrap:anywhere}
+.balance{font-size:24px;font-weight:800;margin:12px 0 5px;color:#f4c542}
+.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#333;color:#ddd;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="logo">COACH <span class="gold">HUB</span></div>
+<p class="subtitle">Your coaching business. One place.</p>
+
+<section id="authSection" class="card">
+<h2 id="formTitle">Welcome Back</h2>
+<form id="authForm">
+<div id="nameField" class="hidden">
+<label for="fullName">Full Name</label>
+<input id="fullName" type="text" placeholder="Enter your name">
+</div>
+<label for="email">Email Address</label>
+<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+<button id="mainButton" class="primary" type="submit">Login</button>
+</form>
+<button id="toggleButton" class="link" type="button">Create New Account</button>
+<div id="authMessage" class="message" role="status"></div>
+<p class="small">Coach Hub • Strength, Performance & Client Management</p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome, <span id="userName">Coach</span></h2>
+<div id="userRole" class="role">Loading...</div>
+<p style="color:#aaa">Your coaching workspace.</p>
+</div>
+
+<div id="coachFeatures" class="hidden">
+<button id="openClientsButton" class="feature feature-button" type="button">
+<h3>👥 Client Management</h3><p>Manage client profiles and coaching details.</p>
+</button>
+<button id="openPackagesButton" class="feature feature-button" type="button">
+<h3>💰 Monthly Packages</h3><p>Create 12-session packages, track validity and remaining sessions.</p>
+</button>
+<button id="openAttendanceButton" class="feature feature-button" type="button">
+<h3>📅 Sessions & Attendance</h3>
+<p>Record attendance, track deductions and view session history.</p>
+</button>
+<div class="feature"><h3>🗓️ Client Timetable</h3><p>Coming next: recurring schedules and appointment bookings.</p></div>
+<div class="feature">
+    <h3>💳 Fees & Payments</h3>
+    <p>Track package fees, payments received and pending balances.</p>
+    <button id="openPaymentsButton">Open Payments</button>
+</div>
+<div class="feature"><h3>💪 Workout Plans</h3><p>Manage individual training programs.</p></div>
+<div class="feature"><h3>🥗 Diet Plans</h3><p>Manage individual nutrition plans.</p></div>
+<div class="feature"><h3>📈 Progress Tracking</h3><p>Monitor client progress.</p></div>
+</div>
+
+<div id="clientFeatures" class="hidden">
+<div class="feature"><h3>My Workout Plan</h3><p>Your assigned training program.</p></div>
+<div class="feature"><h3>My Diet Plan</h3><p>Your nutrition plan.</p></div>
+<div class="feature"><h3>My Progress</h3><p>Your fitness progress.</p></div>
+</div>
+
+<div id="dashboardMessage" class="message"></div>
+<button id="logoutButton" class="secondary" type="button">Logout</button>
+</section>
+
+<section id="clientManagement" class="hidden">
+<div class="card">
+<button id="backDashboardButton" class="secondary" type="button">← Back to Dashboard</button>
+<div class="section-heading" style="margin-top:22px">
+<h2>Client Management</h2><span id="clientCount" class="count">0 clients</span>
+</div>
+<button id="addClientButton" class="primary" type="button">+ Add New Client</button>
+<label for="clientSearch" style="margin-top:22px">Search Clients</label>
+<input id="clientSearch" type="search" placeholder="Search by name, phone or email">
+<div id="clientListMessage" class="message"></div>
+<div id="clientList"></div>
+</div>
+
+<div id="clientFormCard" class="card hidden">
+<h2 id="clientFormTitle">Add New Client</h2>
+<form id="clientForm">
+<label for="clientName">Full Name *</label>
+<input id="clientName" type="text" placeholder="Client full name" required>
+<label for="clientPhone">Phone Number</label>
+<input id="clientPhone" type="tel" placeholder="Phone number">
+<label for="clientEmail">Email Address</label>
+<input id="clientEmail" type="email" placeholder="Email address">
+<label for="clientDob">Date of Birth</label>
+<input id="clientDob" type="date">
+<label for="clientGender">Gender</label>
+<select id="clientGender">
+<option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
+</select>
+<label for="clientHeight">Height (cm)</label>
+<input id="clientHeight" type="number" min="1" max="300" step="0.1" placeholder="e.g. 175">
+<label for="clientWeight">Current Weight (kg)</label>
+<input id="clientWeight" type="number" min="1" max="500" step="0.1" placeholder="e.g. 70">
+<label for="clientGoal">Fitness Goal</label>
+<textarea id="clientGoal" placeholder="Strength, fat loss, muscle gain, athletic performance..."></textarea>
+<label for="clientInjury">Injury / Health Notes</label>
+<textarea id="clientInjury" placeholder="Relevant injuries or coaching considerations..."></textarea>
+<button id="saveClientButton" class="primary" type="submit">Save Client</button>
+<button id="cancelClientButton" class="secondary" type="button">Cancel</button>
+<div id="clientFormMessage" class="message"></div>
+</form>
+</div>
+</section>
+
+<!-- MONTHLY PACKAGES -->
+<section id="packageManagement" class="hidden">
+<div class="card">
+<button id="backFromPackagesButton" class="secondary" type="button">← Back to Dashboard</button>
+<div class="section-heading" style="margin-top:22px">
+<h2>Monthly Packages</h2>
+</div>
+<p class="client-info">Every package contains exactly 12 sessions. Session balance is calculated from attendance records.</p>
+<button id="newPackageButton" class="primary" type="button">+ Create New Package</button>
+<div id="packageListMessage" class="message"></div>
+<div id="packageList"></div>
+</div>
+
+<div id="packageFormCard" class="card hidden">
+<h2>Create 12-Session Package</h2>
+<form id="packageForm">
+<label for="packageClient">Select Client *</label>
+<select id="packageClient" required>
+<option value="">Choose a client</option>
+</select>
+<label for="packageName">Package Name</label>
+<input id="packageName" type="text" value="12-Session Monthly Package" required>
+<label for="packagePrice">Package Price (₹) *</label>
+<input id="packagePrice" type="number" min="0" step="0.01" placeholder="Enter package price" required>
+<label for="packageStart">Start Date *</label>
+<input id="packageStart" type="date" required>
+<label for="packageExpiry">Expiry Date *</label>
+<input id="packageExpiry" type="date" required>
+<p class="client-info">Total sessions: <strong>12</strong>. The database enforces this limit.</p>
+<button id="savePackageButton" class="primary" type="submit">Create Package</button>
+<button id="cancelPackageButton" class="secondary" type="button">Cancel</button>
+<div id="packageFormMessage" class="message"></div>
+</form>
+</div>
+</section>
+
+<!-- SESSIONS & ATTENDANCE -->
+<section id="attendanceManagement" class="hidden">
+
+<div class="card">
+<button id="backFromAttendanceButton" class="secondary" type="button"
+onclick="document.getElementById('attendanceManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
+← Back to Dashboard
+</button>
+
+<div class="section-heading" style="margin-top:22px">
+<h2>Sessions & Attendance</h2>
+</div>
+
+<p class="client-info">Record client attendance and manage session deductions.</p>
+
+<button id="newAttendanceButton" class="primary" type="button">+ Record Attendance</button>
+
+<div id="attendanceListMessage" class="message"></div>
+<div id="attendanceList"></div>
+</div>
+
+<div id="attendanceFormCard" class="card hidden">
+<h2>Record Attendance</h2>
+
+<form id="attendanceForm">
+
+<label for="attendanceClient">Select Client *</label>
+<select id="attendanceClient" required>
+<option value="">Choose a client</option>
+</select>
+
+<label for="attendancePackage">Select Package *</label>
+<select id="attendancePackage" required>
+<option value="">Choose a package</option>
+</select>
+
+<div id="attendancePackageInfo" class="client-info"></div>
+
+<label for="attendanceDate">Session Date *</label>
+<input id="attendanceDate" type="date" required>
+
+<label for="attendanceStatus">Attendance Status *</label>
+<select id="attendanceStatus" required>
+<option value="">Select status</option>
+<option value="completed">Completed</option>
+<option value="missed">Missed</option>
+<option value="cancelled">Cancelled</option>
+</select>
+
+<div id="missedDeductionArea" class="hidden">
+<label for="deductMissed">Deduct a session for this missed attendance?</label>
+<select id="deductMissed">
+<option value="false">No — Do not deduct</option>
+<option value="true">Yes — Deduct one session</option>
+</select>
+</div>
+
+<label for="attendanceNotes">Notes (Optional)</label>
+<textarea id="attendanceNotes" placeholder="Add session notes..."></textarea>
+
+<button id="saveAttendanceButton" class="primary" type="submit">Save Attendance</button>
+<button id="cancelAttendanceButton" class="secondary" type="button">Cancel</button>
+
+<div id="attendanceFormMessage" class="message"></div>
+</form>
+</div>
+
+</section>
+</div>
+<section id="paymentManagement" class="hidden">
+
+    <h2>Fees & Payments</h2>
+
+    <button id="backFromPaymentsButton" class="secondary" type="button"
+onclick="document.getElementById('paymentManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
+← Back to Dashboard
+</button>
+
+    <div style="margin-top:20px;">
+        <button id="addPaymentButton">+ Record Payment</button>
+    </div>
+
+    <div id="paymentFormContainer" class="hidden" style="margin-top:20px;">
+
+        <h3>Record Payment</h3>
+
+        <label>Client</label>
+        <select id="paymentClientSelect">
+            <option value="">Select Client</option>
+        </select>
+
+        <label>Package</label>
+        <select id="paymentPackageSelect">
+            <option value="">Select Package</option>
+        </select>
+
+        <div id="paymentPackageInfo"></div>
+
+        <label>Payment Amount (₹)</label>
+        <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter amount">
+
+        <label>Payment Date</label>
+        <input type="date" id="paymentDate">
+
+        <label>Payment Method</label>
+        <select id="paymentMethod">
+            <option value="">Select Method</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Card">Card</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Notes (Optional)</label>
+        <textarea id="paymentNotes" placeholder="Add payment notes"></textarea>
+
+        <button id="savePaymentButton">Save Payment</button>
+        <button id="cancelPaymentButton">Cancel</button>
+
+    </div>
+
+    <div id="paymentsList" style="margin-top:20px;">
+        <p>Loading payment records...</p>
+    </div>
+
+</section>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://uyxfagrzqiqzthrxhfwe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QmYK0RYg2JucfrmM_CK2Pw_sJ_LekjI";
+const $ = id => document.getElementById(id);
+
+let client;
+let isRegister = false;
+let currentUser = null;
+let currentRole = null;
+let editingClientId = null;
+let allClients = [];
+let allPackages = [];
+let sessionCounts = {};
+let paymentClients = [];
+let paymentPackages = [];
+let paymentRecords = [];
+
+function showMessage(id,message){$(id).textContent=message||"";}
+
+function hideAllSections(){
+  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentManagement"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
+}
+function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
+function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}
+
+function setLoading(loading){
+  $("mainButton").disabled=loading;
+  $("mainButton").textContent=loading?"Please wait...":isRegister?"Register":"Login";
+}
+
+function toggleMode(){
+  isRegister=!isRegister;
+  $("formTitle").textContent=isRegister?"Create Account":"Welcome Back";
+  $("mainButton").textContent=isRegister?"Register":"Login";
+  $("toggleButton").textContent=isRegister?"Already have an account? Login":"Create New Account";
+  $("nameField").classList.toggle("hidden",!isRegister);
+  $("fullName").required=isRegister;
+  showMessage("authMessage","");
+}
+
+async function loadDashboard(user){
+  currentUser=user;
+  showDashboard();
+  $("userName").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"User";
+  $("userRole").textContent="Loading role...";
+  $("coachFeatures").classList.add("hidden");
+  $("clientFeatures").classList.add("hidden");
+  showMessage("dashboardMessage","");
+
+  const {data,error}=await client.from("profiles").select("role, full_name").eq("id",user.id).maybeSingle();
+  if(error){$("userRole").textContent="Profile error";showMessage("dashboardMessage",error.message);return;}
+  if(!data){$("userRole").textContent="Profile missing";showMessage("dashboardMessage","Your profile was not found.");return;}
+
+  currentRole=data.role;
+  $("userRole").textContent=data.role||"client";
+  if(data.full_name)$("userName").textContent=data.full_name;
+  if(data.role==="coach")$("coachFeatures").classList.remove("hidden");
+  else $("clientFeatures").classList.remove("hidden");
+}
+
+async function handleAuth(event){
+  event.preventDefault();
+  showMessage("authMessage","");
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const fullName=$("fullName").value.trim();
+  if(isRegister&&!fullName){showMessage("authMessage","Please enter your full name.");return;}
+  setLoading(true);
+  try{
+    if(isRegister){
+      const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+      if(error)throw error;
+      if(data.session)await loadDashboard(data.user);
+      else showMessage("authMessage","Account created. Check your email to confirm your account, then log in.");
+    }else{
+      const {data,error}=await client.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      await loadDashboard(data.user);
+    }
+  }catch(error){showMessage("authMessage",error.message||"Something went wrong.");}
+  finally{setLoading(false);}
+}
+
+async function logout(){
+  const {error}=await client.auth.signOut();
+  if(error){showMessage("dashboardMessage",error.message);return;}
+  currentUser=null;currentRole=null;showAuth();showMessage("authMessage","You have logged out.");
+}
+
+function openClientManagement(){
+  if(!currentUser||currentRole!=="coach"){showMessage("dashboardMessage","Coach access required.");return;}
+  hideAllSections();$("clientManagement").classList.remove("hidden");
+  $("clientFormCard").classList.add("hidden");$("clientSearch").value="";
+  loadClients();
+}
+function backToDashboard(){showDashboard();$("clientFormCard").classList.add("hidden");}
+
+function setClientFormVisible(visible){
+  $("clientFormCard").classList.toggle("hidden",!visible);
+  if(visible)$("clientFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetClientForm(){
+  $("clientForm").reset();editingClientId=null;
+  $("clientFormTitle").textContent="Add New Client";
+  $("saveClientButton").textContent="Save Client";
+  showMessage("clientFormMessage","");
+}
+function addNewClient(){resetClientForm();setClientFormVisible(true);}
+
+function editClient(record){
+  editingClientId=record.id;
+  $("clientFormTitle").textContent="Edit Client";
+  $("saveClientButton").textContent="Update Client";
+  $("clientName").value=record.full_name||"";
+  $("clientPhone").value=record.phone||"";
+  $("clientEmail").value=record.email||"";
+  $("clientDob").value=record.date_of_birth||"";
+  $("clientGender").value=record.gender||"";
+  $("clientHeight").value=record.height_cm??"";
+  $("clientWeight").value=record.current_weight_kg??"";
+  $("clientGoal").value=record.fitness_goal||"";
+  $("clientInjury").value=record.injury_notes||"";
+  showMessage("clientFormMessage","");setClientFormVisible(true);
+}
+
+function createInfoLine(label,value){
+  const line=document.createElement("div");line.className="client-info";
+  line.textContent=label+": "+(value||"Not added");return line;
+}
+
+function renderClients(){
+  const search=$("clientSearch").value.trim().toLowerCase();
+  const filtered=allClients.filter(record=>[record.full_name,record.phone,record.email,record.fitness_goal].join(" ").toLowerCase().includes(search));
+  $("clientCount").textContent=allClients.length+(allClients.length===1?" client":" clients");
+  const list=$("clientList");list.replaceChildren();
+  if(filtered.length===0){
+    const empty=document.createElement("p");empty.className="client-info";empty.style.marginTop="18px";
+    empty.textContent=allClients.length===0?"No clients added yet. Tap Add New Client to get started.":"No matching clients found.";
+    list.appendChild(empty);return;
+  }
+  filtered.forEach(record=>{
+    const card=document.createElement("div");card.className="client-card";
+    const name=document.createElement("h3");name.textContent=record.full_name;card.appendChild(name);
+    card.appendChild(createInfoLine("Phone",record.phone));
+    card.appendChild(createInfoLine("Email",record.email));
+    card.appendChild(createInfoLine("Date of Birth",record.date_of_birth));
+    card.appendChild(createInfoLine("Gender",record.gender));
+    card.appendChild(createInfoLine("Height",record.height_cm?record.height_cm+" cm":""));
+    card.appendChild(createInfoLine("Weight",record.current_weight_kg?record.current_weight_kg+" kg":""));
+    card.appendChild(createInfoLine("Fitness Goal",record.fitness_goal));
+    card.appendChild(createInfoLine("Injury / Health Notes",record.injury_notes));
+    const actions=document.createElement("div");actions.className="client-actions";
+    const edit=document.createElement("button");edit.className="edit-button";edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editClient(record));
+    const del=document.createElement("button");del.className="delete-button";del.type="button";del.textContent="Delete";del.addEventListener("click",()=>deleteClient(record));
+    actions.append(edit,del);card.appendChild(actions);list.appendChild(card);
+  });
+}
+
+async function loadClients(){
+  showMessage("clientListMessage","Loading clients...");$("clientList").replaceChildren();
+  const {data,error}=await client.from("clients").select("id, coach_id, user_id, full_name, phone, email, date_of_birth, gender, height_cm, current_weight_kg, fitness_goal, injury_notes, created_at").eq("coach_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){allClients=[];showMessage("clientListMessage","Could not load clients: "+error.message);renderClients();return;}
+  allClients=data||[];showMessage("clientListMessage","");renderClients();
+}
+
+function getClientPayload(){
+  const height=$("clientHeight").value,weight=$("clientWeight").value;
+  return {
+    coach_id:currentUser.id,full_name:$("clientName").value.trim(),
+    phone:$("clientPhone").value.trim()||null,email:$("clientEmail").value.trim()||null,
+    date_of_birth:$("clientDob").value||null,gender:$("clientGender").value||null,
+    height_cm:height?Number(height):null,current_weight_kg:weight?Number(weight):null,
+    fitness_goal:$("clientGoal").value.trim()||null,injury_notes:$("clientInjury").value.trim()||null
+  };
+}
+
+async function saveClient(event){
+  event.preventDefault();
+  if(!currentUser||currentRole!=="coach"){showMessage("clientFormMessage","Coach access required.");return;}
+  const wasEditing=Boolean(editingClientId);
+  const idBeingEdited=editingClientId;
+  const payload=getClientPayload();
+  if(!payload.full_name){showMessage("clientFormMessage","Please enter the client's name.");return;}
+  $("saveClientButton").disabled=true;$("saveClientButton").textContent="Saving...";
+  try{
+    let result;
+    if(wasEditing)result=await client.from("clients").update(payload).eq("id",idBeingEdited).eq("coach_id",currentUser.id);
+    else result=await client.from("clients").insert(payload);
+    if(result.error)throw result.error;
+    resetClientForm();setClientFormVisible(false);
+    await loadClients();
+    showMessage("clientListMessage",wasEditing?"Client updated successfully.":"Client saved successfully.");
+  }catch(error){showMessage("clientFormMessage","Could not save client: "+(error.message||error));}
+  finally{$("saveClientButton").disabled=false;$("saveClientButton").textContent="Save Client";}
+}
+
+async function deleteClient(record){
+  if(!confirm("Delete "+record.full_name+"?\n\nThis action cannot be undone."))return;
+  showMessage("clientListMessage","Deleting client...");
+  const {error}=await client.from("clients").delete().eq("id",record.id).eq("coach_id",currentUser.id);
+  if(error){showMessage("clientListMessage","Could not delete client: "+error.message);return;}
+  showMessage("clientListMessage","Client deleted.");await loadClients();
+}
+
+/* MONTHLY PACKAGES */
+
+function openPackages(){
+  if(!currentUser||currentRole!=="coach"){showMessage("dashboardMessage","Coach access required.");return;}
+  hideAllSections();$("packageManagement").classList.remove("hidden");
+  $("packageFormCard").classList.add("hidden");
+  loadPackages();
+}
+
+function backFromPackages(){showDashboard();$("packageFormCard").classList.add("hidden");}
+
+function localDateString(date){
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function preparePackageForm(){
+  $("packageForm").reset();
+  $("packageName").value="12-Session Monthly Package";
+  const today=new Date();
+  $("packageStart").value=localDateString(today);
+  const expiry=new Date(today.getFullYear(),today.getMonth()+1,today.getDate()-1);
+  $("packageExpiry").value=localDateString(expiry);
+  $("packageClient").replaceChildren();
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a client";$("packageClient").appendChild(placeholder);
+  allClients.forEach(person=>{
+    const option=document.createElement("option");option.value=person.id;option.textContent=person.full_name;$("packageClient").appendChild(option);
+  });
+  showMessage("packageFormMessage","");
+}
+
+async function showPackageForm(){
+  $("packageFormCard").classList.remove("hidden");
+  $("packageFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+  showMessage("packageListMessage","Loading clients...");
+  const {data,error}=await client.from("clients").select("id,full_name").eq("coach_id",currentUser.id).order("full_name");
+  if(error){showMessage("packageFormMessage","Could not load clients: "+error.message);return;}
+  allClients=data||[];
+  preparePackageForm();
+  showMessage("packageListMessage","");
+  if(allClients.length===0)showMessage("packageFormMessage","Add a client before creating a package.");
+}
+
+function hidePackageForm(){
+  $("packageFormCard").classList.add("hidden");
+  $("packageForm").reset();
+  showMessage("packageFormMessage","");
+}
+
+async function savePackage(event){
+  event.preventDefault();
+  if(!currentUser||currentRole!=="coach"){showMessage("packageFormMessage","Coach access required.");return;}
+  const clientId=$("packageClient").value;
+  const name=$("packageName").value.trim();
+  const price=Number($("packagePrice").value);
+  const start=$("packageStart").value;
+  const expiry=$("packageExpiry").value;
+
+  if(!clientId||!name||!start||!expiry||$("packagePrice").value===""){
+    showMessage("packageFormMessage","Please complete all required fields.");return;
+  }
+  if(!Number.isFinite(price)||price<0){showMessage("packageFormMessage","Enter a valid package price.");return;}
+  if(expiry<start){showMessage("packageFormMessage","Expiry date cannot be before the start date.");return;}
+
+  $("savePackageButton").disabled=true;$("savePackageButton").textContent="Creating...";
+  try{
+    const {error}=await client.from("packages").insert({
+      client_id:clientId,
+      package_name:name,
+      total_sessions:12,
+      price:price,
+      start_date:start,
+      expiry_date:expiry
+    });
+    if(error)throw error;
+    hidePackageForm();
+    showMessage("packageListMessage","Package created successfully.");
+    await loadPackages();
+  }catch(error){
+    showMessage("packageFormMessage","Could not create package: "+(error.message||error));
+  }finally{
+    $("savePackageButton").disabled=false;
+    $("savePackageButton").textContent="Create Package";
+  }
+}
+
+function formatDate(value){
+  if(!value)return "—";
+  const parts=value.split("-");
+  if(parts.length!==3)return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function renderPackages(){
+  const list=$("packageList");list.replaceChildren();
+  if(allPackages.length===0){
+    const empty=document.createElement("p");empty.className="client-info";empty.style.marginTop="18px";
+    empty.textContent="No packages created yet. Tap Create New Package to get started.";
+    list.appendChild(empty);return;
+  }
+
+  const today=localDateString(new Date());
+
+  allPackages.forEach(pkg=>{
+    const person=allClients.find(c=>c.id===pkg.client_id);
+    const used=sessionCounts[pkg.id]||0;
+    const remaining=Math.max(0,Number(pkg.total_sessions)-used);
+    let status="Upcoming";
+    if(today>=pkg.start_date&&today<=pkg.expiry_date)status="Active";
+    else if(today>pkg.expiry_date)status="Expired";
+
+    const card=document.createElement("div");card.className="package-card";
+    const heading=document.createElement("h3");heading.textContent=person?.full_name||"Client";card.appendChild(heading);
+    const title=document.createElement("div");title.className="package-info";title.textContent=pkg.package_name;card.appendChild(title);
+
+    const balance=document.createElement("div");balance.className="balance";balance.textContent=remaining+" / "+pkg.total_sessions+" sessions remaining";card.appendChild(balance);
+
+    const info=document.createElement("div");info.className="package-info";
+    info.textContent="Sessions used: "+used+"\nPackage price: ₹"+Number(pkg.price).toLocaleString("en-IN")+"\nStart: "+formatDate(pkg.start_date)+"\nExpiry: "+formatDate(pkg.expiry_date);
+    info.style.whiteSpace="pre-line";card.appendChild(info);
+
+    const tag=document.createElement("span");tag.className="status";tag.textContent=status;card.appendChild(tag);
+    list.appendChild(card);
+  });
+}
+
+async function loadPackages(){
+  showMessage("packageListMessage","Loading packages...");
+  $("packageList").replaceChildren();
+
+  const [clientResult,packageResult]=await Promise.all([
+    client.from("clients").select("id,full_name").eq("coach_id",currentUser.id),
+    client.from("packages").select("id,client_id,package_name,total_sessions,price,start_date,expiry_date,created_at").order("start_date",{ascending:false})
+  ]);
+
+  if(clientResult.error){showMessage("packageListMessage","Could not load clients: "+clientResult.error.message);return;}
+  if(packageResult.error){showMessage("packageListMessage","Could not load packages: "+packageResult.error.message);return;}
+
+  allClients=clientResult.data||[];
+  allPackages=packageResult.data||[];
+  sessionCounts={};
+
+  if(allPackages.length){
+    const ids=allPackages.map(p=>p.id);
+    const {data,error}=await client.from("sessions").select("package_id,status,deduct_session").in("package_id",ids);
+    if(error){showMessage("packageListMessage","Packages loaded, but attendance balances could not be calculated: "+error.message);return;}
+    (data||[]).forEach(session=>{
+      const deduct=session.status==="completed"||(session.status==="missed"&&session.deduct_session===true);
+      if(deduct)sessionCounts[session.package_id]=(sessionCounts[session.package_id]||0)+1;
+    });
+  }
+
+  showMessage("packageListMessage","");
+  renderPackages();
+}
+
+
+/* SESSIONS & ATTENDANCE */
+
+let attendanceClients = [];
+let attendancePackages = [];
+let attendanceRecords = [];
+
+function getUsedSessions(packageId) {
+  return attendanceRecords.filter(s =>
+    s.package_id === packageId &&
+    (s.status === "completed" ||
+    (s.status === "missed" && s.deduct_session === true))
+  ).length;
+}
+
+function attendancePackageStatus(pkg) {
+  const today = localDateString(new Date());
+  if (today < pkg.start_date) return "Upcoming";
+  if (today > pkg.expiry_date) return "Expired";
+  return "Active";
+}
+
+async function openAttendance() {
+  if (!currentUser || currentRole !== "coach") {
+    showMessage("dashboardMessage", "Coach access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("attendanceManagement").classList.remove("hidden");
+  $("attendanceFormCard").classList.add("hidden");
+  await loadAttendanceData();
+}
+  function openPayments() {
+    hideAllSections();
+    document.getElementById("paymentManagement").classList.remove("hidden");
+    loadPaymentData();
+}
+
+function backFromPayments() {
+    showDashboard();
+}
+
+function backFromAttendance() {
+    showDashboard();
+}
+
+async function loadAttendanceData() {
+  showMessage("attendanceListMessage", "Loading attendance...");
+  $("attendanceList").replaceChildren();
+
+  const [clientsResult, packagesResult, sessionsResult] =
+    await Promise.all([
+      client.from("clients")
+        .select("id, full_name")
+        .eq("coach_id", currentUser.id)
+        .order("full_name"),
+
+      client.from("packages")
+        .select("id, client_id, package_name, total_sessions, price, start_date, expiry_date")
+        .order("start_date", { ascending: false }),
+
+      client.from("sessions")
+        .select("id, client_id, package_id, session_date, status, deduct_session, notes")
+        .order("session_date", { ascending: false })
+    ]);
+
+  if (clientsResult.error) {
+    showMessage("attendanceListMessage", "Could not load clients: " + clientsResult.error.message);
+    return;
+  }
+
+  if (packagesResult.error) {
+    showMessage("attendanceListMessage", "Could not load packages: " + packagesResult.error.message);
+    return;
+  }
+
+  if (sessionsResult.error) {
+    showMessage("attendanceListMessage", "Could not load attendance: " + sessionsResult.error.message);
+    return;
+  }
+
+  attendanceClients = clientsResult.data || [];
+  attendancePackages = packagesResult.data || [];
+  attendanceRecords = sessionsResult.data || [];
+
+  renderAttendance();
+}
+
+function renderAttendance() {
+  const list = $("attendanceList");
+  list.replaceChildren();
+
+  if (attendanceRecords.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "client-info";
+    empty.style.marginTop = "18px";
+    empty.textContent = "No attendance recorded yet.";
+    list.appendChild(empty);
+    showMessage("attendanceListMessage", "");
+    return;
+  }
+
+  attendanceRecords.forEach(record => {
+    const person = attendanceClients.find(c => c.id === record.client_id);
+    const pkg = attendancePackages.find(p => p.id === record.package_id);
+
+    const card = document.createElement("div");
+    card.className = "client-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = person?.full_name || "Client";
+    card.appendChild(heading);
+
+    const info = document.createElement("div");
+    info.className = "client-info";
+
+    const date = record.session_date
+      ? record.session_date.substring(0, 10)
+      : "";
+
+    info.textContent =
+      "Package: " + (pkg?.package_name || "Package") +
+      "\nDate: " + formatDate(date) +
+      "\nStatus: " + record.status.toUpperCase() +
+      "\nSession deducted: " +
+      ((record.status === "completed" ||
+      (record.status === "missed" && record.deduct_session))
+        ? "Yes" : "No") +
+      (record.notes ? "\nNotes: " + record.notes : "");
+
+    info.style.whiteSpace = "pre-line";
+    card.appendChild(info);
+    list.appendChild(card);
+  });
+
+  showMessage("attendanceListMessage", "");
+}
+
+function prepareAttendanceForm() {
+  $("attendanceForm").reset();
+
+  $("attendanceDate").value = localDateString(new Date());
+
+  const clientSelect = $("attendanceClient");
+  clientSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose a client";
+  clientSelect.appendChild(placeholder);
+
+  attendanceClients.forEach(person => {
+    const option = document.createElement("option");
+    option.value = person.id;
+    option.textContent = person.full_name;
+    clientSelect.appendChild(option);
+  });
+
+  $("attendancePackage").replaceChildren();
+  const packagePlaceholder = document.createElement("option");
+  packagePlaceholder.value = "";
+  packagePlaceholder.textContent = "Choose a package";
+  $("attendancePackage").appendChild(packagePlaceholder);
+
+  $("attendancePackageInfo").textContent = "";
+  $("missedDeductionArea").classList.add("hidden");
+  showMessage("attendanceFormMessage", "");
+}
+
+async function showAttendanceForm() {
+  await loadAttendanceData();
+
+  prepareAttendanceForm();
+  $("attendanceFormCard").classList.remove("hidden");
+  $("attendanceFormCard").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  if (attendanceClients.length === 0) {
+    showMessage("attendanceFormMessage", "Add a client before recording attendance.");
+  } else if (attendancePackages.length === 0) {
+    showMessage("attendanceFormMessage", "Create a package before recording attendance.");
+  }
+}
+
+function updateAttendancePackages() {
+  const clientId = $("attendanceClient").value;
+  const select = $("attendancePackage");
+
+  select.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose a package";
+  select.appendChild(placeholder);
+
+  const packages = attendancePackages.filter(p =>
+    p.client_id === clientId
+  );
+
+  packages.forEach(pkg => {
+    const used = getUsedSessions(pkg.id);
+    const remaining = Math.max(0, Number(pkg.total_sessions) - used);
+    const status = attendancePackageStatus(pkg);
+
+    const option = document.createElement("option");
+    option.value = pkg.id;
+    option.textContent =
+      pkg.package_name + " — " + status +
+      " — " + remaining + " remaining";
+
+    if (status === "Upcoming" || remaining <= 0) {
+      option.disabled = true;
+    }
+
+    select.appendChild(option);
+  });
+
+  $("attendancePackageInfo").textContent = "";
+}
+
+function updateAttendancePackageInfo() {
+  const pkg = attendancePackages.find(p =>
+    p.id === $("attendancePackage").value
+  );
+
+  if (!pkg) {
+    $("attendancePackageInfo").textContent = "";
+    return;
+  }
+
+  const used = getUsedSessions(pkg.id);
+  const remaining = Math.max(0, Number(pkg.total_sessions) - used);
+  const status = attendancePackageStatus(pkg);
+
+  $("attendancePackageInfo").textContent =
+    "Package: " + pkg.package_name +
+    "\nStatus: " + status +
+    "\nSessions used: " + used +
+    "\nSessions remaining: " + remaining +
+    (status === "Expired"
+      ? "\nWarning: This package has expired. Attendance can still be recorded."
+      : "");
+  $("attendancePackageInfo").style.whiteSpace = "pre-line";
+}
+
+function updateMissedDeduction() {
+  const missed = $("attendanceStatus").value === "missed";
+  $("missedDeductionArea").classList.toggle("hidden", !missed);
+}
+
+function hideAttendanceForm() {
+  $("attendanceFormCard").classList.add("hidden");
+  $("attendanceForm").reset();
+  showMessage("attendanceFormMessage", "");
+}
+
+async function saveAttendance(event) {
+  event.preventDefault();
+
+  if (!currentUser || currentRole !== "coach") {
+    showMessage("attendanceFormMessage", "Coach access required.");
+    return;
+  }
+
+  const clientId = $("attendanceClient").value;
+  const packageId = $("attendancePackage").value;
+  const date = $("attendanceDate").value;
+  const status = $("attendanceStatus").value;
+  const notes = $("attendanceNotes").value.trim();
+
+  if (!clientId || !packageId || !date || !status) {
+    showMessage("attendanceFormMessage", "Please complete all required fields.");
+    return;
+  }
+
+  const pkg = attendancePackages.find(p => p.id === packageId);
+
+  if (!pkg || pkg.client_id !== clientId) {
+    showMessage("attendanceFormMessage", "The selected package does not belong to this client.");
+    return;
+  }
+
+  if (date < pkg.start_date) {
+    showMessage("attendanceFormMessage", "Attendance cannot be recorded before the package start date.");
+    return;
+  }
+
+  const deduct =
+    status === "completed" ||
+    (status === "missed" && $("deductMissed").value === "true");
+
+  const used = getUsedSessions(packageId);
+  const remaining = Number(pkg.total_sessions) - used;
+
+  if (deduct && remaining <= 0) {
+    showMessage("attendanceFormMessage", "No sessions remain in this package. Attendance cannot be deducted.");
+    return;
+  }
+
+  // Prevent accidental duplicate entries for the same client,
+  // package and calendar date.
+  const dayStart = date + "T00:00:00.000Z";
+  const nextDate = new Date(date + "T00:00:00.000Z");
+  nextDate.setUTCDate(nextDate.getUTCDate() + 1);
+
+  const { data: existing, error: duplicateError } = await client
+    .from("sessions")
+    .select("id")
+    .eq("client_id", clientId)
+    .eq("package_id", packageId)
+    .gte("session_date", dayStart)
+    .lt("session_date", nextDate.toISOString())
+    .limit(1);
+
+  if (duplicateError) {
+    showMessage("attendanceFormMessage", "Could not check duplicate attendance: " + duplicateError.message);
+    return;
+  }
+
+  if (existing && existing.length > 0) {
+    showMessage("attendanceFormMessage", "Attendance already exists for this client, package and date.");
+    return;
+  }
+
+  $("saveAttendanceButton").disabled = true;
+  $("saveAttendanceButton").textContent = "Saving...";
+
+  try {
+    const { error } = await client.from("sessions").insert({
+      client_id: clientId,
+      package_id: packageId,
+      session_date: date + "T12:00:00.000Z",
+      status: status,
+      deduct_session: deduct && status === "missed",
+      notes: notes || null
+    });
+
+    if (error) throw error;
+
+    hideAttendanceForm();
+    await loadAttendanceData();
+
+    showMessage("attendanceListMessage", "Attendance recorded successfully.");
+  } catch (error) {
+    showMessage("attendanceFormMessage", "Could not save attendance: " + (error.message || error));
+  } finally {
+    $("saveAttendanceButton").disabled = false;
+    $("saveAttendanceButton").textContent = "Save Attendance";
+  }
+}
+  async function loadPaymentData() {
+    const list = document.getElementById("paymentsList");
+    list.textContent = "Loading payment records...";
+
+    try {
+        const { data: clientsData, error: clientsError } = await client
+            .from("clients")
+            .select("id, full_name")
+            .eq("coach_id", currentUser.id)
+            .order("full_name");
+
+        if (clientsError) throw clientsError;
+
+        paymentClients = clientsData || [];
+
+        if (paymentClients.length === 0) {
+            paymentPackages = [];
+            paymentRecords = [];
+            renderPayments();
+            return;
+        }
+
+        const clientIds = paymentClients.map(item => item.id);
+
+        const { data: packagesData, error: packagesError } = await client
+            .from("packages")
+            .select("id, client_id, package_name, price, start_date, expiry_date")
+            .in("client_id", clientIds)
+            .order("start_date", { ascending: false });
+
+        if (packagesError) throw packagesError;
+
+        paymentPackages = packagesData || [];
+
+        const { data: paymentsData, error: paymentsError } = await client
+            .from("payments")
+            .select("id, client_id, package_id, amount, payment_date, payment_method, notes")
+            .in("client_id", clientIds)
+            .order("payment_date", { ascending: false });
+
+        if (paymentsError) throw paymentsError;
+
+        paymentRecords = paymentsData || [];
+
+        const clientSelect = document.getElementById("paymentClientSelect");
+        const previousClient = clientSelect.value;
+
+        clientSelect.innerHTML = '<option value="">Select Client</option>';
+
+        paymentClients.forEach(item => {
+            clientSelect.innerHTML += `
+                <option value="${item.id}">
+                    ${escapePaymentHTML(item.full_name)}
+                </option>
+            `;
+        });
+
+        if (paymentClients.some(item => item.id === previousClient)) {
+            clientSelect.value = previousClient;
+        }
+
+        updatePaymentPackages();
+        renderPayments();
+
+    } catch (error) {
+        console.error("Payment loading error:", error);
+        list.textContent = "Could not load payments: " + error.message;
+    }
+}
+async function savePayment() {
+    const clientId = document.getElementById("paymentClientSelect").value;
+    const packageId = document.getElementById("paymentPackageSelect").value;
+    const amountInput = document.getElementById("paymentAmount").value;
+    const paymentDate = document.getElementById("paymentDate").value;
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    const notes = document.getElementById("paymentNotes").value.trim();
+
+    const amount = Number(amountInput);
+
+    if (!clientId || !packageId || !amountInput || !paymentDate || !paymentMethod) {
+        alert("Please complete all required payment fields.");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payment amount.");
+        return;
+    }
+
+    const selectedPackage = paymentPackages.find(
+        pkg => pkg.id === packageId && pkg.client_id === clientId
+    );
+
+    if (!selectedPackage) {
+        alert("Invalid client or package selection.");
+        return;
+    }
+
+    const alreadyPaid = paymentRecords
+        .filter(record => record.package_id === packageId)
+        .reduce((sum, record) => sum + Math.round(Number(record.amount) * 100), 0);
+
+    const packagePrice = Math.round(Number(selectedPackage.price) * 100);
+    const paymentInPaise = Math.round(amount * 100);
+    const outstanding = packagePrice - alreadyPaid;
+
+    if (paymentInPaise > outstanding) {
+        alert(
+            "Payment exceeds the pending balance of " +
+            formatPaymentAmount(outstanding / 100)
+        );
+        return;
+    }
+
+    const saveButton = document.getElementById("savePaymentButton");
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const { error } = await client
+            .from("payments")
+            .insert({
+                client_id: clientId,
+                package_id: packageId,
+                amount: paymentInPaise / 100,
+                payment_date: paymentDate + "T12:00:00.000Z",
+                payment_method: paymentMethod,
+                notes: notes || null
+            });
+
+        if (error) throw error;
+
+        alert("Payment recorded successfully!");
+
+        hidePaymentForm();
+        await loadPaymentData();
+
+    } catch (error) {
+        console.error("Payment save error:", error);
+        alert("Could not save payment: " + error.message);
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Payment";
+    }
+}
+function renderPayments() {
+    const list = document.getElementById("paymentsList");
+
+    if (paymentPackages.length === 0) {
+        list.innerHTML = "<p>No packages found. Create a client package first.</p>";
+        return;
+    }
+  
+
+    list.innerHTML = paymentPackages.map(pkg => {
+        const clientItem = paymentClients.find(item => item.id === pkg.client_id);
+        const clientName = clientItem ? clientItem.full_name : "Unknown Client";
+
+        const records = paymentRecords
+            .filter(record => record.package_id === pkg.id);
+
+        const paid = records.reduce(
+            (sum, record) => sum + Number(record.amount || 0), 0
+        );
+
+        const price = Number(pkg.price || 0);
+        const pending = Math.max(0, price - paid);
+
+        const history = records.length
+            ? records.map(record => `
+                <div style="padding:10px 0;border-top:1px solid #333;">
+                    <strong>${formatPaymentAmount(record.amount)}</strong>
+                    <span> — ${escapePaymentHTML(record.payment_method || "Not specified")}</span>
+                    <br>
+                    <small>${escapePaymentHTML((record.payment_date || "").substring(0, 10))}</small>
+                    ${record.notes ? `<br><small>${escapePaymentHTML(record.notes)}</small>` : ""}
+                </div>
+            `).join("")
+            : "<p>No payments recorded yet.</p>";
+
+        return `
+            <div class="feature" style="margin-top:15px;">
+                <h3>${escapePaymentHTML(clientName)}</h3>
+                <p>${escapePaymentHTML(pkg.package_name)}</p>
+                <p>Package Price: ${formatPaymentAmount(price)}</p>
+                <p>Total Paid: ${formatPaymentAmount(paid)}</p>
+                <p>Pending Balance: <strong>${formatPaymentAmount(pending)}</strong></p>
+                <details style="margin-top:12px;">
+                    <summary>Payment History (${records.length})</summary>
+                    ${history}
+                </details>
+            </div>
+        `;
+    }).join("");
+}
+  function escapePaymentHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatPaymentAmount(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showPaymentForm() {
+    document.getElementById("paymentFormContainer").classList.remove("hidden");
+
+    const dateInput = document.getElementById("paymentDate");
+    if (!dateInput.value) {
+        const today = new Date();
+        const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+        dateInput.value = localDate.toISOString().slice(0, 10);
+    }
+}
+
+function hidePaymentForm() {
+    document.getElementById("paymentFormContainer").classList.add("hidden");
+    document.getElementById("paymentAmount").value = "";
+    document.getElementById("paymentNotes").value = "";
+}
+
+function updatePaymentPackages() {
+    const clientId = document.getElementById("paymentClientSelect").value;
+    const packageSelect = document.getElementById("paymentPackageSelect");
+
+    packageSelect.innerHTML = '<option value="">Select Package</option>';
+
+    const selectedPackages = paymentPackages.filter(pkg => pkg.client_id === clientId);
+
+    selectedPackages.forEach(pkg => {
+        packageSelect.innerHTML += `
+            <option value="${pkg.id}">
+                ${escapePaymentHTML(pkg.package_name)} — ${formatPaymentAmount(pkg.price)}
+            </option>
+        `;
+    });
+
+    updatePaymentPackageInfo();
+}
+
+function updatePaymentPackageInfo() {
+    const packageId = document.getElementById("paymentPackageSelect").value;
+    const info = document.getElementById("paymentPackageInfo");
+
+    if (!packageId) {
+        info.textContent = "";
+        return;
+    }
+
+    const pkg = paymentPackages.find(item => item.id === packageId);
+    if (!pkg) {
+        info.textContent = "";
+        return;
+    }
+
+    const paid = paymentRecords
+        .filter(record => record.package_id === packageId)
+        .reduce((sum, record) => sum + Number(record.amount || 0), 0);
+
+    const pending = Math.max(0, Number(pkg.price) - paid);
+
+    info.innerHTML = `
+        <p>Package Price: ${formatPaymentAmount(pkg.price)}</p>
+        <p>Total Paid: ${formatPaymentAmount(paid)}</p>
+        <p>Pending Balance: <strong>${formatPaymentAmount(pending)}</strong></p>
+    `;
+}
+async function startApp(){
+  try{
+    client=createClient(SUPABASE_URL,SUPABASE_KEY);
+    $("authForm").addEventListener("submit",handleAuth);
+    $("toggleButton").addEventListener("click",toggleMode);
+    $("logoutButton").addEventListener("click",logout);
+    $("openClientsButton").addEventListener("click",openClientManagement);
+    $("backDashboardButton").addEventListener("click",backToDashboard);
+    $("addClientButton").addEventListener("click",addNewClient);
+    $("clientForm").addEventListener("submit",saveClient);
+    $("cancelClientButton").addEventListener("click",()=>{resetClientForm();setClientFormVisible(false);});
+    $("clientSearch").addEventListener("input",renderClients);
+
+    $("openPackagesButton").addEventListener("click",openPackages);
+    $("backFromPackagesButton").addEventListener("click",backFromPackages);
+    $("newPackageButton").addEventListener("click",showPackageForm);
+    $("cancelPackageButton").addEventListener("click",hidePackageForm);
+    $("packageForm").addEventListener("submit",savePackage);
+    $("openAttendanceButton").addEventListener("click",openAttendance);
+    document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
+    document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
+document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);
+document.getElementById("paymentClientSelect").addEventListener("change", updatePaymentPackages);
+document.getElementById("paymentPackageSelect").addEventListener("change", updatePaymentPackageInfo);
+document.getElementById("savePaymentButton").addEventListener("click", savePayment);
+document.getElementById("backFromPaymentsButton").addEventListener("click", backFromPayments);
+$("backFromAttendanceButton").addEventListener("click",backFromAttendance);
+$("newAttendanceButton").addEventListener("click",showAttendanceForm);
+$("cancelAttendanceButton").addEventListener("click",hideAttendanceForm);
+$("attendanceClient").addEventListener("change",updateAttendancePackages);
+$("attendancePackage").addEventListener("change",updateAttendancePackageInfo);
+$("attendanceStatus").addEventListener("change",updateMissedDeduction);
+$("attendanceForm").addEventListener("submit",saveAttendance);
+
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+    if(data.session)await loadDashboard(data.session.user);
+  }catch(error){
+    console.error("App loading error:", error);
+    alert("App loading error: " + (error.message || error));
+}
+}
+startApp();
+</script>
+</body>
+</html>

@@ -335,7 +335,9 @@ let paymentRecords = [];
 function showMessage(id,message){$(id).textContent=message||"";}
 
 function hideAllSections(){
-  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentmanagement"].forEach(id=>$(id).classList.add("hidden"));
+  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentManagement"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
 }
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
 function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}

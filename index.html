@@ -1420,6 +1420,8 @@ async function startApp(){
     $("packageForm").addEventListener("submit",savePackage);
     $("openAttendanceButton").addEventListener("click",openAttendance);
     document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
+    $("openAppointmentsButton").addEventListener("click", openAppointments);
+$("backFromAppointmentsButton").addEventListener("click", showDashboard);
     document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
 document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);
 document.getElementById("paymentClientSelect").addEventListener("change", updatePaymentPackages);

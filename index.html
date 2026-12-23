@@ -264,65 +264,53 @@ onclick="document.getElementById('attendanceManagement').classList.add('hidden')
 </div>
 
 </section>
-</div>
-<section id="paymentManagement" class="hidden">
 
-    <h2>Fees & Payments</h2>
+<!-- INSERT THE NEW APPOINTMENT SECTION HERE -->
 
-    <button id="backFromPaymentsButton" class="secondary" type="button"
-onclick="document.getElementById('paymentManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
-← Back to Dashboard
-</button>
+<section id="appointmentManagement" class="hidden">
+
+    <h2>Client Timetable</h2>
+
+    <button id="backFromAppointmentsButton" class="secondary" type="button">
+        ← Back to Dashboard
+    </button>
 
     <div style="margin-top:20px;">
-        <button id="addPaymentButton">+ Record Payment</button>
+        <button id="newAppointmentButton">+ Book Appointment</button>
     </div>
 
-    <div id="paymentFormContainer" class="hidden" style="margin-top:20px;">
-
-        <h3>Record Payment</h3>
+    <div id="appointmentFormContainer" class="hidden" style="margin-top:20px;">
+        <h3>Book Appointment</h3>
 
         <label>Client</label>
-        <select id="paymentClientSelect">
+        <select id="appointmentClientSelect">
             <option value="">Select Client</option>
         </select>
 
-        <label>Package</label>
-        <select id="paymentPackageSelect">
-            <option value="">Select Package</option>
-        </select>
+        <label>Date</label>
+        <input type="date" id="appointmentDate">
 
-        <div id="paymentPackageInfo"></div>
+        <label>Start Time</label>
+        <input type="time" id="appointmentStartTime">
 
-        <label>Payment Amount (₹)</label>
-        <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter amount">
-
-        <label>Payment Date</label>
-        <input type="date" id="paymentDate">
-
-        <label>Payment Method</label>
-        <select id="paymentMethod">
-            <option value="">Select Method</option>
-            <option value="Cash">Cash</option>
-            <option value="UPI">UPI</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="Card">Card</option>
-            <option value="Other">Other</option>
-        </select>
+        <label>End Time</label>
+        <input type="time" id="appointmentEndTime">
 
         <label>Notes (Optional)</label>
-        <textarea id="paymentNotes" placeholder="Add payment notes"></textarea>
+        <textarea id="appointmentNotes" placeholder="Add notes"></textarea>
 
-        <button id="savePaymentButton">Save Payment</button>
-        <button id="cancelPaymentButton">Cancel</button>
-
+        <button id="saveAppointmentButton">Save Appointment</button>
+        <button id="cancelAppointmentButton">Cancel</button>
     </div>
 
-    <div id="paymentsList" style="margin-top:20px;">
-        <p>Loading payment records...</p>
+    <div id="appointmentsList" style="margin-top:20px;">
+        <p>Appointments will appear here.</p>
     </div>
+
+    <div id="appointmentMessage"></div>
 
 </section>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -345,7 +333,7 @@ let paymentRecords = [];
 function showMessage(id,message){$(id).textContent=message||"";}
 
 function hideAllSections(){
-  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentManagement"].forEach(id=>{
+  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentManagement","appointmentManagement"].forEach(id=>{
     $(id).classList.add("hidden");
   });
 }

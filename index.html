@@ -713,6 +713,18 @@ async function openAttendance() {
     document.getElementById("paymentManagement").classList.remove("hidden");
     loadPaymentData();
 }
+  async function openAppointments() {
+  if (!currentUser || currentRole !== "coach") {
+    showMessage("dashboardMessage", "Coach access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("appointmentManagement").classList.remove("hidden");
+
+  $("appointmentFormContainer").classList.add("hidden");
+  await loadAppointmentData();
+}
 
 function backFromPayments() {
     showDashboard();

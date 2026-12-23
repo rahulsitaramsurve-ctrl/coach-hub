@@ -959,7 +959,7 @@ async function saveAttendance(event) {
     $("saveAttendanceButton").textContent = "Save Attendance";
   }
 }
-
+async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
     $("authForm").addEventListener("submit",handleAuth);
@@ -976,6 +976,7 @@ async function saveAttendance(event) {
     $("backFromPackagesButton").addEventListener("click",backFromPackages);
     $("newPackageButton").addEventListener("click",showPackageForm);
     $("cancelPackageButton").addEventListener("click",hidePackageForm);
+    $("packageForm").addEventListener("submit",savePackage);
     $("openAttendanceButton").addEventListener("click",openAttendance);
 $("backFromAttendanceButton").addEventListener("click",backFromAttendance);
 $("newAttendanceButton").addEventListener("click",showAttendanceForm);

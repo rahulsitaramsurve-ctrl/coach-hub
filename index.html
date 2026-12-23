@@ -93,7 +93,11 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <p>Record attendance, track deductions and view session history.</p>
 </button>
 <div class="feature"><h3>🗓️ Client Timetable</h3><p>Coming next: recurring schedules and appointment bookings.</p></div>
-<div class="feature"><h3>💳 Fees & Payments</h3><p>Coming next: payment history and pending fees.</p></div>
+<div class="feature">
+    <h3>💳 Fees & Payments</h3>
+    <p>Track package fees, payments received and pending balances.</p>
+    <button id="openPaymentsButton">Open Payments</button>
+</div>
 <div class="feature"><h3>💪 Workout Plans</h3><p>Manage individual training programs.</p></div>
 <div class="feature"><h3>🥗 Diet Plans</h3><p>Manage individual nutrition plans.</p></div>
 <div class="feature"><h3>📈 Progress Tracking</h3><p>Monitor client progress.</p></div>
@@ -254,7 +258,61 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 
 </section>
 </div>
+<section id="paymentManagement" class="hidden">
 
+    <h2>Fees & Payments</h2>
+
+    <button id="backFromPaymentsButton">← Back to Dashboard</button>
+
+    <div style="margin-top:20px;">
+        <button id="addPaymentButton">+ Record Payment</button>
+    </div>
+
+    <div id="paymentFormContainer" class="hidden" style="margin-top:20px;">
+
+        <h3>Record Payment</h3>
+
+        <label>Client</label>
+        <select id="paymentClientSelect">
+            <option value="">Select Client</option>
+        </select>
+
+        <label>Package</label>
+        <select id="paymentPackageSelect">
+            <option value="">Select Package</option>
+        </select>
+
+        <div id="paymentPackageInfo"></div>
+
+        <label>Payment Amount (₹)</label>
+        <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter amount">
+
+        <label>Payment Date</label>
+        <input type="date" id="paymentDate">
+
+        <label>Payment Method</label>
+        <select id="paymentMethod">
+            <option value="">Select Method</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Card">Card</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Notes (Optional)</label>
+        <textarea id="paymentNotes" placeholder="Add payment notes"></textarea>
+
+        <button id="savePaymentButton">Save Payment</button>
+        <button id="cancelPaymentButton">Cancel</button>
+
+    </div>
+
+    <div id="paymentsList" style="margin-top:20px;">
+        <p>Loading payment records...</p>
+    </div>
+
+</section>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -270,11 +328,14 @@ let editingClientId = null;
 let allClients = [];
 let allPackages = [];
 let sessionCounts = {};
+let paymentClients = [];
+let paymentPackages = [];
+let paymentRecords = [];
 
 function showMessage(id,message){$(id).textContent=message||"";}
 
 function hideAllSections(){
-  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement"].forEach(id=>$(id).classList.add("hidden"));
+  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentmanagement"].forEach(id=>$(id).classList.add("hidden"));
 }
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
 function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}
@@ -647,6 +708,16 @@ async function openAttendance() {
   $("attendanceFormCard").classList.add("hidden");
   await loadAttendanceData();
 }
+  function openPayments() {
+    hideAllSections();
+    document.getElementById("paymentManagement").classList.remove("hidden");
+    loadPaymentData();
+}
+
+function backFromPayments() {
+    hideAllSections();
+    document.getElementById("dashboard").classList.remove("hidden");
+}
 
 function backFromAttendance() {
   showDashboard();
@@ -959,6 +1030,282 @@ async function saveAttendance(event) {
     $("saveAttendanceButton").textContent = "Save Attendance";
   }
 }
+  async function loadPaymentData() {
+    const list = document.getElementById("paymentsList");
+    list.textContent = "Loading payment records...";
+
+    try {
+        const { data: clientsData, error: clientsError } = await client
+            .from("clients")
+            .select("id, full_name")
+            .eq("coach_id", currentUser.id)
+            .order("full_name");
+
+        if (clientsError) throw clientsError;
+
+        paymentClients = clientsData || [];
+
+        if (paymentClients.length === 0) {
+            paymentPackages = [];
+            paymentRecords = [];
+            renderPayments();
+            return;
+        }
+
+        const clientIds = paymentClients.map(item => item.id);
+
+        const { data: packagesData, error: packagesError } = await client
+            .from("packages")
+            .select("id, client_id, package_name, price, start_date, expiry_date")
+            .in("client_id", clientIds)
+            .order("start_date", { ascending: false });
+
+        if (packagesError) throw packagesError;
+
+        paymentPackages = packagesData || [];
+
+        const { data: paymentsData, error: paymentsError } = await client
+            .from("payments")
+            .select("id, client_id, package_id, amount, payment_date, payment_method, notes")
+            .in("client_id", clientIds)
+            .order("payment_date", { ascending: false });
+
+        if (paymentsError) throw paymentsError;
+
+        paymentRecords = paymentsData || [];
+
+        const clientSelect = document.getElementById("paymentClientSelect");
+        const previousClient = clientSelect.value;
+
+        clientSelect.innerHTML = '<option value="">Select Client</option>';
+
+        paymentClients.forEach(item => {
+            clientSelect.innerHTML += `
+                <option value="${item.id}">
+                    ${escapePaymentHTML(item.full_name)}
+                </option>
+            `;
+        });
+
+        if (paymentClients.some(item => item.id === previousClient)) {
+            clientSelect.value = previousClient;
+        }
+
+        updatePaymentPackages();
+        renderPayments();
+
+    } catch (error) {
+        console.error("Payment loading error:", error);
+        list.textContent = "Could not load payments: " + error.message;
+    }
+}
+
+function renderPayments() {
+    const list = document.getElementById("paymentsList");
+
+    if (paymentPackages.length === 0) {
+        list.innerHTML = "<p>No packages found. Create a client package first.</p>";
+        return;
+    }
+  async function savePayment() {
+    const clientId = document.getElementById("paymentClientSelect").value;
+    const packageId = document.getElementById("paymentPackageSelect").value;
+    const amountInput = document.getElementById("paymentAmount").value;
+    const paymentDate = document.getElementById("paymentDate").value;
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    const notes = document.getElementById("paymentNotes").value.trim();
+
+    const amount = Number(amountInput);
+
+    if (!clientId || !packageId || !amountInput || !paymentDate || !paymentMethod) {
+        alert("Please complete all required payment fields.");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payment amount.");
+        return;
+    }
+
+    const selectedPackage = paymentPackages.find(
+        pkg => pkg.id === packageId && pkg.client_id === clientId
+    );
+
+    if (!selectedPackage) {
+        alert("Invalid client or package selection.");
+        return;
+    }
+
+    const alreadyPaid = paymentRecords
+        .filter(record => record.package_id === packageId)
+        .reduce((sum, record) => sum + Math.round(Number(record.amount) * 100), 0);
+
+    const packagePrice = Math.round(Number(selectedPackage.price) * 100);
+    const paymentInPaise = Math.round(amount * 100);
+    const outstanding = packagePrice - alreadyPaid;
+
+    if (paymentInPaise > outstanding) {
+        alert(
+            "Payment exceeds the pending balance of " +
+            formatPaymentAmount(outstanding / 100)
+        );
+        return;
+    }
+
+    const saveButton = document.getElementById("savePaymentButton");
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const { error } = await client
+            .from("payments")
+            .insert({
+                client_id: clientId,
+                package_id: packageId,
+                amount: paymentInPaise / 100,
+                payment_date: paymentDate + "T12:00:00.000Z",
+                payment_method: paymentMethod,
+                notes: notes || null
+            });
+
+        if (error) throw error;
+
+        alert("Payment recorded successfully!");
+
+        hidePaymentForm();
+        await loadPaymentData();
+
+    } catch (error) {
+        console.error("Payment save error:", error);
+        alert("Could not save payment: " + error.message);
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Payment";
+    }
+}
+
+    list.innerHTML = paymentPackages.map(pkg => {
+        const clientItem = paymentClients.find(item => item.id === pkg.client_id);
+        const clientName = clientItem ? clientItem.full_name : "Unknown Client";
+
+        const records = paymentRecords
+            .filter(record => record.package_id === pkg.id);
+
+        const paid = records.reduce(
+            (sum, record) => sum + Number(record.amount || 0), 0
+        );
+
+        const price = Number(pkg.price || 0);
+        const pending = Math.max(0, price - paid);
+
+        const history = records.length
+            ? records.map(record => `
+                <div style="padding:10px 0;border-top:1px solid #333;">
+                    <strong>${formatPaymentAmount(record.amount)}</strong>
+                    <span> — ${escapePaymentHTML(record.payment_method || "Not specified")}</span>
+                    <br>
+                    <small>${escapePaymentHTML((record.payment_date || "").substring(0, 10))}</small>
+                    ${record.notes ? `<br><small>${escapePaymentHTML(record.notes)}</small>` : ""}
+                </div>
+            `).join("")
+            : "<p>No payments recorded yet.</p>";
+
+        return `
+            <div class="feature" style="margin-top:15px;">
+                <h3>${escapePaymentHTML(clientName)}</h3>
+                <p>${escapePaymentHTML(pkg.package_name)}</p>
+                <p>Package Price: ${formatPaymentAmount(price)}</p>
+                <p>Total Paid: ${formatPaymentAmount(paid)}</p>
+                <p>Pending Balance: <strong>${formatPaymentAmount(pending)}</strong></p>
+                <details style="margin-top:12px;">
+                    <summary>Payment History (${records.length})</summary>
+                    ${history}
+                </details>
+            </div>
+        `;
+    }).join("");
+}
+  function escapePaymentHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatPaymentAmount(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showPaymentForm() {
+    document.getElementById("paymentFormContainer").classList.remove("hidden");
+
+    const dateInput = document.getElementById("paymentDate");
+    if (!dateInput.value) {
+        const today = new Date();
+        const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
+        dateInput.value = localDate.toISOString().slice(0, 10);
+    }
+}
+
+function hidePaymentForm() {
+    document.getElementById("paymentFormContainer").classList.add("hidden");
+    document.getElementById("paymentAmount").value = "";
+    document.getElementById("paymentNotes").value = "";
+}
+
+function updatePaymentPackages() {
+    const clientId = document.getElementById("paymentClientSelect").value;
+    const packageSelect = document.getElementById("paymentPackageSelect");
+
+    packageSelect.innerHTML = '<option value="">Select Package</option>';
+
+    const selectedPackages = paymentPackages.filter(pkg => pkg.client_id === clientId);
+
+    selectedPackages.forEach(pkg => {
+        packageSelect.innerHTML += `
+            <option value="${pkg.id}">
+                ${escapePaymentHTML(pkg.package_name)} — ${formatPaymentAmount(pkg.price)}
+            </option>
+        `;
+    });
+
+    updatePaymentPackageInfo();
+}
+
+function updatePaymentPackageInfo() {
+    const packageId = document.getElementById("paymentPackageSelect").value;
+    const info = document.getElementById("paymentPackageInfo");
+
+    if (!packageId) {
+        info.textContent = "";
+        return;
+    }
+
+    const pkg = paymentPackages.find(item => item.id === packageId);
+    if (!pkg) {
+        info.textContent = "";
+        return;
+    }
+
+    const paid = paymentRecords
+        .filter(record => record.package_id === packageId)
+        .reduce((sum, record) => sum + Number(record.amount || 0), 0);
+
+    const pending = Math.max(0, Number(pkg.price) - paid);
+
+    info.innerHTML = `
+        <p>Package Price: ${formatPaymentAmount(pkg.price)}</p>
+        <p>Total Paid: ${formatPaymentAmount(paid)}</p>
+        <p>Pending Balance: <strong>${formatPaymentAmount(pending)}</strong></p>
+    `;
+}
 async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -978,6 +1325,13 @@ async function startApp(){
     $("cancelPackageButton").addEventListener("click",hidePackageForm);
     $("packageForm").addEventListener("submit",savePackage);
     $("openAttendanceButton").addEventListener("click",openAttendance);
+    document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
+    document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
+document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);
+document.getElementById("paymentClientSelect").addEventListener("change", updatePaymentPackages);
+document.getElementById("paymentPackageSelect").addEventListener("change", updatePaymentPackageInfo);
+document.getElementById("savePaymentButton").addEventListener("click", savePayment);
+document.getElementById("backFromPaymentsButton").addEventListener("click", backFromPayments);
 $("backFromAttendanceButton").addEventListener("click",backFromAttendance);
 $("newAttendanceButton").addEventListener("click",showAttendanceForm);
 $("cancelAttendanceButton").addEventListener("click",hideAttendanceForm);

@@ -274,7 +274,7 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
         <button id="addPaymentButton">+ Record Payment</button>
     </div>
 
-    <div id="paymentFormContaineri" class="hidden" style="margin-top:20px;">
+    <div id="paymentFormContainer" class="hidden" style="margin-top:20px;">
 
         <h3>Record Payment</h3>
 
@@ -1105,15 +1105,7 @@ async function saveAttendance(event) {
         list.textContent = "Could not load payments: " + error.message;
     }
 }
-
-function renderPayments() {
-    const list = document.getElementById("paymentsList");
-
-    if (paymentPackages.length === 0) {
-        list.innerHTML = "<p>No packages found. Create a client package first.</p>";
-        return;
-    }
-  async function savePayment() {
+async function savePayment() {
     const clientId = document.getElementById("paymentClientSelect").value;
     const packageId = document.getElementById("paymentPackageSelect").value;
     const amountInput = document.getElementById("paymentAmount").value;
@@ -1190,6 +1182,14 @@ function renderPayments() {
         saveButton.textContent = "Save Payment";
     }
 }
+function renderPayments() {
+    const list = document.getElementById("paymentsList");
+
+    if (paymentPackages.length === 0) {
+        list.innerHTML = "<p>No packages found. Create a client package first.</p>";
+        return;
+    }
+  
 
     list.innerHTML = paymentPackages.map(pkg => {
         const clientItem = paymentClients.find(item => item.id === pkg.client_id);

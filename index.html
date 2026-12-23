@@ -196,7 +196,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <section id="attendanceManagement" class="hidden">
 
 <div class="card">
-<button id="backFromAttendanceButton" class="secondary" type="button">← Back to Dashboard</button>
+<button id="backFromAttendanceButton" class="secondary" type="button"
+onclick="document.getElementById('attendanceManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
+← Back to Dashboard
+</button>
 
 <div class="section-heading" style="margin-top:22px">
 <h2>Sessions & Attendance</h2>
@@ -262,7 +265,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 
     <h2>Fees & Payments</h2>
 
-    <button id="backFromPaymentsButton" class="secondary" type="button">← Back to Dashboard</button>
+    <button id="backFromPaymentsButton" class="secondary" type="button"
+onclick="document.getElementById('paymentManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
+← Back to Dashboard
+</button>
 
     <div style="margin-top:20px;">
         <button id="addPaymentButton">+ Record Payment</button>

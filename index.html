@@ -1350,8 +1350,9 @@ $("attendanceForm").addEventListener("submit",saveAttendance);
     if(error)throw error;
     if(data.session)await loadDashboard(data.session.user);
   }catch(error){
-    showMessage("systemMessage","App loading error: "+(error.message||error));
-  }
+    console.error("App loading error:", error);
+    alert("App loading error: " + (error.message || error));
+}
 }
 startApp();
 </script>

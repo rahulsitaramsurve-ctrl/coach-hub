@@ -1154,33 +1154,7 @@ async function saveAttendance(event) {
             `;
         });
 
-async function loadAppointmentData() {
-    const list = document.getElementById("appointmentsList");
-    list.textContent = "Loading appointments...";
-
-    try {
-        const { data: clientsData, error: clientsError } = await client
-            .from("clients")
-            .select("id, full_name")
-            .eq("coach_id", currentUser.id)
-            .order("full_name");
-
-        if (clientsError) throw clientsError;
-
-        const appointmentClients = clientsData || [];
-
-        const clientSelect = document.getElementById("appointmentClientSelect");
-        const previousClient = clientSelect.value;
-
-        clientSelect.innerHTML = '<option value="">Select Client</option>';
-
-        appointmentClients.forEach(item => {
-            clientSelect.innerHTML += `
-                <option value="${item.id}">
-                    ${escapePaymentHTML(item.full_name)}
-                </option>
-            `;
-        });
+);
 
         if (appointmentClients.some(item => item.id === previousClient)) {
             clientSelect.value = previousClient;
@@ -1250,6 +1224,33 @@ async function loadAppointmentData() {
         list.textContent = "Could not load payments: " + error.message;
     }
 }
+  async function loadAppointmentData() {
+    const list = document.getElementById("appointmentsList");
+    list.textContent = "Loading appointments...";
+
+    try {
+        const { data: clientsData, error: clientsError } = await client
+            .from("clients")
+            .select("id, full_name")
+            .eq("coach_id", currentUser.id)
+            .order("full_name");
+
+        if (clientsError) throw clientsError;
+
+        const appointmentClients = clientsData || [];
+
+        const clientSelect = document.getElementById("appointmentClientSelect");
+        const previousClient = clientSelect.value;
+
+        clientSelect.innerHTML = '<option value="">Select Client</option>';
+
+        appointmentClients.forEach(item => {
+            clientSelect.innerHTML += `
+                <option value="${item.id}">
+                    ${escapePaymentHTML(item.full_name)}
+                </option>
+            `;
+        }
 async function savePayment() {
     const clientId = document.getElementById("paymentClientSelect").value;
     const packageId = document.getElementById("paymentPackageSelect").value;

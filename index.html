@@ -1547,14 +1547,20 @@ async function startApp(){
     $("packageForm").addEventListener("submit",savePackage);
     $("openAttendanceButton").addEventListener("click",openAttendance);
     document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
-    $("openAppointmentsButton").addEventListener("click", openAppointments);
+    
+$("openAppointmentsButton").addEventListener("click", openAppointments);
 $("backFromAppointmentsButton").addEventListener("click", showDashboard);
-    $("newAppointmentButton").addEventListener("click", () => {
+
+$("newAppointmentButton").addEventListener("click", () => {
     $("appointmentFormContainer").classList.remove("hidden");
 });
 
 $("cancelAppointmentButton").addEventListener("click", () => {
-   $("saveAppointmentButton").addEventListener("click", saveAppointment);
+    $("appointmentFormContainer").classList.add("hidden");
+});
+
+$("saveAppointmentButton").addEventListener("click", saveAppointment);
+
   $("appointmentFormContainer").classList.add("hidden");
   $("saveAppointmentButton").addEventListener("click", saveAppointment);
 });

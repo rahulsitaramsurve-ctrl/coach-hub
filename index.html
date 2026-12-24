@@ -1165,6 +1165,79 @@ async function saveAttendance(event) {
     }
 }
 
+async function saveAppointment() {
+    const button = document.getElementById("saveAppointmentButton");
+    const message = document.getElementById("appointmentMessage");
+
+    const clientId = document.getElementById("appointmentClientSelect").value;
+    const date = document.getElementById("appointmentDate").value;
+    const startTime = document.getElementById("appointmentStartTime").value;
+    const endTime = document.getElementById("appointmentEndTime").value;
+    const notes = document.getElementById("appointmentNotes").value.trim();
+
+    if (!clientId || !date || !startTime || !endTime) {
+        message.textContent = "Please complete all required fields.";
+        return;
+    }
+
+    const start = new Date(`${date}T${startTime}`);
+    const end = new Date(`${date}T${endTime}`);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start) {
+        message.textContent = "End time must be after start time.";
+        return;
+    }
+
+    const startISO = start.toISOString();
+    const endISO = end.toISOString();
+
+    button.disabled = true;
+    message.textContent = "Saving appointment...";
+
+    try {
+        const { data: conflicts, error: conflictError } = await client
+            .from("appointments")
+            .select("id")
+            .eq("status", "scheduled")
+            .lt("start_time", endISO)
+            .gt("end_time", startISO);
+
+        if (conflictError) throw conflictError;
+
+        if (conflicts && conflicts.length > 0) {
+            message.textContent = "This time overlaps with another scheduled appointment.";
+            return;
+        }
+
+        const { error } = await client
+            .from("appointments")
+            .insert({
+                client_id: clientId,
+                start_time: startISO,
+                end_time: endISO,
+                status: "scheduled",
+                notes: notes || null
+            });
+
+        if (error) throw error;
+
+        message.textContent = "Appointment saved successfully!";
+
+        document.getElementById("appointmentDate").value = "";
+        document.getElementById("appointmentStartTime").value = "";
+        document.getElementById("appointmentEndTime").value = "";
+        document.getElementById("appointmentNotes").value = "";
+
+        await loadAppointmentData();
+
+    } catch (error) {
+        console.error("Save appointment error:", error);
+        message.textContent = "Could not save appointment: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
 async function loadAppointmentData() {
     const list = document.getElementById("appointmentsList");
     list.textContent = "Loading appointments...";
@@ -1481,7 +1554,9 @@ $("backFromAppointmentsButton").addEventListener("click", showDashboard);
 });
 
 $("cancelAppointmentButton").addEventListener("click", () => {
-    $("appointmentFormContainer").classList.add("hidden");
+   $("saveAppointmentButton").addEventListener("click", saveAppointment);
+  $("appointmentFormContainer").classList.add("hidden");
+  $("saveAppointmentButton").addEventListener("click", saveAppointment);
 });
     document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
 document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);

@@ -1476,6 +1476,13 @@ async function startApp(){
     document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
     $("openAppointmentsButton").addEventListener("click", openAppointments);
 $("backFromAppointmentsButton").addEventListener("click", showDashboard);
+    $("newAppointmentButton").addEventListener("click", () => {
+    $("appointmentFormContainer").classList.remove("hidden");
+});
+
+$("cancelAppointmentButton").addEventListener("click", () => {
+    $("appointmentFormContainer").classList.add("hidden");
+});
     document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
 document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);
 document.getElementById("paymentClientSelect").addEventListener("change", updatePaymentPackages);

@@ -264,7 +264,64 @@ onclick="document.getElementById('attendanceManagement').classList.add('hidden')
 </div>
 
 </section>
+<section id="paymentManagement" class="hidden">
 
+    <h2>Fees & Payments</h2>
+
+    <button id="backFromPaymentsButton" class="secondary" type="button"
+onclick="document.getElementById('paymentManagement').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');">
+← Back to Dashboard
+</button>
+
+    <div style="margin-top:20px;">
+        <button id="addPaymentButton">+ Record Payment</button>
+    </div>
+
+    <div id="paymentFormContainer" class="hidden" style="margin-top:20px;">
+
+        <h3>Record Payment</h3>
+
+        <label>Client</label>
+        <select id="paymentClientSelect">
+            <option value="">Select Client</option>
+        </select>
+
+        <label>Package</label>
+        <select id="paymentPackageSelect">
+            <option value="">Select Package</option>
+        </select>
+
+        <div id="paymentPackageInfo"></div>
+
+        <label>Payment Amount (₹)</label>
+        <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter amount">
+
+        <label>Payment Date</label>
+        <input type="date" id="paymentDate">
+
+        <label>Payment Method</label>
+        <select id="paymentMethod">
+            <option value="">Select Method</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Card">Card</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Notes (Optional)</label>
+        <textarea id="paymentNotes" placeholder="Add payment notes"></textarea>
+
+        <button id="savePaymentButton">Save Payment</button>
+        <button id="cancelPaymentButton">Cancel</button>
+
+    </div>
+
+    <div id="paymentsList" style="margin-top:20px;">
+        <p>Loading payment records...</p>
+    </div>
+
+</section>
 <!-- INSERT THE NEW APPOINTMENT SECTION HERE -->
 
 <section id="appointmentManagement" class="hidden">

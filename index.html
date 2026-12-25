@@ -650,6 +650,8 @@ function hideAllSections(){
     "workoutManagement",
     "dietManagement",
     "myDietPlanSection",
+    "progressManagement",
+"myProgressSection",
   ].forEach(id=>{
     $(id).classList.add("hidden");
   });
@@ -2837,6 +2839,405 @@ function renderMyDietPlans(plans){
   });
 }
 
+// ===============================
+// PROGRESS TRACKING
+// ===============================
+
+function openProgress(){
+  if(currentRole !== "coach") return;
+
+  hideAllSections();
+  $("progressManagement").classList.remove("hidden");
+  $("progressFormContainer").style.display = "none";
+
+  loadProgressRecords();
+}
+
+function openMyProgress(){
+  hideAllSections();
+  $("myProgressSection").classList.remove("hidden");
+
+  loadMyProgress();
+}
+
+function backFromProgress(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+  $("progressFormContainer").style.display = "none";
+}
+
+function resetProgressForm(){
+  $("progressForm").reset();
+  $("progressFormMessage").textContent = "";
+
+  editingProgressId = null;
+
+  $("progressFormTitle").textContent = "Add Progress Record";
+  $("saveProgressButton").textContent = "Save Progress";
+}
+
+async function showProgressForm(){
+  resetProgressForm();
+
+  $("progressFormContainer").style.display = "block";
+
+  const select = $("progressClient");
+  select.innerHTML = '<option value="">Select Client</option>';
+
+  const {data: clients,error} = await client
+    .from("clients")
+    .select("id,full_name")
+    .eq("coach_id",currentUser.id)
+    .order("full_name");
+
+  if(error){
+    $("progressFormMessage").textContent = error.message;
+    return;
+  }
+
+  progressClients = clients || [];
+
+  progressClients.forEach(person=>{
+    const option = document.createElement("option");
+    option.value = person.id;
+    option.textContent = person.full_name;
+    select.appendChild(option);
+  });
+
+  if(!progressClients.length){
+    $("progressFormMessage").textContent = "Add a client first.";
+    return;
+  }
+
+  $("progressDate").value = new Date().toLocaleDateString("en-CA");
+}
+
+function hideProgressForm(){
+  $("progressFormContainer").style.display = "none";
+  resetProgressForm();
+}
+
+function progressNumber(id){
+  const value = $(id).value.trim();
+  return value === "" ? null : Number(value);
+}
+
+async function saveProgressRecord(event){
+  event.preventDefault();
+
+  const clientId = $("progressClient").value;
+  const recordDate = $("progressDate").value;
+
+  if(!clientId || !recordDate){
+    $("progressFormMessage").textContent =
+      "Please select a client and record date.";
+    return;
+  }
+
+  const button = $("saveProgressButton");
+  const isEditing = !!editingProgressId;
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  const payload = {
+    client_id: clientId,
+    record_date: recordDate,
+    weight_kg: progressNumber("progressWeight"),
+    body_fat_percentage: progressNumber("progressBodyFat"),
+    chest_cm: progressNumber("progressChest"),
+    waist_cm: progressNumber("progressWaist"),
+    hips_cm: progressNumber("progressHips"),
+    arm_cm: progressNumber("progressArm"),
+    thigh_cm: progressNumber("progressThigh"),
+    strength_notes: $("progressStrengthNotes").value.trim(),
+    progress_notes: $("progressNotes").value.trim()
+  };
+
+  try{
+    let result;
+
+    if(isEditing){
+      result = await client
+        .from("progress_records")
+        .update(payload)
+        .eq("id",editingProgressId)
+        .eq("client_id",clientId);
+    }else{
+      result = await client
+        .from("progress_records")
+        .insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    hideProgressForm();
+    await loadProgressRecords();
+
+  }catch(error){
+    $("progressFormMessage").textContent =
+      "Error saving progress: " + error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = isEditing
+      ? "Update Progress"
+      : "Save Progress";
+  }
+}
+
+async function editProgressRecord(record){
+  await showProgressForm();
+
+  if(!progressClients.some(person=>person.id === record.client_id)){
+    $("progressFormMessage").textContent =
+      "Unable to load this client's details.";
+    return;
+  }
+
+  editingProgressId = record.id;
+
+  $("progressClient").value = record.client_id;
+  $("progressDate").value = record.record_date || "";
+
+  $("progressWeight").value = record.weight_kg ?? "";
+  $("progressBodyFat").value = record.body_fat_percentage ?? "";
+  $("progressChest").value = record.chest_cm ?? "";
+  $("progressWaist").value = record.waist_cm ?? "";
+  $("progressHips").value = record.hips_cm ?? "";
+  $("progressArm").value = record.arm_cm ?? "";
+  $("progressThigh").value = record.thigh_cm ?? "";
+
+  $("progressStrengthNotes").value = record.strength_notes || "";
+  $("progressNotes").value = record.progress_notes || "";
+
+  $("progressFormTitle").textContent = "Edit Progress Record";
+  $("saveProgressButton").textContent = "Update Progress";
+}
+
+async function deleteProgressRecord(id){
+  if(!confirm("Are you sure you want to delete this progress record?")){
+    return;
+  }
+
+  const {error} = await client
+    .from("progress_records")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    $("progressRecordsList").textContent =
+      "Error deleting record: " + error.message;
+    return;
+  }
+
+  await loadProgressRecords();
+}
+
+function renderProgressRecords(records,clientMode = false){
+  const list = $("progressRecordsList");
+  list.innerHTML = "";
+
+  if(!records || records.length === 0){
+    list.textContent = "No progress records found.";
+    return;
+  }
+
+  records.forEach(record=>{
+    const card = workoutElement("div","card");
+    card.style.marginTop = "16px";
+
+    card.appendChild(
+      workoutElement("h3","","Progress - " + record.record_date)
+    );
+
+    if(record.client_name){
+      card.appendChild(
+        workoutElement("p","","Client: " + record.client_name)
+      );
+    }
+
+    const measurements = [
+      ["Weight",record.weight_kg,"kg"],
+      ["Body Fat",record.body_fat_percentage,"%"],
+      ["Chest",record.chest_cm,"cm"],
+      ["Waist",record.waist_cm,"cm"],
+      ["Hips",record.hips_cm,"cm"],
+      ["Arms",record.arm_cm,"cm"],
+      ["Thighs",record.thigh_cm,"cm"]
+    ];
+
+    measurements.forEach(([label,value,unit])=>{
+      if(value !== null && value !== undefined){
+        card.appendChild(
+          workoutElement("p","",label + ": " + value + " " + unit)
+        );
+      }
+    });
+
+    if(record.strength_notes){
+      card.appendChild(
+        workoutElement("p","","Strength / Performance: " + record.strength_notes)
+      );
+    }
+
+    if(record.progress_notes){
+      card.appendChild(
+        workoutElement("p","","Progress Notes: " + record.progress_notes)
+      );
+    }
+
+    if(!clientMode){
+      const editButton = workoutElement("button","secondary","Edit");
+      editButton.type = "button";
+      editButton.addEventListener("click",()=>{
+        editProgressRecord(record);
+      });
+
+      const deleteButton = workoutElement("button","secondary","Delete");
+      deleteButton.type = "button";
+      deleteButton.addEventListener("click",()=>{
+        deleteProgressRecord(record.id);
+      });
+
+      card.appendChild(editButton);
+      card.appendChild(deleteButton);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+async function loadProgressRecords(){
+  $("progressRecordsList").innerHTML = "Loading progress records...";
+
+  const {data: clients,error: clientError} = await client
+    .from("clients")
+    .select("id,full_name")
+    .eq("coach_id",currentUser.id);
+
+  if(clientError){
+    $("progressRecordsList").textContent = clientError.message;
+    return;
+  }
+
+  progressClients = clients || [];
+
+  if(!progressClients.length){
+    $("progressRecordsList").textContent = "No clients found.";
+    return;
+  }
+
+  const ids = progressClients.map(person=>person.id);
+
+  const {data: records,error} = await client
+    .from("progress_records")
+    .select("*")
+    .in("client_id",ids)
+    .order("record_date",{ascending:false});
+
+  if(error){
+    $("progressRecordsList").textContent = error.message;
+    return;
+  }
+
+  const names = {};
+  progressClients.forEach(person=>{
+    names[person.id] = person.full_name;
+  });
+
+  const namedRecords = (records || []).map(record=>({
+    ...record,
+    client_name: names[record.client_id] || ""
+  }));
+
+  renderProgressRecords(namedRecords);
+}
+
+async function loadMyProgress(){
+  $("myProgressContent").innerHTML = "Loading your progress...";
+
+  const {data: person,error: clientError} = await client
+    .from("clients")
+    .select("id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(clientError){
+    $("myProgressContent").textContent = clientError.message;
+    return;
+  }
+
+  if(!person){
+    $("myProgressContent").textContent =
+      "Your login is not linked to a client profile yet. Please contact your coach.";
+    return;
+  }
+
+  const {data: records,error} = await client
+    .from("progress_records")
+    .select("*")
+    .eq("client_id",person.id)
+    .order("record_date",{ascending:false});
+
+  if(error){
+    $("myProgressContent").textContent = error.message;
+    return;
+  }
+
+  renderMyProgress(records || []);
+}
+
+function renderMyProgress(records){
+  const content = $("myProgressContent");
+  content.innerHTML = "";
+
+  if(!records.length){
+    content.textContent = "No progress records have been added yet.";
+    return;
+  }
+
+  records.forEach(record=>{
+    const card = workoutElement("div","card");
+    card.style.marginTop = "16px";
+
+    card.appendChild(
+      workoutElement("h3","","Progress - " + record.record_date)
+    );
+
+    const measurements = [
+      ["Weight",record.weight_kg,"kg"],
+      ["Body Fat",record.body_fat_percentage,"%"],
+      ["Chest",record.chest_cm,"cm"],
+      ["Waist",record.waist_cm,"cm"],
+      ["Hips",record.hips_cm,"cm"],
+      ["Arms",record.arm_cm,"cm"],
+      ["Thighs",record.thigh_cm,"cm"]
+    ];
+
+    measurements.forEach(([label,value,unit])=>{
+      if(value !== null && value !== undefined){
+        card.appendChild(
+          workoutElement("p","",label + ": " + value + " " + unit)
+        );
+      }
+    });
+
+    if(record.strength_notes){
+      card.appendChild(
+        workoutElement("p","","Strength / Performance: " + record.strength_notes)
+      );
+    }
+
+    if(record.progress_notes){
+      card.appendChild(
+        workoutElement("p","","Progress Notes: " + record.progress_notes)
+      );
+    }
+
+    content.appendChild(card);
+  });
+}
+
 async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -2898,7 +3299,14 @@ async function startApp(){
     $("saveAppointmentButton").addEventListener("click",saveAppointment);
 // Workout Plans
 $("openWorkoutPlansButton").addEventListener("click",openWorkoutPlans);
-    $("openDietPlansButton").addEventListener("click",openDietPlans);
+$("openDietPlansButton").addEventListener("click",openDietPlans);
+$("openProgressButton").addEventListener("click",openProgress);
+$("openMyProgressButton").addEventListener("click",openMyProgress);
+$("backFromProgressButton").addEventListener("click",backFromProgress);
+$("backFromMyProgressButton").addEventListener("click",backFromProgress);
+$("newProgressButton").addEventListener("click",showProgressForm);
+$("cancelProgressButton").addEventListener("click",hideProgressForm);
+$("progressForm").addEventListener("submit",saveProgressRecord);
 $("openMyDietPlanButton").addEventListener("click",openMyDietPlan);
 $("backFromDietPlansButton").addEventListener("click",backFromDietPlans);
 $("backFromMyDietPlanButton").addEventListener("click",backFromDietPlans);

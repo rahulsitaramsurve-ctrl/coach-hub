@@ -718,6 +718,9 @@ function hideAllSections(){
     "authSection",
     "dashboard",
     "clientManagement",
+    "clientManagement",
+"clientProfileSection",
+"packageManagement",
     "packageManagement",
     "attendanceManagement",
     "paymentManagement",
@@ -859,6 +862,181 @@ function editClient(record){
 function createInfoLine(label,value){
   const line=document.createElement("div");line.className="client-info";
   line.textContent=label+": "+(value||"Not added");return line;
+}
+
+async function loadClientProfile(){
+  const clientId=selectedClientProfile.id;
+
+  const results=await Promise.all([
+    client.from("packages").select("*").eq("client_id",clientId).order("start_date",{ascending:false}),
+    client.from("payments").select("*").eq("client_id",clientId).order("payment_date",{ascending:false}),
+    client.from("sessions").select("*").eq("client_id",clientId).order("session_date",{ascending:false}),
+    client.from("appointments").select("*").eq("client_id",clientId).order("start_time",{ascending:false}),
+    client.from("workout_plans").select("*").eq("client_id",clientId).order("created_at",{ascending:false}),
+    client.from("diet_plans").select("*").eq("client_id",clientId).order("created_at",{ascending:false}),
+    client.from("progress_records").select("*").eq("client_id",clientId).order("record_date",{ascending:false})
+  ]);
+
+  const sections=[
+    "profilePackageInfo",
+    "profilePaymentInfo",
+    "profileAttendanceInfo",
+    "profileWorkoutInfo",
+    "profileDietInfo",
+    "profileProgressInfo"
+  ];
+
+  results.forEach((result,index)=>{
+    if(result.error){
+      $(sections[index]).textContent="Could not load information: "+result.error.message;
+    }
+  });
+
+  const [packagesResult,paymentsResult,sessionsResult,appointmentsResult,workoutsResult,dietsResult,progressResult]=results;
+
+  function addLine(container,label,value){
+    container.appendChild(createInfoLine(label,value));
+  }
+
+  function formatDate(value){
+    if(!value)return "Not added";
+    return new Date(value+"T00:00:00").toLocaleDateString("en-IN");
+  }
+
+  const personal=$("profilePersonalInfo");
+  personal.replaceChildren();
+  addLine(personal,"Name",selectedClientProfile.full_name);
+  addLine(personal,"Phone",selectedClientProfile.phone);
+  addLine(personal,"Email",selectedClientProfile.email);
+  addLine(personal,"Date of Birth",formatDate(selectedClientProfile.date_of_birth));
+  addLine(personal,"Gender",selectedClientProfile.gender);
+  addLine(personal,"Height",selectedClientProfile.height_cm?selectedClientProfile.height_cm+" cm":"");
+  addLine(personal,"Weight",selectedClientProfile.current_weight_kg?selectedClientProfile.current_weight_kg+" kg":"");
+  addLine(personal,"Fitness Goal",selectedClientProfile.fitness_goal);
+  addLine(personal,"Injury / Health Notes",selectedClientProfile.injury_notes);
+
+  if(!packagesResult.error){
+    const container=$("profilePackageInfo");
+    container.replaceChildren();
+    const packages=packagesResult.data||[];
+    if(!packages.length)addLine(container,"Packages","No packages found.");
+
+    packages.forEach(pkg=>{
+      const used=(sessionsResult.data||[]).filter(s=>
+        s.package_id===pkg.id &&
+        (s.status==="completed"||(s.status==="missed"&&s.deduct_session===true))
+      ).length;
+
+      const card=document.createElement("div");
+      card.className="client-card";
+      addLine(card,"Package",pkg.package_name);
+      addLine(card,"Total Sessions",pkg.total_sessions);
+      addLine(card,"Sessions Used",used);
+      addLine(card,"Sessions Remaining",Math.max(0,Number(pkg.total_sessions)-used));
+      addLine(card,"Price","₹"+Number(pkg.price||0).toLocaleString("en-IN"));
+      addLine(card,"Start Date",formatDate(pkg.start_date));
+      addLine(card,"Expiry Date",formatDate(pkg.expiry_date));
+      container.appendChild(card);
+    });
+  }
+
+  if(!paymentsResult.error){
+    const container=$("profilePaymentInfo");
+    container.replaceChildren();
+    const payments=paymentsResult.data||[];
+    const packages=packagesResult.data||[];
+
+    if(!payments.length)addLine(container,"Payment History","No payments recorded.");
+
+    packages.forEach(pkg=>{
+      const paid=payments.filter(p=>p.package_id===pkg.id)
+        .reduce((sum,p)=>sum+Number(p.amount||0),0);
+      addLine(container,pkg.package_name+" — Paid","₹"+paid.toLocaleString("en-IN"));
+      addLine(container,pkg.package_name+" — Balance","₹"+Math.max(0,Number(pkg.price||0)-paid).toLocaleString("en-IN"));
+    });
+
+    payments.forEach(payment=>{
+      const card=document.createElement("div");
+      card.className="client-card";
+      addLine(card,"Payment Date",formatDate(payment.payment_date));
+      addLine(card,"Amount","₹"+Number(payment.amount||0).toLocaleString("en-IN"));
+      addLine(card,"Method",payment.payment_method);
+      addLine(card,"Notes",payment.notes);
+      container.appendChild(card);
+    });
+  }
+
+  if(!sessionsResult.error||!appointmentsResult.error){
+    const container=$("profileAttendanceInfo");
+    container.replaceChildren();
+
+    if(!sessionsResult.error){
+      addLine(container,"Session Records",(sessionsResult.data||[]).length);
+      (sessionsResult.data||[]).forEach(session=>{
+        const card=document.createElement("div");
+        card.className="client-card";
+        addLine(card,"Session Date",formatDate(session.session_date));
+        addLine(card,"Status",session.status);
+        addLine(card,"Notes",session.notes);
+        container.appendChild(card);
+      });
+    }
+
+    if(!appointmentsResult.error){
+      addLine(container,"Appointments",(appointmentsResult.data||[]).length);
+      (appointmentsResult.data||[]).forEach(appointment=>{
+        const card=document.createElement("div");
+        card.className="client-card";
+        addLine(card,"Start",appointment.start_time?new Date(appointment.start_time).toLocaleString("en-IN"):"");
+        addLine(card,"End",appointment.end_time?new Date(appointment.end_time).toLocaleString("en-IN"):"");
+        addLine(card,"Status",appointment.status);
+        addLine(card,"Notes",appointment.notes);
+        container.appendChild(card);
+      });
+    }
+  }
+
+  if(!workoutsResult.error){
+    const container=$("profileWorkoutInfo");
+    container.replaceChildren();
+    const workouts=workoutsResult.data||[];
+    if(!workouts.length)addLine(container,"Workout Plans","No workout plans assigned.");
+    workouts.forEach(plan=>{
+      addLine(container,"Plan",plan.plan_name);
+      addLine(container,"Start Date",formatDate(plan.start_date));
+      addLine(container,"End Date",formatDate(plan.end_date));
+    });
+  }
+
+  if(!dietsResult.error){
+    const container=$("profileDietInfo");
+    container.replaceChildren();
+    const diets=dietsResult.data||[];
+    if(!diets.length)addLine(container,"Diet Plans","No diet plans assigned.");
+    diets.forEach(plan=>{
+      addLine(container,"Plan",plan.plan_name);
+      addLine(container,"Start Date",formatDate(plan.start_date));
+      addLine(container,"End Date",formatDate(plan.end_date));
+    });
+  }
+
+  if(!progressResult.error){
+    const container=$("profileProgressInfo");
+    container.replaceChildren();
+    const records=progressResult.data||[];
+    if(!records.length)addLine(container,"Progress","No progress records yet.");
+
+    records.forEach(record=>{
+      const card=document.createElement("div");
+      card.className="client-card";
+      addLine(card,"Date",formatDate(record.record_date));
+      addLine(card,"Weight",record.weight_kg?record.weight_kg+" kg":"");
+      addLine(card,"Body Fat",record.body_fat_percentage?record.body_fat_percentage+"%":"");
+      addLine(card,"Strength Notes",record.strength_notes);
+      addLine(card,"Progress Notes",record.progress_notes);
+      container.appendChild(card);
+    });
+  }
 }
 
 function renderClients(){
@@ -3408,6 +3586,7 @@ $("authSection").classList.remove("hidden");
     // Client Management
     $("openClientsButton").addEventListener("click",openClientManagement);
     $("backDashboardButton").addEventListener("click",backToDashboard);
+    $("backFromClientProfileButton").addEventListener("click",openClientManagement);
     $("addClientButton").addEventListener("click",addNewClient);
     $("clientForm").addEventListener("submit",saveClient);
     $("cancelClientButton").addEventListener("click",()=>{

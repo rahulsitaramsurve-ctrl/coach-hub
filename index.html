@@ -141,9 +141,9 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <button id="logoutButton" class="secondary" type="button">Logout</button>
 </section>
 
-<section id="clientManagement" class="hidden">
+<section id="clientManagement " class="hidden">
 <div class="card">
-<button id="backDashboardButton" class="secondary" type="button">← Back to Dashboard</button>
+ <button id="backDashboardButton" class="secondary" type="button">← Back to Dashboard</button>
 <div class="section-heading" style="margin-top:22px">
 <h2>Client Management</h2><span id="clientCount" class="count">0 clients</span>
 </div>
@@ -182,6 +182,56 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <div id="clientFormMessage" class="message"></div>
 </form>
 </div>
+</section>
+
+  <!-- CLIENT PROFILE OVERVIEW -->
+<section id="clientProfileSection" class="section">
+
+  <div class="section-header">
+    <h2>👤 Client Profile</h2>
+    <button id="backFromClientProfileButton" type="button">
+      ← Back
+    </button>
+  </div>
+
+  <div id="clientProfileContent">
+
+    <div class="card">
+      <h3>Personal Information</h3>
+      <div id="profilePersonalInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>📦 Package Overview</h3>
+      <div id="profilePackageInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>💳 Payment Overview</h3>
+      <div id="profilePaymentInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>📅 Sessions & Appointments</h3>
+      <div id="profileAttendanceInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>💪 Workout Plans</h3>
+      <div id="profileWorkoutInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>🥗 Diet Plans</h3>
+      <div id="profileDietInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>📈 Progress History</h3>
+      <div id="profileProgressInfo"></div>
+    </div>
+
+  </div>
 </section>
 
 <!-- MONTHLY PACKAGES -->
@@ -810,9 +860,15 @@ function renderClients(){
     card.appendChild(createInfoLine("Fitness Goal",record.fitness_goal));
     card.appendChild(createInfoLine("Injury / Health Notes",record.injury_notes));
     const actions=document.createElement("div");actions.className="client-actions";
+   const view=document.createElement("button");
+view.className="edit-button";
+view.type="button";
+view.textContent="View Full Profile";
+view.addEventListener("click",()=>openClientProfile(record));
     const edit=document.createElement("button");edit.className="edit-button";edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editClient(record));
     const del=document.createElement("button");del.className="delete-button";del.type="button";del.textContent="Delete";del.addEventListener("click",()=>deleteClient(record));
-    actions.append(edit,del);card.appendChild(actions);list.appendChild(card);
+    actions.append(view,edit,del);
+    card.appendChild(actions);list.appendChild(card);
   });
 }
 

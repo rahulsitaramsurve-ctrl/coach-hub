@@ -2208,8 +2208,18 @@ $("newWorkoutButton").addEventListener("click",showWorkoutForm);
 $("addWorkoutDayButton").addEventListener("click",()=>addWorkoutDay());
 $("cancelWorkoutButton").addEventListener("click",hideWorkoutForm);
 $("workoutForm").addEventListener("submit",async event=>{
-  $("workoutFormMessage").textContent = "Submitting workout plan...";
-  await saveWorkoutPlan(event);
+  event.preventDefault();
+
+  $("workoutFormMessage").textContent = "Checking save function...";
+
+  try{
+    await saveWorkoutPlan(event);
+    $("workoutFormMessage").textContent =
+      $("workoutFormMessage").textContent || "Save function finished.";
+  }catch(error){
+    $("workoutFormMessage").textContent =
+      "SAVE ERROR: " + (error.message || String(error));
+  }
 });
     // Restore existing login session
     const {data,error}=await client.auth.getSession();

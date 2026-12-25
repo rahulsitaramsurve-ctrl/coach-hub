@@ -1812,11 +1812,20 @@ function hideWorkoutForm(){
   resetWorkoutForm();
 }
 
+
 function collectWorkoutDetails(){
   const days = [];
 
-  $("workoutDays").querySelectorAll(".card").forEach(dayBox=>{
-    const name = dayBox.querySelector('[data-field="dayName"]').value.trim();
+  $("workoutDays").children.forEach
+    ? null
+    : null;
+
+  $("workoutDays").querySelectorAll(":scope > .card").forEach(dayBox=>{
+    const dayNameInput = dayBox.querySelector('[data-field="dayName"]');
+
+    if(!dayNameInput) return;
+
+    const name = dayNameInput.value.trim();
     const exercises = [];
 
     dayBox.querySelectorAll(".exerciseList > .card").forEach(box=>{

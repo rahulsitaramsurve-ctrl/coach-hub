@@ -3241,7 +3241,8 @@ function renderMyProgress(records){
 async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
-
+hideAllSections();
+$("authSection").classList.remove("hidden");
     // Authentication
     $("authForm").addEventListener("submit",handleAuth);
     $("toggleButton").addEventListener("click",toggleMode);

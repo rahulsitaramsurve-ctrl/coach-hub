@@ -459,6 +459,75 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
   </div>
 
 </section>
+  
+<!-- DIET PLANS -->
+<section id="dietManagement" class="section">
+  <div class="section-header">
+    <h2>🥗 Diet Plans</h2>
+    <button id="backFromDietPlansButton" type="button">← Back</button>
+  </div>
+
+  <div class="card">
+    <button id="newDietButton" type="button">+ Create Diet Plan</button>
+  </div>
+
+  <div id="dietPlansList"></div>
+
+  <div id="dietFormContainer" class="card" style="display:none;">
+    <h3 id="dietFormTitle">Create Diet Plan</h3>
+
+    <form id="dietForm">
+      <label>Client</label>
+      <select id="dietClient" required>
+        <option value="">Select Client</option>
+      </select>
+
+      <label>Plan Name</label>
+      <input id="dietPlanName" type="text" required placeholder="e.g. Fat Loss Plan">
+
+      <label>Start Date</label>
+      <input id="dietStartDate" type="date">
+
+      <label>End Date</label>
+      <input id="dietEndDate" type="date">
+
+      <label>Daily Calories (kcal)</label>
+      <input id="dietCalories" type="number" min="0" placeholder="e.g. 2200">
+
+      <label>Daily Protein Target (g)</label>
+      <input id="dietProtein" type="number" min="0" placeholder="e.g. 120">
+
+      <label>Goal</label>
+      <input id="dietGoal" type="text" placeholder="Fat loss, muscle gain, maintenance...">
+
+      <label>General Notes</label>
+      <textarea id="dietNotes" placeholder="Diet preferences, restrictions, instructions..."></textarea>
+
+      <div class="section-header">
+        <h3>Meals</h3>
+        <button id="addDietMealButton" type="button">+ Add Meal</button>
+      </div>
+
+      <div id="dietMeals"></div>
+
+      <p id="dietFormMessage"></p>
+
+      <button id="saveDietButton" type="submit">Save Diet Plan</button>
+      <button id="cancelDietButton" type="button">Cancel</button>
+    </form>
+  </div>
+</section>
+
+<!-- CLIENT DIET PLAN -->
+<section id="myDietPlanSection" class="section">
+  <div class="section-header">
+    <h2>🥗 My Diet Plan</h2>
+    <button id="backFromMyDietPlanButton" type="button">← Back</button>
+  </div>
+
+  <div id="myDietPlanContent"></div>
+</section>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 

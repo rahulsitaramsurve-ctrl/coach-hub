@@ -1061,6 +1061,11 @@ function renderClients(){
     card.appendChild(createInfoLine("Fitness Goal",record.fitness_goal));
     card.appendChild(createInfoLine("Injury / Health Notes",record.injury_notes));
     const actions=document.createElement("div");actions.className="client-actions";
+    const view=document.createElement("button");
+view.className="edit-button";
+view.type="button";
+view.textContent="View Full Profile";
+view.addEventListener("click",()=>openClientProfile(record));
    const view=document.createElement("button");
 view.className="edit-button";
 view.type="button";

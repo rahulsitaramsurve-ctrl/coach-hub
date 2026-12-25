@@ -2888,6 +2888,61 @@ function backFromProgress(){
   $("progressFormContainer").style.display = "none";
 }
 
+  function openOnboarding(){
+  if(currentRole !== "coach") return;
+
+  hideAllSections();
+  $("onboardingManagement").classList.remove("hidden");
+
+  loadOnboardingStatus();
+}
+
+function backFromOnboarding(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
+
+async function loadOnboardingStatus(){
+  const message = $("onboardingMessage");
+  const list = $("onboardingList");
+
+  message.textContent = "Loading client statuses...";
+  list.innerHTML = "";
+
+  const { data, error } = await client.rpc(
+    "get_client_onboarding_status"
+  );
+
+  if(error){
+    message.textContent = "Error loading statuses: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "No clients found.";
+    return;
+  }
+
+  message.textContent = data.length + " clients found.";
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginTop = "12px";
+
+    const name = document.createElement("h3");
+    name.textContent = item.full_name || "Unnamed Client";
+
+    const email = document.createElement("p");
+    email.textContent = item.email || "No email";
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + item.onboarding_status;
+
+    card.append(name, email, status);
+    list.appendChild(card);
+  });
+}
 function resetProgressForm(){
   $("progressForm").reset();
   $("progressFormMessage").textContent = "";

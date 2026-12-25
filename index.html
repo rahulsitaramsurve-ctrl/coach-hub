@@ -673,6 +673,7 @@ function hideAllSections(){
     "dietManagement",
     "myDietPlanSection",
     "progressManagement",
+    "onboardingManagement",
 "myProgressSection",
   ].forEach(id=>{
     $(id).classList.add("hidden");
@@ -3379,6 +3380,9 @@ $("authSection").classList.remove("hidden");
 $("openWorkoutPlansButton").addEventListener("click",openWorkoutPlans);
 $("openDietPlansButton").addEventListener("click",openDietPlans);
 $("openProgressButton").addEventListener("click",openProgress);
+$("openOnboardingButton").addEventListener("click",openOnboarding);
+$("backFromOnboardingButton").addEventListener("click",backFromOnboarding);
+$("refreshOnboardingButton").addEventListener("click",loadOnboardingStatus);
 $("openMyProgressButton").addEventListener("click",openMyProgress);
 $("backFromProgressButton").addEventListener("click",backFromProgress);
 $("backFromMyProgressButton").addEventListener("click",backFromProgress);

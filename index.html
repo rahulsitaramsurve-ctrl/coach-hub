@@ -806,6 +806,26 @@ function openClientManagement(){
   $("clientFormCard").classList.add("hidden");$("clientSearch").value="";
   loadClients();
 }
+  async function openClientProfile(record){
+  if(!currentUser||currentRole!=="coach"){
+    showMessage("dashboardMessage","Coach access required.");
+    return;
+  }
+
+  selectedClientProfile=record;
+  hideAllSections();
+  $("clientProfileSection").classList.remove("hidden");
+
+  $("profilePersonalInfo").textContent="Loading...";
+  $("profilePackageInfo").textContent="Loading...";
+  $("profilePaymentInfo").textContent="Loading...";
+  $("profileAttendanceInfo").textContent="Loading...";
+  $("profileWorkoutInfo").textContent="Loading...";
+  $("profileDietInfo").textContent="Loading...";
+  $("profileProgressInfo").textContent="Loading...";
+
+  await loadClientProfile();
+}
 function backToDashboard(){showDashboard();$("clientFormCard").classList.add("hidden");}
 
 function setClientFormVisible(visible){

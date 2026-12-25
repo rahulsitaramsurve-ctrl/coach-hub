@@ -1629,6 +1629,518 @@ function updatePaymentPackageInfo() {
     `;
 }
 
+// ===============================
+// WORKOUT PLANS
+// ===============================
+
+function openWorkoutPlans(){
+  if(currentRole !== "coach") return;
+
+  hideAllSections();
+  $("workoutManagement").classList.remove("hidden");
+  $("workoutSectionTitle").textContent = "Workout Plans";
+  $("newWorkoutButton").classList.remove("hidden");
+  $("workoutFormCard").classList.add("hidden");
+
+  loadWorkoutPlans();
+}
+
+function openMyWorkoutPlan(){
+  hideAllSections();
+  $("workoutManagement").classList.remove("hidden");
+  $("workoutSectionTitle").textContent = "My Workout Plan";
+  $("newWorkoutButton").classList.add("hidden");
+  $("workoutFormCard").classList.add("hidden");
+
+  loadMyWorkoutPlans();
+}
+
+function backFromWorkouts(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+  $("workoutFormCard").classList.add("hidden");
+}
+
+function workoutElement(tag, className, text){
+  const element = document.createElement(tag);
+  if(className) element.className = className;
+  if(text !== undefined) element.textContent = text;
+  return element;
+}
+
+function addWorkoutExercise(dayContainer, exercise = {}){
+  const exerciseBox = workoutElement("div","card");
+  exerciseBox.style.marginTop = "12px";
+
+  const fields = [
+    ["name","Exercise name",exercise.name || ""],
+    ["sets","Sets",exercise.sets || ""],
+    ["reps","Reps",exercise.reps || ""],
+    ["load","Load / Weight",exercise.load || ""],
+    ["rest","Rest",exercise.rest || ""],
+    ["notes","Exercise notes",exercise.notes || ""]
+  ];
+
+  fields.forEach(([key,placeholder,value])=>{
+    const input = key === "notes"
+      ? document.createElement("textarea")
+      : document.createElement("input");
+
+    input.dataset.field = key;
+    input.placeholder = placeholder;
+    input.value = value;
+
+    if(key === "sets" || key === "reps"){
+      input.type = "text";
+    }
+
+    input.style.marginTop = "8px";
+    input.style.width = "100%";
+    exerciseBox.appendChild(input);
+  });
+
+  const removeButton = workoutElement(
+    "button","secondary","Remove Exercise"
+  );
+  removeButton.type = "button";
+  removeButton.addEventListener("click",()=>{
+    exerciseBox.remove();
+  });
+
+  exerciseBox.appendChild(removeButton);
+  dayContainer.querySelector(".exerciseList").appendChild(exerciseBox);
+}
+
+function addWorkoutDay(day = {}){
+  workoutDayCounter++;
+
+  const dayBox = workoutElement("div","card");
+  dayBox.style.marginTop = "16px";
+
+  const heading = workoutElement("h3", "", "Training Day");
+  dayBox.appendChild(heading);
+
+  const dayName = document.createElement("input");
+  dayName.placeholder = "e.g. Day 1 - Upper Body";
+  dayName.value = day.name || "";
+  dayName.dataset.field = "dayName";
+  dayName.style.marginTop = "10px";
+  dayBox.appendChild(dayName);
+
+  const exerciseList = workoutElement("div","exerciseList");
+  dayBox.appendChild(exerciseList);
+
+  const addExerciseButton = workoutElement(
+    "button","secondary","+ Add Exercise"
+  );
+  addExerciseButton.type = "button";
+  addExerciseButton.addEventListener("click",()=>{
+    addWorkoutExercise(dayBox);
+  });
+  dayBox.appendChild(addExerciseButton);
+
+  const removeDayButton = workoutElement(
+    "button","secondary","Remove Training Day"
+  );
+  removeDayButton.type = "button";
+  removeDayButton.style.marginTop = "8px";
+  removeDayButton.addEventListener("click",()=>{
+    dayBox.remove();
+  });
+  dayBox.appendChild(removeDayButton);
+
+  $("workoutDays").appendChild(dayBox);
+
+  (day.exercises || []).forEach(exercise=>{
+    addWorkoutExercise(dayBox,exercise);
+  });
+
+  if(!day.exercises || day.exercises.length === 0){
+    addWorkoutExercise(dayBox);
+  }
+}
+
+function resetWorkoutForm(){
+  $("workoutForm").reset();
+  $("workoutDays").innerHTML = "";
+  $("workoutFormMessage").textContent = "";
+  $("workoutDayCounter")?.remove();
+  editingWorkoutId = null;
+  $("workoutFormTitle").textContent = "Create Workout Plan";
+  $("saveWorkoutButton").textContent = "Save Workout Plan";
+}
+
+async function showWorkoutForm(){
+  resetWorkoutForm();
+
+  $("workoutFormCard").classList.remove("hidden");
+
+  const select = $("workoutClient");
+  select.innerHTML = '<option value="">Choose a client</option>';
+
+  const {data: clients, error} = await client
+    .from("clients")
+    .select("id,full_name")
+    .eq("coach_id",currentUser.id)
+    .order("full_name");
+
+  if(error){
+    $("workoutFormMessage").textContent = error.message;
+    return;
+  }
+
+  workoutClients = clients || [];
+
+  workoutClients.forEach(person=>{
+    const option = document.createElement("option");
+    option.value = person.id;
+    option.textContent = person.full_name;
+    select.appendChild(option);
+  });
+
+  if(workoutClients.length === 0){
+    $("workoutFormMessage").textContent =
+      "Add a client before creating a workout plan.";
+    return;
+  }
+
+  addWorkoutDay();
+}
+
+function hideWorkoutForm(){
+  $("workoutFormCard").classList.add("hidden");
+  resetWorkoutForm();
+}
+
+function collectWorkoutDetails(){
+  const days = [];
+
+  $("workoutDays").querySelectorAll(".card").forEach(dayBox=>{
+    const name = dayBox.querySelector('[data-field="dayName"]').value.trim();
+    const exercises = [];
+
+    dayBox.querySelectorAll(".exerciseList > .card").forEach(box=>{
+      const get = field =>
+        box.querySelector(`[data-field="${field}"]`)?.value.trim() || "";
+
+      if(get("name")){
+        exercises.push({
+          name: get("name"),
+          sets: get("sets"),
+          reps: get("reps"),
+          load: get("load"),
+          rest: get("rest"),
+          notes: get("notes")
+        });
+      }
+    });
+
+    days.push({name,exercises});
+  });
+
+  return {
+    goal: $("workoutGoal").value.trim(),
+    notes: $("workoutNotes").value.trim(),
+    days
+  };
+}
+
+async function saveWorkoutPlan(event){
+  event.preventDefault();
+
+  const clientId = $("workoutClient").value;
+  const planName = $("workoutName").value.trim();
+
+  if(!clientId || !planName){
+    $("workoutFormMessage").textContent =
+      "Please select a client and enter a plan name.";
+    return;
+  }
+
+  const details = collectWorkoutDetails();
+
+  if(!details.days.length){
+    $("workoutFormMessage").textContent =
+      "Add at least one training day.";
+    return;
+  }
+
+  const button = $("saveWorkoutButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  const payload = {
+    client_id: clientId,
+    plan_name: planName,
+    plan_details: details,
+    start_date: $("workoutStart").value || null,
+    end_date: $("workoutEnd").value || null
+  };
+
+  try{
+    let result;
+
+    if(editingWorkoutId){
+      result = await client
+        .from("workout_plans")
+        .update(payload)
+        .eq("id",editingWorkoutId)
+        .eq("client_id",clientId);
+    }else{
+      result = await client
+        .from("workout_plans")
+        .insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    $("workoutFormMessage").textContent = "Workout plan saved successfully.";
+
+    hideWorkoutForm();
+    $("workoutListMessage").textContent = "Workout plan saved successfully.";
+
+    await loadWorkoutPlans();
+
+  }catch(error){
+    $("workoutFormMessage").textContent =
+      "Error saving workout plan: " + error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = editingWorkoutId
+      ? "Update Workout Plan"
+      : "Save Workout Plan";
+  }
+}
+
+async function editWorkoutPlan(plan){
+  await showWorkoutForm();
+
+  if(!workoutClients.some(person=>person.id === plan.client_id)){
+    $("workoutFormMessage").textContent =
+      "Unable to load this client's details.";
+    return;
+  }
+
+  editingWorkoutId = plan.id;
+
+  $("workoutClient").value = plan.client_id;
+  $("workoutName").value = plan.plan_name || "";
+  $("workoutGoal").value = plan.plan_details?.goal || "";
+  $("workoutNotes").value = plan.plan_details?.notes || "";
+  $("workoutStart").value = plan.start_date || "";
+  $("workoutEnd").value = plan.end_date || "";
+
+  $("workoutDays").innerHTML = "";
+
+  (plan.plan_details?.days || []).forEach(day=>{
+    addWorkoutDay(day);
+  });
+
+  if(!plan.plan_details?.days?.length){
+    addWorkoutDay();
+  }
+
+  $("workoutFormTitle").textContent = "Edit Workout Plan";
+  $("saveWorkoutButton").textContent = "Update Workout Plan";
+  $("workoutFormMessage").textContent = "";
+}
+
+async function deleteWorkoutPlan(id){
+  if(!confirm("Are you sure you want to delete this workout plan?")){
+    return;
+  }
+
+  const {error} = await client
+    .from("workout_plans")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    $("workoutListMessage").textContent =
+      "Error deleting plan: " + error.message;
+    return;
+  }
+
+  $("workoutListMessage").textContent = "Workout plan deleted.";
+  await loadWorkoutPlans();
+}
+
+function renderWorkoutPlans(plans, clientMode = false){
+  const list = $("workoutList");
+  list.innerHTML = "";
+
+  if(!plans || plans.length === 0){
+    list.textContent = "No workout plans found.";
+    return;
+  }
+
+  plans.forEach(plan=>{
+    const card = workoutElement("div","card");
+    card.style.marginTop = "16px";
+
+    card.appendChild(workoutElement("h3","",plan.plan_name));
+
+    if(plan.client_name){
+      card.appendChild(
+        workoutElement("p","", "Client: " + plan.client_name)
+      );
+    }
+
+    if(plan.start_date){
+      card.appendChild(
+        workoutElement("p","", "Start: " + plan.start_date)
+      );
+    }
+
+    if(plan.end_date){
+      card.appendChild(
+        workoutElement("p","", "End: " + plan.end_date)
+      );
+    }
+
+    const details = plan.plan_details || {};
+
+    if(details.goal){
+      card.appendChild(
+        workoutElement("p","", "Goal: " + details.goal)
+      );
+    }
+
+    (details.days || []).forEach((day,index)=>{
+      card.appendChild(
+        workoutElement("h4","",day.name || "Training Day " + (index+1))
+      );
+
+      (day.exercises || []).forEach(exercise=>{
+        const line = [
+          exercise.name,
+          exercise.sets ? exercise.sets + " sets" : "",
+          exercise.reps ? exercise.reps + " reps" : "",
+          exercise.load ? "Load: " + exercise.load : "",
+          exercise.rest ? "Rest: " + exercise.rest : ""
+        ].filter(Boolean).join(" | ");
+
+        card.appendChild(workoutElement("p","",line));
+
+        if(exercise.notes){
+          card.appendChild(
+            workoutElement("p","", "Notes: " + exercise.notes)
+          );
+        }
+      });
+    });
+
+    if(details.notes){
+      card.appendChild(
+        workoutElement("p","", "Coach's Notes: " + details.notes)
+      );
+    }
+
+    if(!clientMode){
+      const editButton = workoutElement("button","secondary","Edit");
+      editButton.type = "button";
+      editButton.addEventListener("click",()=>{
+        editWorkoutPlan(plan);
+      });
+
+      const deleteButton = workoutElement("button","secondary","Delete");
+      deleteButton.type = "button";
+      deleteButton.addEventListener("click",()=>{
+        deleteWorkoutPlan(plan.id);
+      });
+
+      card.appendChild(editButton);
+      card.appendChild(deleteButton);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+async function loadWorkoutPlans(){
+  $("workoutList").innerHTML = "";
+  $("workoutListMessage").textContent = "Loading workout plans...";
+
+  const {data: clients,error: clientError} = await client
+    .from("clients")
+    .select("id,full_name")
+    .eq("coach_id",currentUser.id);
+
+  if(clientError){
+    $("workoutListMessage").textContent = clientError.message;
+    return;
+  }
+
+  workoutClients = clients || [];
+
+  if(!workoutClients.length){
+    $("workoutListMessage").textContent = "No clients found.";
+    return;
+  }
+
+  const ids = workoutClients.map(person=>person.id);
+
+  const {data: plans,error} = await client
+    .from("workout_plans")
+    .select("*")
+    .in("client_id",ids)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("workoutListMessage").textContent = error.message;
+    return;
+  }
+
+  const clientNames = {};
+  workoutClients.forEach(person=>{
+    clientNames[person.id] = person.full_name;
+  });
+
+  const namedPlans = (plans || []).map(plan=>({
+    ...plan,
+    client_name: clientNames[plan.client_id] || ""
+  }));
+
+  $("workoutListMessage").textContent = "";
+  renderWorkoutPlans(namedPlans);
+}
+
+async function loadMyWorkoutPlans(){
+  $("workoutList").innerHTML = "";
+  $("workoutListMessage").textContent = "Loading your workout plan...";
+
+  const {data: person,error: clientError} = await client
+    .from("clients")
+    .select("id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(clientError){
+    $("workoutListMessage").textContent = clientError.message;
+    return;
+  }
+
+  if(!person){
+    $("workoutListMessage").textContent =
+      "Your login is not linked to a client profile yet. Please contact your coach.";
+    return;
+  }
+
+  const {data: plans,error} = await client
+    .from("workout_plans")
+    .select("*")
+    .eq("client_id",person.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("workoutListMessage").textContent = error.message;
+    return;
+  }
+
+  $("workoutListMessage").textContent = "";
+  renderWorkoutPlans(plans,true);
+}
+
 async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -1688,7 +2200,14 @@ async function startApp(){
     });
 
     $("saveAppointmentButton").addEventListener("click",saveAppointment);
-
+// Workout Plans
+$("openWorkoutPlansButton").addEventListener("click",openWorkoutPlans);
+$("openMyWorkoutPlanButton").addEventListener("click",openMyWorkoutPlan);
+$("backFromWorkoutsButton").addEventListener("click",backFromWorkouts);
+$("newWorkoutButton").addEventListener("click",showWorkoutForm);
+$("addWorkoutDayButton").addEventListener("click",()=>addWorkoutDay());
+$("cancelWorkoutButton").addEventListener("click",hideWorkoutForm);
+$("workoutForm").addEventListener("submit",saveWorkoutPlan);
     // Restore existing login session
     const {data,error}=await client.auth.getSession();
     if(error)throw error;

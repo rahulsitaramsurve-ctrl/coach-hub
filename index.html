@@ -2207,7 +2207,10 @@ $("backFromWorkoutsButton").addEventListener("click",backFromWorkouts);
 $("newWorkoutButton").addEventListener("click",showWorkoutForm);
 $("addWorkoutDayButton").addEventListener("click",()=>addWorkoutDay());
 $("cancelWorkoutButton").addEventListener("click",hideWorkoutForm);
-$("workoutForm").addEventListener("submit",saveWorkoutPlan);
+$("workoutForm").addEventListener("submit",async event=>{
+  $("workoutFormMessage").textContent = "Submitting workout plan...";
+  await saveWorkoutPlan(event);
+});
     // Restore existing login session
     const {data,error}=await client.auth.getSession();
     if(error)throw error;

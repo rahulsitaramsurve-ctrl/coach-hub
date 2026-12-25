@@ -185,7 +185,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </section>
 
   <!-- CLIENT PROFILE OVERVIEW -->
-<section id="clientProfileSection" class="section">
+<section id="clientProfileSection" class="section hidden">
 
   <div class="section-header">
     <h2>👤 Client Profile</h2>
@@ -706,9 +706,7 @@ let editingDietId = null;
 let progressClients = [];
 let editingProgressId = null;
 let workoutDayCounter = 0;
- let allClients = [];
 let selectedClientProfile = null;
-let allPackages = []; 
 
 function showMessage(id,message){$(id).textContent=message||"";}
 
@@ -877,15 +875,15 @@ async function loadClientProfile(){
     client.from("progress_records").select("*").eq("client_id",clientId).order("record_date",{ascending:false})
   ]);
 
-  const sections=[
-    "profilePackageInfo",
-    "profilePaymentInfo",
-    "profileAttendanceInfo",
-    "profileWorkoutInfo",
-    "profileDietInfo",
-    "profileProgressInfo"
-  ];
-
+ const sections=[
+  "profilePackageInfo",
+  "profilePaymentInfo",
+  "profileAttendanceInfo",
+  "profileAttendanceInfo",
+  "profileWorkoutInfo",
+  "profileDietInfo",
+  "profileProgressInfo"
+];
   results.forEach((result,index)=>{
     if(result.error){
       $(sections[index]).textContent="Could not load information: "+result.error.message;
@@ -3578,7 +3576,7 @@ function renderMyProgress(records){
   });
 }
 
-async function startApp(){
+async function startApp(){ 
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
 hideAllSections();

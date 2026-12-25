@@ -102,15 +102,29 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     <p>Track package fees, payments received and pending balances.</p>
     <button id="openPaymentsButton">Open Payments</button>
 </div>
-<div class="feature"><h3>💪 Workout Plans</h3><p>Manage individual training programs.</p></div>
+<button id="openWorkoutPlansButton" class="feature feature-button" type="button">
+  <h3>💪 Workout Plans</h3>
+  <p>Create, assign and manage individual training programs.</p>
+</button>
 <div class="feature"><h3>🥗 Diet Plans</h3><p>Manage individual nutrition plans.</p></div>
 <div class="feature"><h3>📈 Progress Tracking</h3><p>Monitor client progress.</p></div>
 </div>
 
 <div id="clientFeatures" class="hidden">
-<div class="feature"><h3>My Workout Plan</h3><p>Your assigned training program.</p></div>
-<div class="feature"><h3>My Diet Plan</h3><p>Your nutrition plan.</p></div>
-<div class="feature"><h3>My Progress</h3><p>Your fitness progress.</p></div>
+  <button id="openMyWorkoutPlanButton" class="feature feature-button" type="button">
+    <h3>💪 My Workout Plan</h3>
+    <p>View your assigned training program and exercises.</p>
+  </button>
+
+  <div class="feature">
+    <h3>My Diet Plan</h3>
+    <p>Your nutrition plan.</p>
+  </div>
+
+  <div class="feature">
+    <h3>My Progress</h3>
+    <p>Your fitness progress.</p>
+  </div>
 </div>
 
 <div id="dashboardMessage" class="message"></div>
@@ -367,7 +381,81 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
     <div id="appointmentMessage"></div>
 
 </section>
+<!-- WORKOUT PLANS -->
+<section id="workoutManagement" class="hidden">
 
+  <div class="card">
+    <button id="backFromWorkoutsButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <div class="section-heading" style="margin-top:22px">
+      <h2 id="workoutSectionTitle">Workout Plans</h2>
+    </div>
+
+    <div id="workoutListMessage" class="message"></div>
+
+    <button id="newWorkoutButton" class="primary" type="button">
+      + Create Workout Plan
+    </button>
+
+    <div id="workoutList"></div>
+  </div>
+
+  <div id="workoutFormCard" class="card hidden">
+    <h2 id="workoutFormTitle">Create Workout Plan</h2>
+
+    <form id="workoutForm">
+
+      <label for="workoutClient">Select Client *</label>
+      <select id="workoutClient" required>
+        <option value="">Choose a client</option>
+      </select>
+
+      <label for="workoutName">Plan Name *</label>
+      <input id="workoutName" type="text"
+        placeholder="e.g. Strength & Conditioning Phase 1" required>
+
+      <label for="workoutGoal">Training Goal</label>
+      <textarea id="workoutGoal"
+        placeholder="Strength, hypertrophy, fat loss, athletic performance..."></textarea>
+
+      <label for="workoutStart">Start Date</label>
+      <input id="workoutStart" type="date">
+
+      <label for="workoutEnd">End Date</label>
+      <input id="workoutEnd" type="date">
+
+      <label for="workoutNotes">Coach's Notes</label>
+      <textarea id="workoutNotes"
+        placeholder="Instructions, progression guidelines, precautions..."></textarea>
+
+      <hr>
+
+      <div class="section-heading">
+        <h3>Training Days</h3>
+      </div>
+
+      <div id="workoutDays"></div>
+
+      <button id="addWorkoutDayButton" class="secondary" type="button">
+        + Add Training Day
+      </button>
+
+      <button id="saveWorkoutButton" class="primary" type="submit">
+        Save Workout Plan
+      </button>
+
+      <button id="cancelWorkoutButton" class="secondary" type="button">
+        Cancel
+      </button>
+
+      <div id="workoutFormMessage" class="message"></div>
+
+    </form>
+  </div>
+
+</section>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -386,6 +474,10 @@ let sessionCounts = {};
 let paymentClients = [];
 let paymentPackages = [];
 let paymentRecords = [];
+  let workoutPlans = [];
+let workoutClients = [];
+let editingWorkoutId = null;
+let workoutDayCounter = 0;
 
 function showMessage(id,message){$(id).textContent=message||"";}
 

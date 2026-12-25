@@ -482,7 +482,16 @@ let workoutDayCounter = 0;
 function showMessage(id,message){$(id).textContent=message||"";}
 
 function hideAllSections(){
-  ["authSection","dashboard","clientManagement","packageManagement","attendanceManagement","paymentManagement","appointmentManagement"].forEach(id=>{
+  [
+    "authSection",
+    "dashboard",
+    "clientManagement",
+    "packageManagement",
+    "attendanceManagement",
+    "paymentManagement",
+    "appointmentManagement",
+    "workoutManagement"
+  ].forEach(id=>{
     $(id).classList.add("hidden");
   });
 }

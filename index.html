@@ -1527,65 +1527,81 @@ function updatePaymentPackageInfo() {
         <p>Pending Balance: <strong>${formatPaymentAmount(pending)}</strong></p>
     `;
 }
+
 async function startApp(){
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+    // Authentication
     $("authForm").addEventListener("submit",handleAuth);
     $("toggleButton").addEventListener("click",toggleMode);
     $("logoutButton").addEventListener("click",logout);
+
+    // Client Management
     $("openClientsButton").addEventListener("click",openClientManagement);
     $("backDashboardButton").addEventListener("click",backToDashboard);
     $("addClientButton").addEventListener("click",addNewClient);
     $("clientForm").addEventListener("submit",saveClient);
-    $("cancelClientButton").addEventListener("click",()=>{resetClientForm();setClientFormVisible(false);});
+    $("cancelClientButton").addEventListener("click",()=>{
+      resetClientForm();
+      setClientFormVisible(false);
+    });
     $("clientSearch").addEventListener("input",renderClients);
 
+    // Monthly Packages
     $("openPackagesButton").addEventListener("click",openPackages);
     $("backFromPackagesButton").addEventListener("click",backFromPackages);
     $("newPackageButton").addEventListener("click",showPackageForm);
     $("cancelPackageButton").addEventListener("click",hidePackageForm);
     $("packageForm").addEventListener("submit",savePackage);
+
+    // Attendance
     $("openAttendanceButton").addEventListener("click",openAttendance);
-    document.getElementById("openPaymentsButton").addEventListener("click", openPayments);
-    
-$("openAppointmentsButton").addEventListener("click", openAppointments);
-$("backFromAppointmentsButton").addEventListener("click", showDashboard);
+    $("backFromAttendanceButton").addEventListener("click",backFromAttendance);
+    $("newAttendanceButton").addEventListener("click",showAttendanceForm);
+    $("cancelAttendanceButton").addEventListener("click",hideAttendanceForm);
+    $("attendanceClient").addEventListener("change",updateAttendancePackages);
+    $("attendancePackage").addEventListener("change",updateAttendancePackageInfo);
+    $("attendanceStatus").addEventListener("change",updateMissedDeduction);
+    $("attendanceForm").addEventListener("submit",saveAttendance);
 
-$("newAppointmentButton").addEventListener("click", () => {
-    $("appointmentFormContainer").classList.remove("hidden");
-});
+    // Payments
+    $("openPaymentsButton").addEventListener("click",openPayments);
+    $("backFromPaymentsButton").addEventListener("click",backFromPayments);
+    $("addPaymentButton").addEventListener("click",showPaymentForm);
+    $("cancelPaymentButton").addEventListener("click",hidePaymentForm);
+    $("paymentClientSelect").addEventListener("change",updatePaymentPackages);
+    $("paymentPackageSelect").addEventListener("change",updatePaymentPackageInfo);
+    $("savePaymentButton").addEventListener("click",savePayment);
 
-$("cancelAppointmentButton").addEventListener("click", () => {
-    $("appointmentFormContainer").classList.add("hidden");
-});
+    // Appointments
+    $("openAppointmentsButton").addEventListener("click",openAppointments);
+    $("backFromAppointmentsButton").addEventListener("click",showDashboard);
 
-$("saveAppointmentButton").addEventListener("click", saveAppointment);
+    $("newAppointmentButton").addEventListener("click",()=>{
+      $("appointmentFormContainer").classList.remove("hidden");
+    });
 
-  $("appointmentFormContainer").classList.add("hidden");
-  $("saveAppointmentButton").addEventListener("click", saveAppointment);
-});
-    document.getElementById("addPaymentButton").addEventListener("click", showPaymentForm);
-document.getElementById("cancelPaymentButton").addEventListener("click", hidePaymentForm);
-document.getElementById("paymentClientSelect").addEventListener("change", updatePaymentPackages);
-document.getElementById("paymentPackageSelect").addEventListener("change", updatePaymentPackageInfo);
-document.getElementById("savePaymentButton").addEventListener("click", savePayment);
-document.getElementById("backFromPaymentsButton").addEventListener("click", backFromPayments);
-$("backFromAttendanceButton").addEventListener("click",backFromAttendance);
-$("newAttendanceButton").addEventListener("click",showAttendanceForm);
-$("cancelAttendanceButton").addEventListener("click",hideAttendanceForm);
-$("attendanceClient").addEventListener("change",updateAttendancePackages);
-$("attendancePackage").addEventListener("change",updateAttendancePackageInfo);
-$("attendanceStatus").addEventListener("change",updateMissedDeduction);
-$("attendanceForm").addEventListener("submit",saveAttendance);
+    $("cancelAppointmentButton").addEventListener("click",()=>{
+      $("appointmentFormContainer").classList.add("hidden");
+    });
 
+    $("saveAppointmentButton").addEventListener("click",saveAppointment);
+
+    // Restore existing login session
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
-    if(data.session)await loadDashboard(data.session.user);
+
+    if(data.session){
+      await loadDashboard(data.session.user);
+    }
+
   }catch(error){
-    console.error("App loading error:", error);
-    alert("App loading error: " + (error.message || error));
+    console.error("App loading error:",error);
+    alert("App loading error: "+(error.message||error));
+  }
 }
-}
+
 startApp();
 </script>
 </body>

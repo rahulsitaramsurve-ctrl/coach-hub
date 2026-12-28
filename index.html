@@ -3526,6 +3526,23 @@ function backFromRulesManagement(){
     $("saveRuleButton").disabled=false;
   }
 }
+  function editRule(rule){
+  $("ruleId").value=rule.id;
+  $("ruleTitle").value=rule.title;
+  $("ruleContent").value=rule.content;
+  $("ruleOrder").value=rule.display_order??0;
+  $("ruleActive").checked=rule.is_active;
+
+  $("saveRuleButton").textContent="Update Rule";
+  $("cancelRuleEditButton").style.display="inline-block";
+
+  $("rulesManagementMessage").textContent="Editing: "+rule.title;
+
+  $("rulesForm").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
 async function loadRules(){
   const list=$("rulesList");
 

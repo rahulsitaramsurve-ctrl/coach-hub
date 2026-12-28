@@ -3449,6 +3449,102 @@ function backFromRules(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
 }
+  async function openMyNotifications(){
+  if(currentRole!=="client"){
+    showMessage("dashboardMessage","Client access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("myNotificationsSection").classList.remove("hidden");
+  $("myNotificationsMessage").textContent="";
+  $("myNotificationsList").textContent="Loading notifications...";
+
+  await loadMyNotifications();
+}
+
+function backFromMyNotifications(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
+  async function loadMyNotifications(){
+  const list=$("myNotificationsList");
+
+  list.textContent="Loading notifications...";
+
+  try{
+    const {data:notifications,error}=await client
+      .from("client_notifications")
+      .select("id,title,message,is_read,created_at")
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    if(!notifications||notifications.length===0){
+      list.textContent="You have no notifications yet.";
+      return;
+    }
+
+    list.replaceChildren();
+
+    notifications.forEach(notification=>{
+      const card=document.createElement("div");
+      card.className="feature";
+      card.style.marginTop="15px";
+
+      const heading=document.createElement("h3");
+      heading.textContent=notification.title;
+
+      const status=document.createElement("p");
+      status.textContent=notification.is_read?"Read":"Unread";
+
+      const message=document.createElement("p");
+      message.textContent=notification.message;
+      message.style.whiteSpace="pre-wrap";
+      message.style.marginTop="10px";
+
+      const date=document.createElement("p");
+      date.textContent=new Date(
+        notification.created_at
+      ).toLocaleString();
+
+      card.append(heading,status,message,date);
+
+      if(!notification.is_read){
+        const button=document.createElement("button");
+        button.type="button";
+        button.textContent="Mark as Read";
+        button.addEventListener("click",()=>{
+          markNotificationRead(notification.id);
+        });
+        card.appendChild(button);
+      }
+
+      list.appendChild(card);
+    });
+
+  }catch(error){
+    console.error("Client notifications error:",error);
+    list.textContent="Could not load notifications: "+error.message;
+  }
+}
+  async function markNotificationRead(id){
+  try{
+    const {error}=await client
+      .from("client_notifications")
+      .update({is_read:true})
+      .eq("id",id);
+
+    if(error)throw error;
+
+    await loadMyNotifications();
+
+  }catch(error){
+    console.error("Mark notification read error:",error);
+    $("myNotificationsMessage").textContent=
+      "Could not update notification: "+error.message;
+  }
+}
   async function openNotificationsManagement(){
   if(currentRole!=="coach"){
     showMessage("dashboardMessage","Coach access required.");

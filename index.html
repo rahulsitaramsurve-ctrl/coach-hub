@@ -3253,16 +3253,15 @@ async function loadMyPaymentStatus(){
         graceDate=date.toISOString().substring(0,10);
       }
 
-      let status="Pending";
+    let status="Pending";
 
-      if(price>0&&paid>=price){
-        status="Paid";
-      }else if(paid>0){
-        status="Partially Paid";
-      }else if(graceDate&&todayString>graceDate){
-        status="Overdue";
-      }
-
+if(price>0&&paid>=price){
+  status="Paid";
+}else if(graceDate&&todayString>graceDate){
+  status=paid>0?"Partially Paid — Overdue":"Overdue";
+}else if(paid>0){
+  status="Partially Paid";
+}
       const history=records.length
         ?records.map(record=>`
           <div style="padding:10px 0;border-top:1px solid #333;">

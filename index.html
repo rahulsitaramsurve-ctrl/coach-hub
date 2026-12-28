@@ -820,9 +820,12 @@ function hideAllSections(){
   "rulesSection",
   "rulesManagementSection",
 ]
-  ].forEach(id=>{
-    $(id).classList.add("hidden");
-  });
+ ].forEach(id=>{
+  const section=$(id);
+  if(section){
+    section.classList.add("hidden");
+  }
+});
 }
 
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}

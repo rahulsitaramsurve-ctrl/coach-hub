@@ -3400,6 +3400,14 @@ function backFromRulesManagement(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
 }
+  function resetRuleForm(){
+  $("rulesForm").reset();
+  $("ruleId").value="";
+  $("ruleActive").checked=true;
+  $("cancelRuleEditButton").style.display="none";
+  $("saveRuleButton").textContent="Save Rule";
+  $("rulesManagementMessage").textContent="";
+}
 async function loadRules(){
   const list=$("rulesList");
 

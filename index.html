@@ -3466,6 +3466,66 @@ function backFromRulesManagement(){
     list.textContent="Could not load rules: "+error.message;
   }
 }
+  async function saveRule(event){
+  event.preventDefault();
+
+  const ruleId=$("ruleId").value;
+  const title=$("ruleTitle").value.trim();
+  const content=$("ruleContent").value.trim();
+  const displayOrder=parseInt($("ruleOrder").value,10)||0;
+  const isActive=$("ruleActive").checked;
+
+  if(!title||!content){
+    $("rulesManagementMessage").textContent="Please enter both a title and rule details.";
+    return;
+  }
+
+  $("saveRuleButton").disabled=true;
+  $("rulesManagementMessage").textContent="Saving rule...";
+
+  try{
+    let result;
+
+    if(ruleId){
+      result=await client
+        .from("rules_regulations")
+        .update({
+          title,
+          content,
+          display_order:displayOrder,
+          is_active:isActive,
+          updated_at:new Date().toISOString()
+        })
+        .eq("id",ruleId)
+        .eq("coach_id",currentUser.id);
+    }else{
+      result=await client
+        .from("rules_regulations")
+        .insert({
+          coach_id:currentUser.id,
+          title,
+          content,
+          display_order:displayOrder,
+          is_active:isActive
+        });
+    }
+
+    if(result.error)throw result.error;
+
+    resetRuleForm();
+    $("rulesManagementMessage").textContent=ruleId
+      ?"Rule updated successfully."
+      :"Rule added successfully.";
+
+    await loadRulesManagement();
+
+  }catch(error){
+    console.error("Rule saving error:",error);
+    $("rulesManagementMessage").textContent="Could not save rule: "+error.message;
+  }finally{
+    $("saveRuleButton").disabled=false;
+  }
+}
 async function loadRules(){
   const list=$("rulesList");
 

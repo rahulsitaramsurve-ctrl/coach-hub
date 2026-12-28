@@ -117,14 +117,9 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   <h3>📋 Rules & Regulations Management</h3>
   <p>Create, edit, publish and manage client guidelines.</p>
 </button>
- <button id="openMyNotificationsButton" class="feature feature-button" type="button">
-  <h3>
-    🔔 My Notifications
-    <span id="unreadNotificationCount"
-      style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
-    </span>
-  </h3>
-  <p>View announcements and updates from your coach.</p>
+  <button id="openNotificationsButton" class="feature feature-button" type="button">
+  <h3>🔔 Client Notifications</h3>
+  <p>Send announcements and updates to your clients.</p>
 </button>
 
 <button id="openOnboardingButton" class="feature feature-button" type="button">
@@ -157,8 +152,13 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   <h3>📋 Rules & Regulations</h3>
   <p>View coaching guidelines, policies and important instructions.</p>
 </button>
-  <button id="openMyNotificationsButton" class="feature feature-button" type="button">
-  <h3>🔔 My Notifications</h3>
+ <button id="openMyNotificationsButton" class="feature feature-button" type="button">
+  <h3>
+    🔔 My Notifications
+    <span id="unreadNotificationCount"
+      style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
+    </span>
+  </h3>
   <p>View announcements and updates from your coach.</p>
 </button>
 </div>
@@ -251,7 +251,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     <div id="rulesManagementList"></div>
   </div>
 </section>
-  <!-- COACH NOTIFICATIONS MANAGEMENT -->
+ <!-- COACH NOTIFICATIONS MANAGEMENT -->
 <section id="notificationsManagementSection" class="hidden">
   <div class="card">
     <button id="backFromNotificationsButton" class="secondary" type="button">

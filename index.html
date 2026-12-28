@@ -117,6 +117,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   <h3>📋 Rules & Regulations Management</h3>
   <p>Create, edit, publish and manage client guidelines.</p>
 </button>
+  <button id="openNotificationsButton" class="feature feature-button" type="button">
+  <h3>🔔 Client Notifications</h3>
+  <p>Send announcements and updates to your clients.</p>
+</button>
 
 <button id="openOnboardingButton" class="feature feature-button" type="button">
   <h3>🔐 Client Onboarding Status</h3>
@@ -147,6 +151,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   <button id="openRulesButton" class="feature feature-button" type="button">
   <h3>📋 Rules & Regulations</h3>
   <p>View coaching guidelines, policies and important instructions.</p>
+</button>
+  <button id="openMyNotificationsButton" class="feature feature-button" type="button">
+  <h3>🔔 My Notifications</h3>
+  <p>View announcements and updates from your coach.</p>
 </button>
 </div>
 
@@ -179,6 +187,22 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 
     <div id="rulesMessage" class="message"></div>
     <div id="rulesList"></div>
+  </div>
+</section>
+  <!-- CLIENT NOTIFICATIONS -->
+<section id="myNotificationsSection" class="hidden">
+  <div class="card">
+    <button id="backFromMyNotificationsButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <div class="section-heading" style="margin-top:22px">
+      <h2>🔔 My Notifications</h2>
+    </div>
+
+    <div id="myNotificationsMessage" class="message"></div>
+
+    <div id="myNotificationsList"></div>
   </div>
 </section>
   <!-- COACH RULES MANAGEMENT -->
@@ -220,6 +244,46 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     </div>
 
     <div id="rulesManagementList"></div>
+  </div>
+</section>
+  <!-- COACH NOTIFICATIONS MANAGEMENT -->
+<section id="notificationsManagementSection" class="hidden">
+  <div class="card">
+    <button id="backFromNotificationsButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <div class="section-heading" style="margin-top:22px">
+      <h2>🔔 Client Notifications</h2>
+    </div>
+
+    <div id="notificationsManagementMessage" class="message"></div>
+
+    <form id="notificationForm">
+      <label for="notificationClient">Send To</label>
+      <select id="notificationClient" required>
+        <option value="">Select Client</option>
+        <option value="all">All Clients</option>
+      </select>
+
+      <label for="notificationTitle">Notification Title</label>
+      <input id="notificationTitle" type="text"
+        placeholder="e.g. Schedule Update" required>
+
+      <label for="notificationMessage">Message</label>
+      <textarea id="notificationMessage" rows="5"
+        placeholder="Enter your announcement..." required></textarea>
+
+      <button id="sendNotificationButton" class="primary" type="submit">
+        Send Notification
+      </button>
+    </form>
+
+    <div class="section-heading" style="margin-top:25px">
+      <h3>Notification History</h3>
+    </div>
+
+    <div id="notificationsManagementList"></div>
   </div>
 </section>
 <section id="clientManagement" class="hidden">
@@ -817,6 +881,8 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "myPaymentStatusSection",
     "rulesSection",
     "rulesManagementSection"
+    "notificationsManagementSection",
+    "myNotificationsSection",
   ].forEach(id=>{
     const section=$(id);
     if(section){
@@ -4120,6 +4186,12 @@ $("openMyPaymentStatusButton").addEventListener("click",openMyPaymentStatus);
 $("backFromMyPaymentStatusButton").addEventListener("click",backFromMyPaymentStatus);
 $("openRulesButton").addEventListener("click",openRules);
 $("backFromRulesButton").addEventListener("click",backFromRules);
+$("openNotificationsButton").addEventListener("click",openNotificationsManagement);
+$("backFromNotificationsButton").addEventListener("click",backFromNotificationsManagement);
+$("notificationForm").addEventListener("submit",sendNotification);
+
+$("openMyNotificationsButton").addEventListener("click",openMyNotifications);
+$("backFromMyNotificationsButton").addEventListener("click",backFromMyNotifications);
 $("backFromProgressButton").addEventListener("click",backFromProgress);
 $("backFromMyProgressButton").addEventListener("click",backFromProgress);
 $("newProgressButton").addEventListener("click",showProgressForm);

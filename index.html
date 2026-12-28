@@ -756,22 +756,24 @@ function showMessage(id,message){$(id).textContent=message||"";}
  
 function hideAllSections(){
   [
-    "authSection",
-    "dashboard",
-    "clientManagement",
-    "clientManagement",
-"clientProfileSection",
-"packageManagement",
-    "packageManagement",
-    "attendanceManagement",
-    "paymentManagement",
-    "appointmentManagement",
-    "workoutManagement",
-    "dietManagement",
-    "myDietPlanSection",
-    "progressManagement",
-    "onboardingManagement",
-"myProgressSection",
+  [
+  "authSection",
+  "dashboard",
+  "clientManagement",
+  "clientProfileSection",
+  "packageManagement",
+  "attendanceManagement",
+  "paymentManagement",
+  "appointmentManagement",
+  "workoutManagement",
+  "dietManagement",
+  "myDietPlanSection",
+  "progressManagement",
+  "onboardingManagement",
+  "myProgressSection",
+  "myPaymentStatusSection",
+  "rulesSection",
+]
   ].forEach(id=>{
     $(id).classList.add("hidden");
   });

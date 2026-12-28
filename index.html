@@ -181,6 +181,47 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     <div id="rulesList"></div>
   </div>
 </section>
+  <!-- COACH RULES MANAGEMENT -->
+<section id="rulesManagementSection" class="hidden">
+  <div class="card">
+    <button id="backFromRulesManagementButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <div class="section-heading" style="margin-top:22px">
+      <h2>📋 Rules Management</h2>
+    </div>
+
+    <div id="rulesManagementMessage" class="message"></div>
+
+    <form id="rulesForm">
+      <input id="ruleId" type="hidden">
+
+      <label for="ruleTitle">Rule Title</label>
+      <input id="ruleTitle" type="text" placeholder="e.g. Attendance Policy" required>
+
+      <label for="ruleContent">Rule Details</label>
+      <textarea id="ruleContent" rows="5" placeholder="Enter the rule or regulation..." required></textarea>
+
+      <label for="ruleOrder">Display Order</label>
+      <input id="ruleOrder" type="number" value="0">
+
+      <label>
+        <input id="ruleActive" type="checkbox" checked>
+        Publish this rule to clients
+      </label>
+
+      <button id="saveRuleButton" class="primary" type="submit">Save Rule</button>
+      <button id="cancelRuleEditButton" class="secondary" type="button" style="display:none">Cancel Edit</button>
+    </form>
+
+    <div class="section-heading" style="margin-top:25px">
+      <h3>Existing Rules</h3>
+    </div>
+
+    <div id="rulesManagementList"></div>
+  </div>
+</section>
 <section id="clientManagement" class="hidden">
 <div class="card">
  <button id="backDashboardButton" class="secondary" type="button">← Back to Dashboard</button>

@@ -117,9 +117,14 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   <h3>📋 Rules & Regulations Management</h3>
   <p>Create, edit, publish and manage client guidelines.</p>
 </button>
-  <button id="openNotificationsButton" class="feature feature-button" type="button">
-  <h3>🔔 Client Notifications</h3>
-  <p>Send announcements and updates to your clients.</p>
+ <button id="openMyNotificationsButton" class="feature feature-button" type="button">
+  <h3>
+    🔔 My Notifications
+    <span id="unreadNotificationCount"
+      style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
+    </span>
+  </h3>
+  <p>View announcements and updates from your coach.</p>
 </button>
 
 <button id="openOnboardingButton" class="feature feature-button" type="button">
@@ -927,6 +932,9 @@ async function loadDashboard(user){
   if(data.full_name)$("userName").textContent=data.full_name;
   if(data.role==="coach")$("coachFeatures").classList.remove("hidden");
   else $("clientFeatures").classList.remove("hidden");
+if(data.role==="client"){
+  await loadUnreadNotificationCount();
+}
 }
 
 async function handleAuth(event){
@@ -3528,6 +3536,30 @@ function backFromMyNotifications(){
     list.textContent="Could not load notifications: "+error.message;
   }
 }
+  async function loadUnreadNotificationCount(){
+  const badge=$("unreadNotificationCount");
+
+  try{
+    const {count,error}=await client
+      .from("client_notifications")
+      .select("id",{count:"exact",head:true})
+      .eq("is_read",false);
+
+    if(error)throw error;
+
+    if(count>0){
+      badge.textContent=count;
+      badge.style.display="inline-block";
+    }else{
+      badge.textContent="";
+      badge.style.display="none";
+    }
+
+  }catch(error){
+    console.error("Unread notification count error:",error);
+    badge.style.display="none";
+  }
+}
   async function markNotificationRead(id){
   try{
     const {error}=await client
@@ -3538,6 +3570,7 @@ function backFromMyNotifications(){
     if(error)throw error;
 
     await loadMyNotifications();
+    await loadUnreadNotificationCount();
 
   }catch(error){
     console.error("Mark notification read error:",error);

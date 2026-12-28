@@ -3383,7 +3383,23 @@ function backFromRules(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
 }
+function openRulesManagement(){
+  if(currentRole!=="coach"){
+    showMessage("dashboardMessage","Coach access required.");
+    return;
+  }
 
+  hideAllSections();
+  $("rulesManagementSection").classList.remove("hidden");
+  $("rulesManagementMessage").textContent="";
+  resetRuleForm();
+  loadRulesManagement();
+}
+
+function backFromRulesManagement(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
 async function loadRules(){
   const list=$("rulesList");
 

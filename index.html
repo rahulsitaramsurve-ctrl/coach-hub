@@ -3189,6 +3189,116 @@ function backFromMyPaymentStatus(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
 }
+async function loadMyPaymentStatus(){
+  const content=$("myPaymentStatusContent");
+
+  try{
+    const {data:clientRecord,error:clientError}=await client
+      .from("clients")
+      .select("id")
+      .eq("user_id",currentUser.id)
+      .maybeSingle();
+
+    if(clientError)throw clientError;
+
+    if(!clientRecord){
+      content.textContent="Your client profile is not linked. Please contact your coach.";
+      return;
+    }
+
+    const {data:packages,error:packageError}=await client
+      .from("packages")
+      .select("id,client_id,package_name,total_sessions,price,start_date,expiry_date")
+      .eq("client_id",clientRecord.id)
+      .order("start_date",{ascending:false});
+
+    if(packageError)throw packageError;
+
+    if(!packages||packages.length===0){
+      content.textContent="No package has been assigned yet.";
+      return;
+    }
+
+    const {data:payments,error:paymentError}=await client
+      .from("payments")
+      .select("id,package_id,amount,payment_date,payment_method,notes")
+      .eq("client_id",clientRecord.id)
+      .order("payment_date",{ascending:false});
+
+    if(paymentError)throw paymentError;
+
+    const today=new Date();
+    const todayString=[
+      today.getFullYear(),
+      String(today.getMonth()+1).padStart(2,"0"),
+      String(today.getDate()).padStart(2,"0")
+    ].join("-");
+
+    content.innerHTML=packages.map(pkg=>{
+      const records=(payments||[]).filter(
+        record=>record.package_id===pkg.id
+      );
+
+      const paid=records.reduce(
+        (sum,record)=>sum+Number(record.amount||0),0
+      );
+
+      const price=Number(pkg.price||0);
+      const balance=Math.max(0,price-paid);
+
+      let graceDate="";
+      if(pkg.start_date){
+        const date=new Date(pkg.start_date+"T00:00:00Z");
+        date.setUTCDate(date.getUTCDate()+2);
+        graceDate=date.toISOString().substring(0,10);
+      }
+
+      let status="Pending";
+
+      if(price>0&&paid>=price){
+        status="Paid";
+      }else if(paid>0){
+        status="Partially Paid";
+      }else if(graceDate&&todayString>graceDate){
+        status="Overdue";
+      }
+
+      const history=records.length
+        ?records.map(record=>`
+          <div style="padding:10px 0;border-top:1px solid #333;">
+            <strong>${formatPaymentAmount(record.amount)}</strong>
+            <p>${escapePaymentHTML(record.payment_method||"Not specified")}</p>
+            <small>${escapePaymentHTML((record.payment_date||"").substring(0,10))}</small>
+            ${record.notes?`<p>${escapePaymentHTML(record.notes)}</p>`:""}
+          </div>
+        `).join("")
+        :"<p>No payments recorded yet.</p>";
+
+      return `
+        <div class="feature" style="margin-top:15px;">
+          <h3>${escapePaymentHTML(pkg.package_name||"Package")}</h3>
+          <p>Package Price: <strong>${formatPaymentAmount(price)}</strong></p>
+          <p>Total Paid: ${formatPaymentAmount(paid)}</p>
+          <p>Outstanding Balance: <strong>${formatPaymentAmount(balance)}</strong></p>
+          <p>Payment Due Date: ${escapePaymentHTML(pkg.start_date||"Not specified")}</p>
+          <p>Grace Period Ends: ${escapePaymentHTML(graceDate||"Not specified")}</p>
+          <p>Payment Status: <strong>${status}</strong></p>
+          <details style="margin-top:12px;">
+            <summary>Payment History (${records.length})</summary>
+            ${history}
+          </details>
+        </div>
+      `;
+    }).join("");
+
+    $("myPaymentStatusMessage").textContent="";
+
+  }catch(error){
+    console.error("Client payment status error:",error);
+    showMessage("myPaymentStatusMessage","Could not load payment information: "+error.message);
+    content.textContent="";
+  }
+}  
   function openOnboarding(){
   if(currentRole !== "coach") return;
 

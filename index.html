@@ -3449,6 +3449,187 @@ function backFromRules(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
 }
+  async function openNotificationsManagement(){
+  if(currentRole!=="coach"){
+    showMessage("dashboardMessage","Coach access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("notificationsManagementSection").classList.remove("hidden");
+  $("notificationsManagementMessage").textContent="";
+  $("notificationsManagementList").textContent="Loading...";
+
+  await loadNotificationClients();
+  await loadNotificationsManagement();
+}
+
+function backFromNotificationsManagement(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
+  async function loadNotificationClients(){
+  const select=$("notificationClient");
+
+  select.innerHTML=`
+    <option value="">Select Client</option>
+    <option value="all">All Clients</option>
+  `;
+
+  try{
+    const {data:clientsList,error}=await client
+      .from("clients")
+      .select("id,full_name")
+      .eq("coach_id",currentUser.id)
+      .order("full_name",{ascending:true});
+
+    if(error)throw error;
+
+    clientsList.forEach(record=>{
+      const option=document.createElement("option");
+      option.value=record.id;
+      option.textContent=record.full_name;
+      select.appendChild(option);
+    });
+
+  }catch(error){
+    console.error("Notification clients error:",error);
+    $("notificationsManagementMessage").textContent=
+      "Could not load clients: "+error.message;
+  }
+}
+  async function loadNotificationsManagement(){
+  const list=$("notificationsManagementList");
+  list.textContent="Loading notifications...";
+
+  try{
+    const {data:notifications,error}=await client
+      .from("client_notifications")
+      .select("*")
+      .eq("coach_id",currentUser.id)
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    if(!notifications||notifications.length===0){
+      list.textContent="No notifications sent yet.";
+      return;
+    }
+
+    const {data:clientsList,error:clientsError}=await client
+      .from("clients")
+      .select("id,full_name")
+      .eq("coach_id",currentUser.id);
+
+    if(clientsError)throw clientsError;
+
+    const clientNames={};
+    clientsList.forEach(record=>{
+      clientNames[record.id]=record.full_name;
+    });
+
+    list.replaceChildren();
+
+    notifications.forEach(notification=>{
+      const card=document.createElement("div");
+      card.className="feature";
+      card.style.marginTop="15px";
+
+      const heading=document.createElement("h3");
+      heading.textContent=notification.title;
+
+      const recipient=document.createElement("p");
+      recipient.textContent="To: "+(
+        clientNames[notification.client_id]||"Client"
+      );
+
+      const message=document.createElement("p");
+      message.textContent=notification.message;
+      message.style.whiteSpace="pre-wrap";
+
+      const date=document.createElement("p");
+      date.textContent="Sent: "+new Date(
+        notification.created_at
+      ).toLocaleString();
+
+      const status=document.createElement("p");
+      status.textContent=notification.is_read?"Read":"Unread";
+
+      card.append(heading,recipient,message,date,status);
+      list.appendChild(card);
+    });
+
+  }catch(error){
+    console.error("Notification history error:",error);
+    list.textContent="Could not load notifications: "+error.message;
+  }
+}
+  async function sendNotification(event){
+  event.preventDefault();
+
+  const recipient=$("notificationClient").value;
+  const title=$("notificationTitle").value.trim();
+  const message=$("notificationMessage").value.trim();
+
+  if(!recipient||!title||!message){
+    $("notificationsManagementMessage").textContent=
+      "Please complete all fields.";
+    return;
+  }
+
+  const button=$("sendNotificationButton");
+  button.disabled=true;
+  button.textContent="Sending...";
+
+  try{
+    let targetClients=[];
+
+    if(recipient==="all"){
+      const {data,error}=await client
+        .from("clients")
+        .select("id")
+        .eq("coach_id",currentUser.id);
+
+      if(error)throw error;
+
+      targetClients=data||[];
+    }else{
+      targetClients=[{id:recipient}];
+    }
+
+    if(targetClients.length===0){
+      throw new Error("No clients found to receive this notification.");
+    }
+
+    const notifications=targetClients.map(record=>({
+      coach_id:currentUser.id,
+      client_id:record.id,
+      title,
+      message
+    }));
+
+    const {error}=await client
+      .from("client_notifications")
+      .insert(notifications);
+
+    if(error)throw error;
+
+    $("notificationForm").reset();
+
+    $("notificationsManagementMessage").textContent=
+      `Notification sent successfully to ${targetClients.length} client(s).`;
+
+    await loadNotificationsManagement();
+
+  }catch(error){
+    console.error("Notification sending error:",error);
+    $("notificationsManagementMessage").textContent=
+      "Could not send notification: "+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent="Send Notification";
+  }
+}
 function openRulesManagement(){
   if(currentRole!=="coach"){
     showMessage("dashboardMessage","Coach access required.");

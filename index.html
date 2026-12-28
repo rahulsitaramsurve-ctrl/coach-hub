@@ -3319,6 +3319,69 @@ if(price>0&&paid>=price){
     content.textContent="";
   }
 }  
+  async function openRules(){
+  if(currentRole!=="client"){
+    showMessage("dashboardMessage","Client access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("rulesSection").classList.remove("hidden");
+  $("rulesList").textContent="Loading rules...";
+  $("rulesMessage").textContent="";
+
+  await loadRules();
+}
+
+function backFromRules(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
+
+async function loadRules(){
+  const list=$("rulesList");
+
+  try{
+    const {data:clientRecord,error:clientError}=await client
+      .from("clients")
+      .select("coach_id")
+      .eq("user_id",currentUser.id)
+      .maybeSingle();
+
+    if(clientError)throw clientError;
+
+    if(!clientRecord){
+      list.textContent="Your client profile is not linked. Please contact your coach.";
+      return;
+    }
+
+    const {data:rules,error}=await client
+      .from("rules_regulations")
+      .select("id,title,content,display_order")
+      .eq("coach_id",clientRecord.coach_id)
+      .eq("is_active",true)
+      .order("display_order",{ascending:true})
+      .order("created_at",{ascending:true});
+
+    if(error)throw error;
+
+    if(!rules||rules.length===0){
+      list.textContent="No rules or regulations have been published yet.";
+      return;
+    }
+
+    list.innerHTML=rules.map((rule,index)=>`
+      <div class="feature" style="margin-top:15px;">
+        <h3>${index+1}. ${escapePaymentHTML(rule.title)}</h3>
+        <p style="white-space:pre-wrap;margin-top:10px;">${escapePaymentHTML(rule.content)}</p>
+      </div>
+    `).join("");
+
+  }catch(error){
+    console.error("Rules loading error:",error);
+    list.textContent="Could not load rules: "+error.message;
+  }
+}
   function openOnboarding(){
   if(currentRole !== "coach") return;
 

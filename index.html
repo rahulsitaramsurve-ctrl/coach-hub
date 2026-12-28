@@ -3408,6 +3408,64 @@ function backFromRulesManagement(){
   $("saveRuleButton").textContent="Save Rule";
   $("rulesManagementMessage").textContent="";
 }
+  async function loadRulesManagement(){
+  const list=$("rulesManagementList");
+
+  list.textContent="Loading rules...";
+
+  try{
+    const {data:rules,error}=await client
+      .from("rules_regulations")
+      .select("*")
+      .eq("coach_id",currentUser.id)
+      .order("display_order",{ascending:true})
+      .order("created_at",{ascending:true});
+
+    if(error)throw error;
+
+    if(!rules||rules.length===0){
+      list.textContent="No rules added yet.";
+      return;
+    }
+
+    list.replaceChildren();
+
+    rules.forEach(rule=>{
+      const card=document.createElement("div");
+      card.className="feature";
+      card.style.marginTop="15px";
+
+      const heading=document.createElement("h3");
+      heading.textContent=rule.title;
+
+      const content=document.createElement("p");
+      content.textContent=rule.content;
+      content.style.whiteSpace="pre-wrap";
+      content.style.marginTop="10px";
+
+      const status=document.createElement("p");
+      status.textContent=rule.is_active?"Published":"Unpublished";
+
+      const edit=document.createElement("button");
+      edit.type="button";
+      edit.textContent="Edit";
+      edit.addEventListener("click",()=>editRule(rule));
+
+      const remove=document.createElement("button");
+      remove.type="button";
+      remove.className="secondary";
+      remove.textContent="Delete";
+      remove.addEventListener("click",()=>deleteRule(rule));
+
+      card.append(heading,content,status,edit,remove);
+      list.appendChild(card);
+    });
+
+  }catch(error){
+    console.error("Rules management error:",error);
+    list.textContent="Could not load rules: "+error.message;
+  }
+}
 async function loadRules(){
   const list=$("rulesList");
 

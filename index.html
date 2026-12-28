@@ -3171,7 +3171,24 @@ function backFromProgress(){
   $("dashboard").classList.remove("hidden");
   $("progressFormContainer").style.display = "none";
 }
+async function openMyPaymentStatus(){
+  if(currentRole!=="client"){
+    showMessage("dashboardMessage","Client access required.");
+    return;
+  }
 
+  hideAllSections();
+  $("myPaymentStatusSection").classList.remove("hidden");
+  $("myPaymentStatusContent").textContent="Loading...";
+  $("myPaymentStatusMessage").textContent="";
+
+  await loadMyPaymentStatus();
+}
+
+function backFromMyPaymentStatus(){
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
   function openOnboarding(){
   if(currentRole !== "coach") return;
 

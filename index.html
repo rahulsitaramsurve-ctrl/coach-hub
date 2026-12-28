@@ -3543,6 +3543,37 @@ function backFromRulesManagement(){
     block:"start"
   });
 }
+  async function deleteRule(rule){
+  const confirmed=confirm(
+    `Are you sure you want to delete "${rule.title}"?`
+  );
+
+  if(!confirmed)return;
+
+  $("rulesManagementMessage").textContent="Deleting rule...";
+
+  try{
+    const {error}=await client
+      .from("rules_regulations")
+      .delete()
+      .eq("id",rule.id)
+      .eq("coach_id",currentUser.id);
+
+    if(error)throw error;
+
+    $("rulesManagementMessage").textContent="Rule deleted successfully.";
+
+    if($("ruleId").value===rule.id){
+      resetRuleForm();
+    }
+
+    await loadRulesManagement();
+
+  }catch(error){
+    console.error("Rule deletion error:",error);
+    $("rulesManagementMessage").textContent="Could not delete rule: "+error.message;
+  }
+}
 async function loadRules(){
   const list=$("rulesList");
 

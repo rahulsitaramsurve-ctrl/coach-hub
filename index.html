@@ -798,34 +798,31 @@ let selectedClientProfile = null;
 
 function showMessage(id,message){$(id).textContent=message||"";}
 
- 
-function hideAllSections(){
+ function hideAllSections(){
   [
-  [
-  "authSection",
-  "dashboard",
-  "clientManagement",
-  "clientProfileSection",
-  "packageManagement",
-  "attendanceManagement",
-  "paymentManagement",
-  "appointmentManagement",
-  "workoutManagement",
-  "dietManagement",
-  "myDietPlanSection",
-  "progressManagement",
-  "onboardingManagement",
-  "myProgressSection",
-  "myPaymentStatusSection",
-  "rulesSection",
-  "rulesManagementSection",
-]
- ].forEach(id=>{
-  const section=$(id);
-  if(section){
-    section.classList.add("hidden");
-  }
-});
+    "authSection",
+    "dashboard",
+    "clientManagement",
+    "clientProfileSection",
+    "packageManagement",
+    "attendanceManagement",
+    "paymentManagement",
+    "appointmentManagement",
+    "workoutManagement",
+    "dietManagement",
+    "myDietPlanSection",
+    "progressManagement",
+    "onboardingManagement",
+    "myProgressSection",
+    "myPaymentStatusSection",
+    "rulesSection",
+    "rulesManagementSection"
+  ].forEach(id=>{
+    const section=$(id);
+    if(section){
+      section.classList.add("hidden");
+    }
+  });
 }
 
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}

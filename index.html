@@ -258,6 +258,95 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 .package-info{font-size:13px;color:#bbb;line-height:1.8;overflow-wrap:anywhere}
 .balance{font-size:24px;font-weight:800;margin:12px 0 5px;color:#f4c542}
 .status{display:inline-block;padding:5px 9px;border-radius:6px;background:#333;color:#ddd;font-size:12px;margin-top:8px}
+/* Client Workout Screen */
+#myWorkoutPlanContent > .card{
+  background:linear-gradient(145deg,#222,#171717);
+  border:1px solid #3b3b3b;
+  border-radius:16px;
+  padding:18px;
+  margin-top:16px;
+}
+
+#myWorkoutPlanContent > .card > h3{
+  color:#f4c542;
+  font-size:20px;
+  margin-bottom:14px;
+  line-height:1.4;
+}
+
+#myWorkoutPlanContent > .card > p{
+  color:#aaa;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:10px;
+}
+
+#myWorkoutPlanContent .card .card{
+  background:#191919;
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:14px;
+  margin-top:16px;
+}
+
+#myWorkoutPlanContent .card .card > h3{
+  color:#f4c542;
+  font-size:16px;
+  margin-bottom:12px;
+}
+
+#myWorkoutPlanContent .feature{
+  background:#242424;
+  border:1px solid #383838;
+  border-radius:11px;
+  padding:13px;
+  margin-top:10px;
+}
+
+#myWorkoutPlanContent .feature h4{
+  color:#fff;
+  font-size:14px;
+  line-height:1.5;
+  margin-bottom:9px;
+}
+
+#myWorkoutPlanContent .feature p{
+  color:#bbb;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:6px;
+}
+  /* Exercise Detail Grid */
+#myWorkoutPlanContent .exercise-details{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin-top:10px;
+}
+
+#myWorkoutPlanContent .detail-item{
+  background:#171717;
+  border:1px solid #3b3b3b;
+  border-radius:9px;
+  padding:10px;
+  min-width:0;
+}
+
+#myWorkoutPlanContent .detail-label{
+  display:block;
+  color:#d4af37;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:5px;
+}
+
+#myWorkoutPlanContent .detail-value{
+  display:block;
+  color:#fff;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
 </style>
 </head>
 <body>
@@ -2955,19 +3044,25 @@ function renderClientWorkoutPlans(plans){
           )
         );
 
-        const info = [
-          exercise.sets ? exercise.sets + " sets" : "",
-          exercise.reps ? exercise.reps + " reps" : "",
-          exercise.load ? "Load: " + exercise.load : "",
-          exercise.rest ? "Rest: " + exercise.rest : ""
-        ].filter(Boolean).join("  |  ");
+      const detailsGrid = workoutElement("div","exercise-details");
 
-        if(info){
-          exerciseCard.appendChild(
-            workoutElement("p","",info)
-          );
-        }
+[
+  ["SETS",exercise.sets],
+  ["REPS",exercise.reps],
+  ["LOAD",exercise.load],
+  ["REST",exercise.rest]
+].forEach(([label,value])=>{
+  if(value){
+    const item = workoutElement("div","detail-item");
+    item.appendChild(workoutElement("span","detail-label",label));
+    item.appendChild(workoutElement("strong","detail-value",String(value)));
+    detailsGrid.appendChild(item);
+  }
+});
 
+if(detailsGrid.children.length){
+  exerciseCard.appendChild(detailsGrid);
+}
         if(exercise.notes){
           exerciseCard.appendChild(
             workoutElement("p","", "Instructions: " + exercise.notes)

@@ -1024,6 +1024,20 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
   </div>
 </section>
 
+  <!-- CLIENT WORKOUT PLAN -->
+<section id="myWorkoutPlanSection" class="hidden">
+  <div class="card">
+    <div class="section-header">
+      <h2>💪 My Workout Plan</h2>
+      <button id="backFromMyWorkoutPlanButton" type="button">
+        ← Back
+      </button>
+    </div>
+
+    <div id="myWorkoutPlanContent"></div>
+  </div>
+</section>
+  
 <!-- CLIENT DIET PLAN -->
 <section id="myDietPlanSection" class="section">
   <div class="section-header">
@@ -1177,6 +1191,7 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "paymentManagement",
     "appointmentManagement",
     "workoutManagement",
+    "myWorkoutPlanSection",
     "dietManagement",
     "myDietPlanSection",
     "progressManagement",
@@ -2559,11 +2574,7 @@ function openWorkoutPlans(){
 
 function openMyWorkoutPlan(){
   hideAllSections();
-  $("workoutManagement").classList.remove("hidden");
-  $("workoutSectionTitle").textContent = "My Workout Plan";
-  $("newWorkoutButton").classList.add("hidden");
-  $("workoutFormCard").classList.add("hidden");
-
+  $("myWorkoutPlanSection").classList.remove("hidden");
   loadMyWorkoutPlans();
 }
 
@@ -2885,7 +2896,99 @@ async function deleteWorkoutPlan(id){
   $("workoutListMessage").textContent = "Workout plan deleted.";
   await loadWorkoutPlans();
 }
+function renderClientWorkoutPlans(plans){
+  const content = $("myWorkoutPlanContent");
+  content.innerHTML = "";
 
+  if(!plans || plans.length === 0){
+    content.textContent = "Your coach hasn't assigned a workout plan yet.";
+    return;
+  }
+
+  plans.forEach(plan=>{
+    const card = workoutElement("div","card");
+    card.style.marginTop = "16px";
+
+    card.appendChild(
+      workoutElement("h3","",plan.plan_name)
+    );
+
+    const details = plan.plan_details || {};
+
+    if(details.goal){
+      card.appendChild(
+        workoutElement("p","", "Goal: " + details.goal)
+      );
+    }
+
+    if(plan.start_date || plan.end_date){
+      card.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Duration: " +
+          (plan.start_date || "Not specified") +
+          " — " +
+          (plan.end_date || "Not specified")
+        )
+      );
+    }
+
+    (details.days || []).forEach((day,index)=>{
+      const dayCard = workoutElement("div","card");
+      dayCard.style.marginTop = "14px";
+
+      dayCard.appendChild(
+        workoutElement("h3","",day.name || "Training Day " + (index+1))
+      );
+
+      (day.exercises || []).forEach((exercise,exerciseIndex)=>{
+        const exerciseCard = workoutElement("div","feature");
+
+        exerciseCard.style.marginTop = "10px";
+
+        exerciseCard.appendChild(
+          workoutElement(
+            "h4",
+            "",
+            (exerciseIndex+1) + ". " + (exercise.name || "Exercise")
+          )
+        );
+
+        const info = [
+          exercise.sets ? exercise.sets + " sets" : "",
+          exercise.reps ? exercise.reps + " reps" : "",
+          exercise.load ? "Load: " + exercise.load : "",
+          exercise.rest ? "Rest: " + exercise.rest : ""
+        ].filter(Boolean).join("  |  ");
+
+        if(info){
+          exerciseCard.appendChild(
+            workoutElement("p","",info)
+          );
+        }
+
+        if(exercise.notes){
+          exerciseCard.appendChild(
+            workoutElement("p","", "Instructions: " + exercise.notes)
+          );
+        }
+
+        dayCard.appendChild(exerciseCard);
+      });
+
+      card.appendChild(dayCard);
+    });
+
+    if(details.notes){
+      card.appendChild(
+        workoutElement("p","", "Coach's Notes: " + details.notes)
+      );
+    }
+
+    content.appendChild(card);
+  });
+}
 function renderWorkoutPlans(plans, clientMode = false){
   const list = $("workoutList");
   list.innerHTML = "";
@@ -3027,8 +3130,8 @@ async function loadWorkoutPlans(){
 }
 
 async function loadMyWorkoutPlans(){
-  $("workoutList").innerHTML = "";
-  $("workoutListMessage").textContent = "Loading your workout plan...";
+  const content = $("myWorkoutPlanContent");
+  content.innerHTML = "Loading your workout plan...";
 
   const {data: person,error: clientError} = await client
     .from("clients")
@@ -3037,12 +3140,12 @@ async function loadMyWorkoutPlans(){
     .maybeSingle();
 
   if(clientError){
-    $("workoutListMessage").textContent = clientError.message;
+    content.textContent = clientError.message;
     return;
   }
 
   if(!person){
-    $("workoutListMessage").textContent =
+    content.textContent =
       "Your login is not linked to a client profile yet. Please contact your coach.";
     return;
   }
@@ -3054,12 +3157,11 @@ async function loadMyWorkoutPlans(){
     .order("created_at",{ascending:false});
 
   if(error){
-    $("workoutListMessage").textContent = error.message;
+    content.textContent = error.message;
     return;
   }
 
-  $("workoutListMessage").textContent = "";
-  renderWorkoutPlans(plans,true);
+  renderClientWorkoutPlans(plans);
 }
 
 // ===============================
@@ -4823,6 +4925,10 @@ $("cancelRuleEditButton").addEventListener("click",resetRuleForm);
 $("openMyDietPlanButton").addEventListener("click",openMyDietPlan);
 $("backFromDietPlansButton").addEventListener("click",backFromDietPlans);
 $("backFromMyDietPlanButton").addEventListener("click",backFromDietPlans);
+$("backFromMyWorkoutPlanButton").addEventListener("click",()=>{
+  hideAllSections();
+$("dashboard").classList.remove("hidden");
+});
 $("newDietButton").addEventListener("click",showDietForm);
 $("addDietMealButton").addEventListener("click",()=>addDietMeal());
 $("cancelDietButton").addEventListener("click",hideDietForm);

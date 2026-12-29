@@ -84,6 +84,48 @@ button:disabled{opacity:.5;cursor:not-allowed}
   margin-top:12px;
 }
   
+/* Client Dashboard Layout */
+#clientFeatures:not(.hidden){
+  display:block;
+  margin-top:20px;
+}
+
+.client-group{
+  margin-bottom:25px;
+}
+
+.client-group-title{
+  color:#d4af37;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:1.8px;
+  margin:0 0 12px;
+}
+
+.client-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.client-grid .feature{
+  margin:0;
+  min-width:0;
+  min-height:125px;
+  padding:17px 13px;
+}
+
+.client-grid .feature h3{
+  font-size:15px;
+  line-height:1.4;
+  margin-bottom:9px;
+}
+
+.client-grid .feature p{
+  font-size:12px;
+  line-height:1.5;
+}
+
 /* Dashboard Overview */
 .dashboard-grid{
   display:grid;
@@ -359,39 +401,65 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </button>
 </div>
 
+
 <div id="clientFeatures" class="hidden">
-  <button id="openMyWorkoutPlanButton" class="feature feature-button" type="button">
-    <h3>💪 My Workout Plan</h3>
-    <p>View your assigned training program and exercises.</p>
-  </button>
 
-<button id="openMyDietPlanButton" class="feature feature-button" type="button">
-  <h3>🥗 My Diet Plan</h3>
-  <p>View your assigned nutrition plan.</p>
-</button>
+  <div class="client-group">
+    <h3 class="client-group-title">YOUR TRAINING</h3>
+    <div class="client-grid">
 
- <button id="openMyProgressButton" class="feature feature-button" type="button">
-  <h3>📈 My Progress</h3>
-  <p>View your fitness progress and history.</p>
-</button>
+      <button id="openMyWorkoutPlanButton" class="feature feature-button" type="button">
+        <h3>💪 My Workout</h3>
+        <p>Your training plan and exercises.</p>
+      </button>
 
-  <button id="openMyPaymentStatusButton" class="feature feature-button" type="button">
-  <h3>💳 My Payment Status</h3>
-  <p>View your package amount, payments, outstanding balance and due date.</p>
-</button>
-  <button id="openRulesButton" class="feature feature-button" type="button">
-  <h3>📋 Rules & Regulations</h3>
-  <p>View coaching guidelines, policies and important instructions.</p>
-</button>
- <button id="openMyNotificationsButton" class="feature feature-button" type="button">
-  <h3>
-    🔔 My Notifications
-    <span id="unreadNotificationCount"
-      style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
-    </span>
-  </h3>
-  <p>View announcements and updates from your coach.</p>
-</button>
+      <button id="openMyDietPlanButton" class="feature feature-button" type="button">
+        <h3>🥗 My Diet</h3>
+        <p>Your assigned nutrition plan.</p>
+      </button>
+
+    </div>
+  </div>
+
+  <div class="client-group">
+    <h3 class="client-group-title">YOUR PROGRESS</h3>
+    <div class="client-grid">
+
+      <button id="openMyProgressButton" class="feature feature-button" type="button">
+        <h3>📈 My Progress</h3>
+        <p>See your fitness improvements.</p>
+      </button>
+
+      <button id="openMyPaymentStatusButton" class="feature feature-button" type="button">
+        <h3>💳 My Payments</h3>
+        <p>Check fees, payments and outstanding balance.</p>
+      </button>
+
+    </div>
+  </div>
+
+  <div class="client-group">
+    <h3 class="client-group-title">STAY CONNECTED</h3>
+    <div class="client-grid">
+
+      <button id="openRulesButton" class="feature feature-button" type="button">
+        <h3>📋 Guidelines</h3>
+        <p>Coaching rules and important instructions.</p>
+      </button>
+
+      <button id="openMyNotificationsButton" class="feature feature-button" type="button">
+        <h3>
+          🔔 Notifications
+          <span id="unreadNotificationCount"
+            style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
+          </span>
+        </h3>
+        <p>Announcements and updates from your coach.</p>
+      </button>
+
+    </div>
+  </div>
+
 </div>
 
 <div id="dashboardMessage" class="message"></div>

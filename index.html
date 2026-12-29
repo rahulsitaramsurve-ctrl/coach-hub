@@ -419,6 +419,64 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   color:#111;
   border-radius:7px;
 }
+  /* Workout Logging */
+.workout-log-area{
+  margin-top:20px;
+  width:100%;
+}
+
+.workout-log-row{
+  display:grid;
+  grid-template-columns:35px minmax(0,1fr) minmax(0,1fr) 32px;
+  align-items:center;
+  gap:7px;
+  padding:10px 7px;
+  background:#202020;
+  border-bottom:1px solid #383838;
+}
+
+.workout-log-heading{
+  background:#303030;
+  color:#d4af37;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.5px;
+}
+
+.workout-log-input{
+  width:100%;
+  min-width:0;
+  padding:10px 5px;
+  margin:0;
+  text-align:center;
+  font-size:14px;
+  background:#151515;
+  border:1px solid #454545;
+  border-radius:7px;
+  color:#fff;
+}
+
+.workout-log-row strong{
+  color:#d4af37;
+  text-align:center;
+}
+
+.remove-workout-set{
+  padding:6px 0;
+  margin:0;
+  background:#3a2424;
+  color:#ff7777;
+  border-radius:6px;
+  font-size:18px;
+}
+
+#workoutLogArea > button{
+  margin-top:14px;
+  width:100%;
+  background:#292929;
+  border:1px solid #d4af37;
+  color:#d4af37;
+}
   /* Exercise Detail Grid */
 #myWorkoutPlanContent .exercise-details{
   display:grid;
@@ -3210,6 +3268,117 @@ function renderClientWorkoutPlans(plans){
   });
 
   content.appendChild(table);
+}
+  function openClientExerciseLog(plan,day,exercise,exerciseIndex){
+  const content = $("myWorkoutPlanContent");
+  content.innerHTML = "";
+
+  const header = workoutElement("div","workout-table-header");
+
+  const title = workoutElement(
+    "h3",
+    "",
+    exercise.name || "Exercise"
+  );
+
+  const back = workoutElement("button","","← Back to Exercises");
+  back.type = "button";
+  back.addEventListener("click",()=>{
+    renderClientWorkoutDay(plan,day,0);
+  });
+
+  header.appendChild(title);
+  header.appendChild(back);
+  content.appendChild(header);
+
+  content.appendChild(
+    workoutElement(
+      "p",
+      "",
+      "Target: " +
+      (exercise.sets || "—") +
+      " sets × " +
+      (exercise.reps || "—") +
+      " reps"
+    )
+  );
+
+  const logArea = workoutElement("div","workout-log-area");
+  logArea.id = "workoutLogArea";
+
+  content.appendChild(logArea);
+
+  const labels = workoutElement("div","workout-log-row workout-log-heading");
+
+["SET","WEIGHT (KG)","REPS",""].forEach(label=>{
+    labels.appendChild(workoutElement("span","",label));
+  });
+
+  logArea.appendChild(labels);
+
+  const setsContainer = workoutElement("div","");
+  setsContainer.id = "workoutSetsContainer";
+
+  logArea.appendChild(setsContainer);
+
+  const initialSets = parseInt(exercise.sets,10) || 3;
+
+  for(let i=1;i<=initialSets;i++){
+    addWorkoutSetRow(i);
+  }
+
+  const addButton = workoutElement("button","","+ Add Set");
+  addButton.type = "button";
+  addButton.addEventListener("click",()=>{
+    const count = setsContainer.children.length;
+    addWorkoutSetRow(count+1);
+  });
+
+  logArea.appendChild(addButton);
+}
+  function addWorkoutSetRow(setNumber){
+  const container = $("workoutSetsContainer");
+
+  const row = workoutElement("div","workout-log-row");
+  row.dataset.setNumber = setNumber;
+
+  const number = workoutElement("strong","","" + setNumber);
+
+  const weight = document.createElement("input");
+  weight.type = "number";
+  weight.step = "0.5";
+  weight.min = "0";
+  weight.placeholder = "0";
+  weight.className = "workout-log-input";
+  weight.dataset.field = "weight";
+
+  const reps = document.createElement("input");
+  reps.type = "number";
+  reps.step = "1";
+  reps.min = "0";
+  reps.placeholder = "0";
+  reps.className = "workout-log-input";
+  reps.dataset.field = "reps";
+
+  const remove = workoutElement("button","","×");
+  remove.type = "button";
+  remove.className = "remove-workout-set";
+
+  remove.addEventListener("click",()=>{
+    row.remove();
+
+    Array.from(container.children).forEach((item,index)=>{
+      item.dataset.setNumber = index+1;
+      item.querySelector("strong").textContent = index+1;
+    });
+  });
+
+  row.appendChild(number);
+  row.appendChild(weight);
+  row.appendChild(reps);
+  row.appendChild(remove);
+
+  container.appendChild(row);
 }
 function renderWorkoutPlans(plans, clientMode = false){
   const list = $("workoutList");

@@ -4678,7 +4678,10 @@ $("authSection").classList.remove("hidden");
     $("savePaymentButton").addEventListener("click",savePayment);
 
     // Dashboard Quick Actions
-    $("quickAddClientButton").addEventListener("click",addNewClient);
+  $("quickAddClientButton").addEventListener("click",()=>{
+  openClientManagement();
+  addNewClient();
+});
     $("quickScheduleButton").addEventListener("click",openAppointments);
     $("quickAttendanceButton").addEventListener("click",openAttendance);
     $("quickPaymentButton").addEventListener("click",openPayments);

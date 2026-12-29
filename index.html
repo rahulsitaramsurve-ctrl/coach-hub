@@ -316,6 +316,109 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   line-height:1.6;
   margin-top:6px;
 }
+  /* Compact Workout Overview */
+.workout-plan-title{
+  color:#f4c542;
+  font-size:20px;
+  margin:18px 0 8px;
+}
+
+.workout-plan-goal{
+  color:#aaa;
+  font-size:13px;
+  margin-bottom:20px;
+}
+
+.workout-subheading{
+  color:#d4af37;
+  font-size:11px;
+  letter-spacing:1.5px;
+  margin:22px 0 10px;
+}
+
+.workout-day-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:17px 13px;
+  margin-bottom:9px;
+  background:#202020;
+  border:1px solid #383838;
+  border-radius:10px;
+  color:#fff;
+  text-align:left;
+  font-family:inherit;
+}
+
+.workout-day-name{
+  font-size:14px;
+  font-weight:700;
+}
+
+.workout-day-arrow{
+  color:#d4af37;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.workout-table-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:15px 0;
+}
+
+.workout-table-header h3{
+  color:#f4c542;
+  font-size:17px;
+}
+
+.workout-exercise-table{
+  width:100%;
+  overflow:hidden;
+  border:1px solid #383838;
+  border-radius:10px;
+}
+
+.workout-exercise-row{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(65px,.8fr) 55px;
+  align-items:center;
+  gap:8px;
+  padding:13px 9px;
+  border-bottom:1px solid #353535;
+  background:#202020;
+  font-size:12px;
+}
+
+.workout-exercise-row:last-child{
+  border-bottom:none;
+}
+
+.workout-exercise-heading{
+  background:#303030;
+  color:#d4af37;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.7px;
+}
+
+.workout-exercise-row strong{
+  color:#fff;
+  overflow-wrap:anywhere;
+}
+
+.workout-exercise-row button{
+  padding:8px 5px;
+  margin:0;
+  font-size:12px;
+  background:#d4af37;
+  color:#111;
+  border-radius:7px;
+}
   /* Exercise Detail Grid */
 #myWorkoutPlanContent .exercise-details{
   display:grid;
@@ -2995,94 +3098,118 @@ function renderClientWorkoutPlans(plans){
   }
 
   plans.forEach(plan=>{
-    const card = workoutElement("div","card");
-    card.style.marginTop = "16px";
-
-    card.appendChild(
-      workoutElement("h3","",plan.plan_name)
-    );
-
     const details = plan.plan_details || {};
 
+    const heading = workoutElement("h3","workout-plan-title",plan.plan_name);
+    content.appendChild(heading);
+
     if(details.goal){
-      card.appendChild(
-        workoutElement("p","", "Goal: " + details.goal)
+      content.appendChild(
+        workoutElement("p","workout-plan-goal","Goal: " + details.goal)
       );
     }
 
-    if(plan.start_date || plan.end_date){
-      card.appendChild(
-        workoutElement(
-          "p",
-          "",
-          "Duration: " +
-          (plan.start_date || "Not specified") +
-          " — " +
-          (plan.end_date || "Not specified")
-        )
+    const days = details.days || [];
+
+    if(!days.length){
+      content.appendChild(
+        workoutElement("p","","No training days added yet.")
       );
+      return;
     }
 
-    (details.days || []).forEach((day,index)=>{
-      const dayCard = workoutElement("div","card");
-      dayCard.style.marginTop = "14px";
+    const dayHeading = workoutElement("h3","workout-subheading","YOUR TRAINING DAYS");
+    content.appendChild(dayHeading);
 
-      dayCard.appendChild(
-        workoutElement("h3","",day.name || "Training Day " + (index+1))
-      );
+    days.forEach((day,index)=>{
+      const row = workoutElement("button","workout-day-row");
+      row.type = "button";
 
-      (day.exercises || []).forEach((exercise,exerciseIndex)=>{
-        const exerciseCard = workoutElement("div","feature");
+      const left = workoutElement("span","workout-day-name");
+      left.textContent = day.name || "Training Day " + (index+1);
 
-        exerciseCard.style.marginTop = "10px";
+      const right = workoutElement("span","workout-day-arrow","View Exercises →");
 
-        exerciseCard.appendChild(
-          workoutElement(
-            "h4",
-            "",
-            (exerciseIndex+1) + ". " + (exercise.name || "Exercise")
-          )
-        );
+      row.appendChild(left);
+      row.appendChild(right);
 
-      const detailsGrid = workoutElement("div","exercise-details");
-
-[
-  ["SETS",exercise.sets],
-  ["REPS",exercise.reps],
-  ["LOAD",exercise.load],
-  ["REST",exercise.rest]
-].forEach(([label,value])=>{
-  if(value){
-    const item = workoutElement("div","detail-item");
-    item.appendChild(workoutElement("span","detail-label",label));
-    item.appendChild(workoutElement("strong","detail-value",String(value)));
-    detailsGrid.appendChild(item);
-  }
-});
-
-if(detailsGrid.children.length){
-  exerciseCard.appendChild(detailsGrid);
-}
-        if(exercise.notes){
-          exerciseCard.appendChild(
-            workoutElement("p","", "Instructions: " + exercise.notes)
-          );
-        }
-
-        dayCard.appendChild(exerciseCard);
+      row.addEventListener("click",()=>{
+        renderClientWorkoutDay(plan,day,index);
       });
 
-      card.appendChild(dayCard);
+      content.appendChild(row);
+    });
+  });
+}
+  function renderClientWorkoutDay(plan,day,index){
+  const content = $("myWorkoutPlanContent");
+  content.innerHTML = "";
+
+  const header = workoutElement("div","workout-table-header");
+
+  const title = workoutElement(
+    "h3",
+    "",
+    day.name || "Training Day " + (index+1)
+  );
+
+  const back = workoutElement("button","","← All Training Days");
+  back.type = "button";
+  back.addEventListener("click",()=>{
+    renderClientWorkoutPlans([plan]);
+  });
+
+  header.appendChild(title);
+  header.appendChild(back);
+  content.appendChild(header);
+
+  const exercises = day.exercises || [];
+
+  if(!exercises.length){
+    content.appendChild(
+      workoutElement("p","","No exercises assigned for this day.")
+    );
+    return;
+  }
+
+  const table = workoutElement("div","workout-exercise-table");
+
+  const tableHeader = workoutElement("div","workout-exercise-row workout-exercise-heading");
+
+  ["EXERCISE","TARGET","ACTION"].forEach(label=>{
+    tableHeader.appendChild(
+      workoutElement("span","",label)
+    );
+  });
+
+  table.appendChild(tableHeader);
+
+  exercises.forEach((exercise,exerciseIndex)=>{
+    const row = workoutElement("div","workout-exercise-row");
+
+    row.appendChild(
+      workoutElement("strong","",exercise.name || "Exercise")
+    );
+
+    row.appendChild(
+      workoutElement(
+        "span",
+        "",
+        (exercise.sets || "—") + " × " + (exercise.reps || "—")
+      )
+    );
+
+    const action = workoutElement("button","","Log");
+    action.type = "button";
+    action.addEventListener("click",()=>{
+      openClientExerciseLog(plan,day,exercise,exerciseIndex);
     });
 
-    if(details.notes){
-      card.appendChild(
-        workoutElement("p","", "Coach's Notes: " + details.notes)
-      );
-    }
-
-    content.appendChild(card);
+    row.appendChild(action);
+    table.appendChild(row);
   });
+
+  content.appendChild(table);
 }
 function renderWorkoutPlans(plans, clientMode = false){
   const list = $("workoutList");

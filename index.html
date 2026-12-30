@@ -2841,46 +2841,109 @@ function workoutElement(tag, className, text){
   return element;
 }
 
+
 function addWorkoutExercise(dayContainer, exercise = {}){
   const exerciseBox = workoutElement("div","card");
   exerciseBox.style.marginTop = "12px";
 
-  const fields = [
-    ["name","Exercise name",exercise.name || ""],
-    ["sets","Sets",exercise.sets || ""],
-    ["reps","Reps",exercise.reps || ""],
-    ["load","Load / Weight",exercise.load || ""],
-    ["rest","Rest",exercise.rest || ""],
-    ["notes","Exercise notes",exercise.notes || ""]
-  ];
+  // Exercise name
+  const name = document.createElement("input");
+  name.dataset.field = "name";
+  name.placeholder = "Exercise name";
+  name.value = exercise.name || "";
+  exerciseBox.appendChild(name);
 
-  fields.forEach(([key,placeholder,value])=>{
-    const input = key === "notes"
-      ? document.createElement("textarea")
-      : document.createElement("input");
+  // Exercise type
+  const typeLabel = workoutElement("label","","Exercise Type");
+  exerciseBox.appendChild(typeLabel);
 
-    input.dataset.field = key;
-    input.placeholder = placeholder;
-    input.value = value;
+  const typeSelect = document.createElement("select");
+  typeSelect.dataset.field = "exerciseType";
 
-    if(key === "sets" || key === "reps"){
-      input.type = "text";
-    }
-
-    input.style.marginTop = "8px";
-    input.style.width = "100%";
-    exerciseBox.appendChild(input);
+  [
+    ["strength","Strength Training"],
+    ["cardio","Cardio"]
+  ].forEach(([value,label])=>{
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    typeSelect.appendChild(option);
   });
 
+  typeSelect.value = exercise.exercise_type || "strength";
+  exerciseBox.appendChild(typeSelect);
+
+  // Dynamic prescription fields
+  const fieldsContainer = workoutElement("div","exercisePrescriptionFields");
+  exerciseBox.appendChild(fieldsContainer);
+
+  function renderFields(type){
+    fieldsContainer.innerHTML = "";
+
+    const fields = type === "cardio"
+      ? [
+          ["duration","Duration (minutes)",exercise.duration || "", "number"],
+          ["distance","Distance (km)",exercise.distance || "", "number"],
+          ["intensity","Intensity / Pace",exercise.intensity || "", "text"]
+        ]
+      : [
+          ["sets","Sets",exercise.sets || "", "text"],
+          ["reps","Reps",exercise.reps || "", "text"],
+          ["load","Load / Weight",exercise.load || "", "text"],
+          ["rest","Rest",exercise.rest || "", "text"]
+        ];
+
+    fields.forEach(([key,label,value,inputType])=>{
+      const fieldLabel = workoutElement("label","",label);
+
+      const input = document.createElement("input");
+      input.type = inputType;
+      input.dataset.field = key;
+      input.placeholder = label;
+      input.value = value;
+
+      if(inputType === "number"){
+        input.min = "0";
+        input.step = "0.1";
+      }
+
+      input.style.marginTop = "8px";
+
+      fieldsContainer.appendChild(fieldLabel);
+      fieldsContainer.appendChild(input);
+    });
+  }
+
+  renderFields(typeSelect.value);
+
+  typeSelect.addEventListener("change",()=>{
+    renderFields(typeSelect.value);
+  });
+
+  // Common exercise notes
+  const notesLabel = workoutElement("label","","Exercise Notes");
+  const notes = document.createElement("textarea");
+  notes.dataset.field = "notes";
+  notes.placeholder = "Exercise instructions or coaching notes";
+  notes.value = exercise.notes || "";
+
+  exerciseBox.appendChild(notesLabel);
+  exerciseBox.appendChild(notes);
+
+  // Remove exercise
   const removeButton = workoutElement(
-    "button","secondary","Remove Exercise"
+    "button",
+    "secondary",
+    "Remove Exercise"
   );
+
   removeButton.type = "button";
   removeButton.addEventListener("click",()=>{
     exerciseBox.remove();
   });
 
   exerciseBox.appendChild(removeButton);
+
   dayContainer.querySelector(".exerciseList").appendChild(exerciseBox);
 }
 

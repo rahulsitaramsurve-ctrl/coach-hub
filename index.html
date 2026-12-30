@@ -3476,14 +3476,31 @@ if(results.length){
     dateLabel.style.fontWeight = "600";
     dateLabel.style.marginBottom = "6px";
 
-    workoutBlock.appendChild(dateLabel);
+   workoutBlock.appendChild(dateLabel);
 
-    workout.performance.forEach(item=>{
-      const line = workoutElement("div","",item);
-      workoutBlock.appendChild(line);
-    });
+const hasPR = workout.performance.some(
+  item=>item.includes("🏆 NEW PR")
+);
 
-    td.appendChild(workoutBlock);
+if(hasPR){
+  workoutBlock.style.background = "rgba(212,175,55,0.10)";
+  workoutBlock.style.border = "1px solid #d4af37";
+  workoutBlock.style.borderRadius = "8px";
+  workoutBlock.style.padding = "10px";
+}
+
+workout.performance.forEach(item=>{
+  const line = workoutElement("div","",item);
+
+  if(item.includes("🏆 NEW PR")){
+    line.style.color = "#d4af37";
+    line.style.fontWeight = "700";
+  }
+
+  workoutBlock.appendChild(line);
+});
+
+td.appendChild(workoutBlock);
   });
 }else{
   td.textContent = "—";

@@ -3173,18 +3173,6 @@ const phaseEnd = selectedPlan?.end_date
   ? new Date(selectedPlan.end_date + "T00:00:00")
   : null;
 
-function getTrainingWeek(date){
-  if(!phaseStart) return null;
-
-  const workoutDate = new Date(date + "T00:00:00");
-
-  const days = Math.floor(
-    (workoutDate - phaseStart) / 86400000
-  );
-
-  return days < 0 ? null : Math.floor(days / 7) + 1;
-}
-
 // Determine how many weeks the phase contains
 let totalWeeks = 0;
 

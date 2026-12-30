@@ -2905,8 +2905,7 @@ if(!plans || plans.length === 0){
   return;
 }
 
-if(
-  !selectedWorkoutHistoryPlanId ||
+if(!selectedWorkoutHistoryPlanId ||
   !plans.some(plan=>plan.id === selectedWorkoutHistoryPlanId))
 {
   selectedWorkoutHistoryPlanId = plans[0].id;
@@ -3004,8 +3003,7 @@ sessions.forEach(session=>{
         record.bestDistance = Number(log.distance_km);
       }
 
-      if(
-        log.distance_km > 0 &&
+      if(log.distance_km > 0 &&
         log.duration_seconds > 0
       ){
         const pace = (log.duration_seconds / 60) /
@@ -3016,16 +3014,14 @@ sessions.forEach(session=>{
         }
       }
     }else{
-      if(
-        log.weight_kg !== null &&
+      if(log.weight_kg !== null &&
         (record.bestWeight === null ||
          Number(log.weight_kg) > record.bestWeight)
       ){
         record.bestWeight = Number(log.weight_kg);
       }
 
-      if(
-        log.reps !== null &&
+      if(log.reps !== null &&
         (record.bestReps === null ||
          Number(log.reps) > record.bestReps)
       ){
@@ -3224,11 +3220,11 @@ sortedGroups.forEach(group=>{
 
     const entry = exercises.get(key);
 
-    if(!entry.weeks.has(week)){
-      entry.weeks.set(week,[]);
-    }
+   if(!entry.weeks.has(week)){
+  entry.weeks.set(week,[]);
+}
 
-    const performance = entry.weeks.get(week);
+const performance = [];
 const recordKey = exercise.name + "|" + exercise.isCardio;
 
 if(!phaseRecords.has(recordKey)){
@@ -3378,7 +3374,10 @@ if(exercise.isCardio){
     performance.push("🏆 NEW PR");
   }
 }
-
+entry.weeks.get(week).push({
+  date:group.date,
+  performance:performance
+});
 });
 
 });
@@ -3454,11 +3453,41 @@ trainingDays.forEach((exercises,dayName)=>{
       td.style.borderBottom = "1px solid #333";
       td.style.whiteSpace = "normal";
 
-      const results = exercise.weeks.get(week) || [];
+     const results = exercise.weeks.get(week) || [];
 
-      td.textContent = results.length
-        ? results.join(" · ")
-        : "—";
+if(results.length){
+  results.forEach(workout=>{
+    const workoutBlock = workoutElement("div","");
+    workoutBlock.style.marginBottom = "12px";
+    workoutBlock.style.paddingBottom = "10px";
+    workoutBlock.style.borderBottom = "1px solid #444";
+
+    const dateLabel = workoutElement(
+      "div",
+      "",
+      new Date(workout.date + "T00:00:00").toLocaleDateString("en-IN",{
+        weekday:"short",
+        day:"numeric",
+        month:"short"
+      })
+    );
+
+    dateLabel.style.color = "#d4af37";
+    dateLabel.style.fontWeight = "600";
+    dateLabel.style.marginBottom = "6px";
+
+    workoutBlock.appendChild(dateLabel);
+
+    workout.performance.forEach(item=>{
+      const line = workoutElement("div","",item);
+      workoutBlock.appendChild(line);
+    });
+
+    td.appendChild(workoutBlock);
+  });
+}else{
+  td.textContent = "—";
+}
 
       row.appendChild(td);
     }

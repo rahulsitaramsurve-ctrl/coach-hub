@@ -2872,7 +2872,7 @@ function backFromWorkoutHistory(){
 }
 
 
-async function loadMyWorkoutHistory(){
+ async function loadMyWorkoutHistory(){
   const content = $("workoutHistoryContent");
   const message = $("workoutHistoryMessage");
 
@@ -3162,134 +3162,171 @@ function getTrainingWeek(date){
 
   return days < 0 ? null : Math.floor(days / 7) + 1;
 }
-    const sortedGroups = Array.from(groups.values());
+  
+const sortedGroups = Array.from(groups.values());
 
-    sortedGroups.forEach((group,index)=>{
-      const details = workoutElement("details","card");
-      details.style.marginTop = "10px";
-      details.style.padding = "12px";
+// Sort workouts from oldest to newest for weekly presentation
+sortedGroups.sort((a,b)=>
+  new Date(a.date) - new Date(b.date)
+);
 
-      // Keep the latest workout expanded
-      details.open = index === 0;
+let currentWeek = null;
 
-      const date = new Date(group.date + "T00:00:00")
-        .toLocaleDateString("en-IN",{
-          day:"numeric",
-          month:"short",
-          year:"numeric"
-        });
+sortedGroups.forEach(group=>{
+  const weekNumber = getTrainingWeek(group.date) || 1;
 
-      const summary = workoutElement("summary","");
-      summary.style.cursor = "pointer";
-      summary.style.fontWeight = "600";
-     const weekNumber = getTrainingWeek(group.date);
+  if(currentWeek !== weekNumber){
+    currentWeek = weekNumber;
 
-summary.textContent =
-  (weekNumber ? "Week " + weekNumber + " · " : "") +
-  date + " · " + group.day +
-  " · " + group.exercises.size + " exercises";
+    const weekHeading = workoutElement(
+      "h3",
+      "",
+      "WEEK " + weekNumber
+    );
 
-      details.appendChild(summary);
+    weekHeading.style.marginTop = "24px";
+    weekHeading.style.color = "#d4af37";
+    content.appendChild(weekHeading);
+  }
 
-      group.exercises.forEach(exercise=>{
-        const row = workoutElement("div","");
-        row.style.display = "flex";
-        row.style.justifyContent = "space-between";
-        row.style.alignItems = "flex-start";
-        row.style.gap = "10px";
-        row.style.padding = "10px 0";
-        row.style.borderBottom = "1px solid #333";
+  const workoutCard = workoutElement("div","card");
+  workoutCard.style.marginTop = "12px";
+  workoutCard.style.padding = "12px";
 
-        const name = workoutElement("strong","",exercise.name);
-        name.style.flex = "1";
-        name.style.fontSize = "13px";
+  const date = new Date(group.date + "T00:00:00")
+    .toLocaleDateString("en-IN",{
+      weekday:"long",
+      day:"numeric",
+      month:"short",
+      year:"numeric"
+    });
 
-        let performance = "";
+  workoutCard.appendChild(
+    workoutElement("h3","",date + " · " + group.day)
+  );
 
-        if(exercise.isCardio){
-          const log = exercise.sets[0];
-          const parts = [];
+  // Exercise table
+  const table = workoutElement("table","");
+  table.style.width = "100%";
+  table.style.borderCollapse = "collapse";
+  table.style.fontSize = "12px";
 
-          if(log.duration_seconds !== null){
-            const mins = log.duration_seconds / 60;
-            parts.push(
-              (Number.isInteger(mins) ? mins : mins.toFixed(1)) + " min"
-            );
-          }
+  const header = workoutElement("tr","");
 
-          if(log.distance_km !== null){
-            parts.push(log.distance_km + " km");
-          }
+  const columns = ["Exercise","Set","Weight","Reps","Duration","Distance"];
 
-          performance = parts.join(" · ");
+  columns.forEach(label=>{
+    const th = workoutElement("th","",label);
+    th.style.padding = "8px 4px";
+    th.style.textAlign = "left";
+    th.style.borderBottom = "1px solid #555";
+    header.appendChild(th);
+  });
 
-        }else{
-          performance = exercise.sets
-            .sort((a,b)=>a.set_number-b.set_number)
-            .map(set=>{
-              const weight = set.weight_kg !== null
-                ? set.weight_kg + " kg"
-                : "— kg";
+  table.appendChild(header);
 
-              const reps = set.reps !== null
-                ? set.reps
-                : "—";
+  group.exercises.forEach(exercise=>{
+    if(exercise.isCardio){
+      const log = exercise.sets[0];
+      const tr = workoutElement("tr","");
 
-              return weight + " × " + reps;
-            })
-            .join(" · ");
-        }
+      const values = [
+        exercise.name,
+        "—",
+        "—",
+        "—",
+        log.duration_seconds !== null
+          ? (log.duration_seconds / 60).toFixed(1) + " min"
+          : "—",
+        log.distance_km !== null
+          ? log.distance_km + " km"
+          : "—"
+      ];
 
-        const result = workoutElement("span","");
-        result.textContent = performance || "No performance recorded";
-        result.style.flex = "1.5";
-        result.style.fontSize = "12px";
-        result.style.textAlign = "right";
-
-        row.appendChild(name);
-        row.appendChild(result);
-        details.appendChild(row);
-
-        if(exercise.rpes.length || exercise.notes.length){
-          const extra = workoutElement("details","");
-          extra.style.marginTop = "6px";
-
-          const extraSummary = workoutElement("summary","");
-          extraSummary.style.cursor = "pointer";
-          extraSummary.style.fontSize = "12px";
-          extraSummary.style.color = "#d4af37";
-          extraSummary.textContent = "View effort and notes";
-
-          extra.appendChild(extraSummary);
-
-          if(exercise.rpes.length){
-            extra.appendChild(
-              workoutElement("p","","RPE: " + exercise.rpes.join(", ") + "/10")
-            );
-          }
-
-          if(exercise.notes.length){
-            extra.appendChild(
-              workoutElement("p","","Notes: " + [...new Set(exercise.notes)].join(" · "))
-            );
-          }
-
-          details.appendChild(extra);
-        }
+      values.forEach(value=>{
+        const td = workoutElement("td","",String(value));
+        td.style.padding = "9px 4px";
+        td.style.borderBottom = "1px solid #333";
+        tr.appendChild(td);
       });
 
-      if(group.sessionNotes && group.sessionNotes.length){
-        details.appendChild(
+      table.appendChild(tr);
+
+    }else{
+      exercise.sets
+        .sort((a,b)=>a.set_number-b.set_number)
+        .forEach(set=>{
+          const tr = workoutElement("tr","");
+
+          const values = [
+            exercise.name,
+            set.set_number,
+            set.weight_kg !== null
+              ? set.weight_kg + " kg"
+              : "—",
+            set.reps !== null ? set.reps : "—",
+            "—",
+            "—"
+          ];
+
+          values.forEach(value=>{
+            const td = workoutElement("td","",String(value));
+            td.style.padding = "9px 4px";
+            td.style.borderBottom = "1px solid #333";
+            tr.appendChild(td);
+          });
+
+          table.appendChild(tr);
+        });
+    }
+  });
+
+  workoutCard.appendChild(table);
+
+  // Effort and notes
+  group.exercises.forEach(exercise=>{
+    if(exercise.rpes.length || exercise.notes.length){
+      workoutCard.appendChild(
+        workoutElement("p","","")
+      );
+
+      if(exercise.rpes.length){
+        workoutCard.appendChild(
           workoutElement(
             "p",
             "",
-            "Workout Notes: " + [...new Set(group.sessionNotes)].join(" · ")
+            exercise.name + " · RPE: " +
+            exercise.rpes.join(", ") + "/10"
           )
         );
       }
 
-      content.appendChild(details);
-    });
+      if(exercise.notes.length){
+        workoutCard.appendChild(
+          workoutElement(
+            "p",
+            "",
+            exercise.name + " · Notes: " +
+            [...new Set(exercise.notes)].join(" · ")
+          )
+        );
+      }
+    }
+  });
+
+  if(group.sessionNotes && group.sessionNotes.length){
+    workoutCard.appendChild(
+      workoutElement(
+        "p",
+        "",
+        "Workout Notes: " +
+        [...new Set(group.sessionNotes)].join(" · ")
+      )
+    );
+  }
+
+  content.appendChild(workoutCard);
+});
 
   }catch(error){
     message.textContent =

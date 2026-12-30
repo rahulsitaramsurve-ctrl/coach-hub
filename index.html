@@ -3165,168 +3165,210 @@ function getTrainingWeek(date){
   
 const sortedGroups = Array.from(groups.values());
 
-// Sort workouts from oldest to newest for weekly presentation
-sortedGroups.sort((a,b)=>
-  new Date(a.date) - new Date(b.date)
+const selectedPlan = plans.find(
+  plan=>plan.id === selectedWorkoutHistoryPlanId
 );
 
-let currentWeek = null;
+const phaseStart = selectedPlan?.start_date
+  ? new Date(selectedPlan.start_date + "T00:00:00")
+  : null;
 
-sortedGroups.forEach(group=>{
-  const weekNumber = getTrainingWeek(group.date) || 1;
+const phaseEnd = selectedPlan?.end_date
+  ? new Date(selectedPlan.end_date + "T00:00:00")
+  : null;
 
-  if(currentWeek !== weekNumber){
-    currentWeek = weekNumber;
+function getTrainingWeek(date){
+  if(!phaseStart) return null;
 
-    const weekHeading = workoutElement(
-      "h3",
-      "",
-      "WEEK " + weekNumber
-    );
+  const workoutDate = new Date(date + "T00:00:00");
 
-    weekHeading.style.marginTop = "24px";
-    weekHeading.style.color = "#d4af37";
-    content.appendChild(weekHeading);
-  }
-
-  const workoutCard = workoutElement("div","card");
-  workoutCard.style.marginTop = "12px";
-  workoutCard.style.padding = "12px";
-
-  const date = new Date(group.date + "T00:00:00")
-    .toLocaleDateString("en-IN",{
-      weekday:"long",
-      day:"numeric",
-      month:"short",
-      year:"numeric"
-    });
-
-  workoutCard.appendChild(
-    workoutElement("h3","",date + " · " + group.day)
+  const days = Math.floor(
+    (workoutDate - phaseStart) / 86400000
   );
 
-  // Exercise table
-  const table = workoutElement("table","");
-  table.style.width = "100%";
-  table.style.borderCollapse = "collapse";
-  table.style.fontSize = "12px";
+  return days < 0 ? null : Math.floor(days / 7) + 1;
+}
 
-  const header = workoutElement("tr","");
+// Determine how many weeks the phase contains
+let totalWeeks = 0;
 
-  const columns = ["Exercise","Set","Weight","Reps","Duration","Distance"];
+if(phaseStart && phaseEnd){
+  const phaseDays = Math.floor(
+    (phaseEnd - phaseStart) / 86400000
+  ) + 1;
 
-  columns.forEach(label=>{
-    const th = workoutElement("th","",label);
-    th.style.padding = "8px 4px";
-    th.style.textAlign = "left";
-    th.style.borderBottom = "1px solid #555";
-    header.appendChild(th);
-  });
+  totalWeeks = Math.ceil(phaseDays / 7);
+}
 
-  table.appendChild(header);
+sortedGroups.forEach(group=>{
+  const week = getTrainingWeek(group.date);
+  if(week && week > totalWeeks) totalWeeks = week;
+});
+
+if(totalWeeks === 0) totalWeeks = 1;
+
+// Build matrices by training day and exercise
+const trainingDays = new Map();
+
+sortedGroups.forEach(group=>{
+  const week = getTrainingWeek(group.date);
+  if(!week) return;
+
+  const dayName = group.day || "Workout";
+
+  if(!trainingDays.has(dayName)){
+    trainingDays.set(dayName,new Map());
+  }
+
+  const exercises = trainingDays.get(dayName);
 
   group.exercises.forEach(exercise=>{
+    const key = exercise.name + "|" + exercise.isCardio;
+
+    if(!exercises.has(key)){
+      exercises.set(key,{
+        name:exercise.name,
+        isCardio:exercise.isCardio,
+        weeks:new Map()
+      });
+    }
+
+    const entry = exercises.get(key);
+
+    if(!entry.weeks.has(week)){
+      entry.weeks.set(week,[]);
+    }
+
+    const performance = entry.weeks.get(week);
+
     if(exercise.isCardio){
       const log = exercise.sets[0];
-      const tr = workoutElement("tr","");
+      const parts = [];
 
-      const values = [
-        exercise.name,
-        "—",
-        "—",
-        "—",
-        log.duration_seconds !== null
-          ? (log.duration_seconds / 60).toFixed(1) + " min"
-          : "—",
-        log.distance_km !== null
-          ? log.distance_km + " km"
-          : "—"
-      ];
+      if(log.duration_seconds !== null){
+        const mins = log.duration_seconds / 60;
 
-      values.forEach(value=>{
-        const td = workoutElement("td","",String(value));
-        td.style.padding = "9px 4px";
-        td.style.borderBottom = "1px solid #333";
-        tr.appendChild(td);
-      });
+        parts.push(
+          (Number.isInteger(mins) ? mins : mins.toFixed(1)) +
+          " min"
+        );
+      }
 
-      table.appendChild(tr);
+      if(log.distance_km !== null){
+        parts.push(log.distance_km + " km");
+      }
+
+      performance.push(parts.join(" · ") || "Logged");
 
     }else{
       exercise.sets
         .sort((a,b)=>a.set_number-b.set_number)
         .forEach(set=>{
-          const tr = workoutElement("tr","");
+          const weight = set.weight_kg !== null
+            ? set.weight_kg + " kg"
+            : "Bodyweight";
 
-          const values = [
-            exercise.name,
-            set.set_number,
-            set.weight_kg !== null
-              ? set.weight_kg + " kg"
-              : "—",
-            set.reps !== null ? set.reps : "—",
-            "—",
-            "—"
-          ];
+          const reps = set.reps !== null
+            ? set.reps + " reps"
+            : "—";
 
-          values.forEach(value=>{
-            const td = workoutElement("td","",String(value));
-            td.style.padding = "9px 4px";
-            td.style.borderBottom = "1px solid #333";
-            tr.appendChild(td);
-          });
-
-          table.appendChild(tr);
+          performance.push(
+            "S" + set.set_number + ": " + weight + " × " + reps
+          );
         });
     }
   });
+});
 
-  workoutCard.appendChild(table);
+// Render one matrix per training day
+trainingDays.forEach((exercises,dayName)=>{
+  const section = workoutElement("div","card");
 
-  // Effort and notes
-  group.exercises.forEach(exercise=>{
-    if(exercise.rpes.length || exercise.notes.length){
-      workoutCard.appendChild(
-        workoutElement("p","","")
-      );
+  section.style.marginTop = "18px";
+  section.style.padding = "12px";
 
-      if(exercise.rpes.length){
-        workoutCard.appendChild(
-          workoutElement(
-            "p",
-            "",
-            exercise.name + " · RPE: " +
-            exercise.rpes.join(", ") + "/10"
-          )
-        );
-      }
+  const heading = workoutElement("h3","",dayName);
+  heading.style.color = "#d4af37";
 
-      if(exercise.notes.length){
-        workoutCard.appendChild(
-          workoutElement(
-            "p",
-            "",
-            exercise.name + " · Notes: " +
-            [...new Set(exercise.notes)].join(" · ")
-          )
-        );
-      }
-    }
-  });
+  section.appendChild(heading);
 
-  if(group.sessionNotes && group.sessionNotes.length){
-    workoutCard.appendChild(
-      workoutElement(
-        "p",
-        "",
-        "Workout Notes: " +
-        [...new Set(group.sessionNotes)].join(" · ")
-      )
-    );
+  // Horizontal scroll area for the phase-wide matrix
+  const scrollArea = workoutElement("div","");
+  scrollArea.style.overflowX = "auto";
+  scrollArea.style.width = "100%";
+
+  const table = workoutElement("table","");
+  table.style.width = "100%";
+  table.style.minWidth = "650px";
+  table.style.borderCollapse = "collapse";
+  table.style.fontSize = "12px";
+
+  const header = workoutElement("tr","");
+
+  const exerciseHeader = workoutElement("th","","Exercise");
+  exerciseHeader.style.padding = "10px 6px";
+  exerciseHeader.style.textAlign = "left";
+  exerciseHeader.style.position = "sticky";
+  exerciseHeader.style.left = "0";
+  exerciseHeader.style.background = "#101010";
+  exerciseHeader.style.zIndex = "1";
+
+  header.appendChild(exerciseHeader);
+
+  for(let week=1;week<=totalWeeks;week++){
+    const th = workoutElement("th","","Week " + week);
+
+    th.style.padding = "10px 6px";
+    th.style.textAlign = "left";
+    th.style.borderBottom = "1px solid #555";
+    th.style.minWidth = "110px";
+
+    header.appendChild(th);
   }
 
-  content.appendChild(workoutCard);
+  table.appendChild(header);
+
+  exercises.forEach(exercise=>{
+    const row = workoutElement("tr","");
+
+    const nameCell = workoutElement("td","",exercise.name);
+
+    nameCell.style.padding = "10px 6px";
+    nameCell.style.fontWeight = "600";
+    nameCell.style.borderBottom = "1px solid #333";
+    nameCell.style.position = "sticky";
+    nameCell.style.left = "0";
+    nameCell.style.background = "#101010";
+    nameCell.style.zIndex = "1";
+
+    row.appendChild(nameCell);
+
+    for(let week=1;week<=totalWeeks;week++){
+      const td = workoutElement("td","");
+
+      td.style.padding = "10px 6px";
+      td.style.verticalAlign = "top";
+      td.style.borderBottom = "1px solid #333";
+      td.style.whiteSpace = "normal";
+
+      const results = exercise.weeks.get(week) || [];
+
+      td.textContent = results.length
+        ? results.join(" · ")
+        : "—";
+
+      row.appendChild(td);
+    }
+
+    table.appendChild(row);
+  });
+
+  scrollArea.appendChild(table);
+  section.appendChild(scrollArea);
+
+  content.appendChild(section);
 });
+
 
   }catch(error){
     message.textContent =

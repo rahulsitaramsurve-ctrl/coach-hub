@@ -688,6 +688,17 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     </div>
   </div>
 
+   </div>
+
+  <div class="client-group">
+    <h3 class="client-group-title">YOUR ACTIVITY</h3>
+    <div class="client-grid">
+      <button id="openMyWorkoutHistoryButton" class="feature feature-button" type="button">
+        <h3>📊 Workout History</h3>
+        <p>Review your completed workouts and performance.</p>
+      </button>
+    </div>
+  </div>
   <div class="client-group">
     <h3 class="client-group-title">STAY CONNECTED</h3>
     <div class="client-grid">
@@ -1287,7 +1298,21 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
     <div id="myWorkoutPlanContent"></div>
   </div>
 </section>
-  
+
+  <!-- CLIENT WORKOUT HISTORY -->
+<section id="myWorkoutHistorySection" class="hidden">
+  <div class="card">
+    <div class="section-header">
+      <h2>📊 Workout History</h2>
+      <button id="backFromWorkoutHistoryButton" type="button">
+        ← Back
+      </button>
+    </div>
+
+    <div id="workoutHistoryMessage" class="message"></div>
+    <div id="workoutHistoryContent"></div>
+  </div>
+</section>
 <!-- CLIENT DIET PLAN -->
 <section id="myDietPlanSection" class="section">
   <div class="section-header">
@@ -1442,6 +1467,7 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "appointmentManagement",
     "workoutManagement",
     "myWorkoutPlanSection",
+    "myWorkoutHistorySection",
     "dietManagement",
     "myDietPlanSection",
     "progressManagement",
@@ -2827,7 +2853,163 @@ function openMyWorkoutPlan(){
   $("myWorkoutPlanSection").classList.remove("hidden");
   loadMyWorkoutPlans();
 }
+function openMyWorkoutHistory(){
+  if(currentRole !== "client") return;
 
+  hideAllSections();
+  $("myWorkoutHistorySection").classList.remove("hidden");
+
+  loadMyWorkoutHistory();
+}
+
+function backFromWorkoutHistory(){
+  showDashboard();
+}
+
+async function loadMyWorkoutHistory(){
+  const content = $("workoutHistoryContent");
+  const message = $("workoutHistoryMessage");
+
+  content.innerHTML = "";
+  message.textContent = "Loading your workout history...";
+
+  try{
+    const {data:person,error:clientError} = await client
+      .from("clients")
+      .select("id")
+      .eq("user_id",currentUser.id)
+      .maybeSingle();
+
+    if(clientError) throw clientError;
+
+    if(!person){
+      message.textContent = "Your client profile could not be found.";
+      return;
+    }
+
+    const {data:sessions,error} = await client
+      .from("workout_sessions")
+      .select(`
+        id,
+        training_day,
+        performed_at,
+        notes,
+        workout_set_logs(
+          exercise_name,
+          set_number,
+          weight_kg,
+          reps,
+          duration_seconds,
+          distance_km,
+          rpe,
+          notes
+        )
+      `)
+      .eq("client_id",person.id)
+      .order("performed_at",{ascending:false});
+
+    if(error) throw error;
+
+    message.textContent = "";
+
+    if(!sessions || sessions.length === 0){
+      content.textContent = "No completed workouts found yet.";
+      return;
+    }
+
+    sessions.forEach(session=>{
+      const card = workoutElement("div","card");
+      card.style.marginTop = "14px";
+
+      const date = new Date(session.performed_at + "T00:00:00")
+        .toLocaleDateString("en-IN",{
+          day:"numeric",
+          month:"short",
+          year:"numeric"
+        });
+
+      card.appendChild(
+        workoutElement("h3","",session.training_day || "Workout")
+      );
+
+      card.appendChild(
+        workoutElement("p","", "Date: " + date)
+      );
+
+      const logs = session.workout_set_logs || [];
+
+      logs.sort((a,b)=>(a.set_number || 0)-(b.set_number || 0));
+
+      logs.forEach(log=>{
+        const exercise = workoutElement("div","card");
+        exercise.style.marginTop = "10px";
+
+        exercise.appendChild(
+          workoutElement("strong","",log.exercise_name)
+        );
+
+        const isCardio =
+          log.duration_seconds !== null ||
+          log.distance_km !== null;
+
+        if(isCardio){
+          if(log.duration_seconds !== null){
+            exercise.appendChild(
+              workoutElement(
+                "p",
+                "",
+                "Duration: " +
+                (Number(log.duration_seconds)/60) + " minutes"
+              )
+            );
+          }
+
+          if(log.distance_km !== null){
+            exercise.appendChild(
+              workoutElement("p","","Distance: " + log.distance_km + " km")
+            );
+          }
+        }else{
+          exercise.appendChild(
+            workoutElement(
+              "p",
+              "",
+              "Set " + log.set_number +
+              " · Weight: " + (log.weight_kg ?? "—") + " kg" +
+              " · Reps: " + (log.reps ?? "—")
+            )
+          );
+        }
+
+        if(log.rpe !== null){
+          exercise.appendChild(
+            workoutElement("p","","RPE: " + log.rpe + "/10")
+          );
+        }
+
+        if(log.notes){
+          exercise.appendChild(
+            workoutElement("p","","Notes: " + log.notes)
+          );
+        }
+
+        card.appendChild(exercise);
+      });
+
+      if(session.notes){
+        card.appendChild(
+          workoutElement("p","","Workout Notes: " + session.notes)
+        );
+      }
+
+      content.appendChild(card);
+    });
+
+  }catch(error){
+    message.textContent =
+      "Could not load workout history: " + error.message;
+  }
+}
 function backFromWorkouts(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");
@@ -5660,6 +5842,8 @@ $("addDietMealButton").addEventListener("click",()=>addDietMeal());
 $("cancelDietButton").addEventListener("click",hideDietForm);
 $("dietForm").addEventListener("submit",saveDietPlan);
 $("openMyWorkoutPlanButton").addEventListener("click",openMyWorkoutPlan);
+$("openMyWorkoutHistoryButton").addEventListener("click",openMyWorkoutHistory);
+$("backFromWorkoutHistoryButton").addEventListener("click",backFromWorkoutHistory);
 $("backFromWorkoutsButton").addEventListener("click",backFromWorkouts);
 $("newWorkoutButton").addEventListener("click",showWorkoutForm);
 $("addWorkoutDayButton").addEventListener("click",()=>addWorkoutDay());

@@ -3165,10 +3165,6 @@ function getTrainingWeek(date){
   
 const sortedGroups = Array.from(groups.values());
 
-const selectedPlan = plans.find(
-  plan=>plan.id === selectedWorkoutHistoryPlanId
-);
-
 const phaseStart = selectedPlan?.start_date
   ? new Date(selectedPlan.start_date + "T00:00:00")
   : null;

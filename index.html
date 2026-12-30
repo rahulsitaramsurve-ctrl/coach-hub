@@ -2866,12 +2866,13 @@ function backFromWorkoutHistory(){
   showDashboard();
 }
 
+
 async function loadMyWorkoutHistory(){
   const content = $("workoutHistoryContent");
   const message = $("workoutHistoryMessage");
 
   content.innerHTML = "";
-  message.textContent = "Loading your workout history...";
+  message.textContent = "Loading workout history...";
 
   try{
     const {data:person,error:clientError} = await client
@@ -2917,92 +2918,177 @@ async function loadMyWorkoutHistory(){
       return;
     }
 
-    sessions.forEach(session=>{
-      const card = workoutElement("div","card");
-      card.style.marginTop = "14px";
+    // Group separate exercise sessions by workout date and day
+    const groups = new Map();
 
-      const date = new Date(session.performed_at + "T00:00:00")
+    sessions.forEach(session=>{
+      const key = session.performed_at + "|" + (session.training_day || "Workout");
+
+      if(!groups.has(key)){
+        groups.set(key,{
+          date:session.performed_at,
+          day:session.training_day || "Workout",
+          exercises:new Map()
+        });
+      }
+
+      const group = groups.get(key);
+
+      (session.workout_set_logs || []).forEach(log=>{
+        const isCardio =
+          log.duration_seconds !== null ||
+          log.distance_km !== null;
+
+        const exerciseKey = log.exercise_name + "|" + isCardio;
+
+        if(!group.exercises.has(exerciseKey)){
+          group.exercises.set(exerciseKey,{
+            name:log.exercise_name,
+            isCardio,
+            sets:[],
+            rpes:[],
+            notes:[]
+          });
+        }
+
+        const exercise = group.exercises.get(exerciseKey);
+
+        exercise.sets.push(log);
+
+        if(log.rpe !== null) exercise.rpes.push(log.rpe);
+        if(log.notes) exercise.notes.push(log.notes);
+      });
+
+      if(session.notes){
+        group.sessionNotes = group.sessionNotes || [];
+        group.sessionNotes.push(session.notes);
+      }
+    });
+
+    const sortedGroups = Array.from(groups.values());
+
+    sortedGroups.forEach((group,index)=>{
+      const details = workoutElement("details","card");
+      details.style.marginTop = "10px";
+      details.style.padding = "12px";
+
+      // Keep the latest workout expanded
+      details.open = index === 0;
+
+      const date = new Date(group.date + "T00:00:00")
         .toLocaleDateString("en-IN",{
           day:"numeric",
           month:"short",
           year:"numeric"
         });
 
-      card.appendChild(
-        workoutElement("h3","",session.training_day || "Workout")
-      );
+      const summary = workoutElement("summary","");
+      summary.style.cursor = "pointer";
+      summary.style.fontWeight = "600";
+      summary.textContent =
+        date + " · " + group.day +
+        " · " + group.exercises.size + " exercises";
 
-      card.appendChild(
-        workoutElement("p","", "Date: " + date)
-      );
+      details.appendChild(summary);
 
-      const logs = session.workout_set_logs || [];
+      group.exercises.forEach(exercise=>{
+        const row = workoutElement("div","");
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.alignItems = "flex-start";
+        row.style.gap = "10px";
+        row.style.padding = "10px 0";
+        row.style.borderBottom = "1px solid #333";
 
-      logs.sort((a,b)=>(a.set_number || 0)-(b.set_number || 0));
+        const name = workoutElement("strong","",exercise.name);
+        name.style.flex = "1";
+        name.style.fontSize = "13px";
 
-      logs.forEach(log=>{
-        const exercise = workoutElement("div","card");
-        exercise.style.marginTop = "10px";
+        let performance = "";
 
-        exercise.appendChild(
-          workoutElement("strong","",log.exercise_name)
-        );
+        if(exercise.isCardio){
+          const log = exercise.sets[0];
+          const parts = [];
 
-        const isCardio =
-          log.duration_seconds !== null ||
-          log.distance_km !== null;
-
-        if(isCardio){
           if(log.duration_seconds !== null){
-            exercise.appendChild(
-              workoutElement(
-                "p",
-                "",
-                "Duration: " +
-                (Number(log.duration_seconds)/60) + " minutes"
-              )
+            const mins = log.duration_seconds / 60;
+            parts.push(
+              (Number.isInteger(mins) ? mins : mins.toFixed(1)) + " min"
             );
           }
 
           if(log.distance_km !== null){
-            exercise.appendChild(
-              workoutElement("p","","Distance: " + log.distance_km + " km")
+            parts.push(log.distance_km + " km");
+          }
+
+          performance = parts.join(" · ");
+
+        }else{
+          performance = exercise.sets
+            .sort((a,b)=>a.set_number-b.set_number)
+            .map(set=>{
+              const weight = set.weight_kg !== null
+                ? set.weight_kg + " kg"
+                : "— kg";
+
+              const reps = set.reps !== null
+                ? set.reps
+                : "—";
+
+              return weight + " × " + reps;
+            })
+            .join(" · ");
+        }
+
+        const result = workoutElement("span","");
+        result.textContent = performance || "No performance recorded";
+        result.style.flex = "1.5";
+        result.style.fontSize = "12px";
+        result.style.textAlign = "right";
+
+        row.appendChild(name);
+        row.appendChild(result);
+        details.appendChild(row);
+
+        if(exercise.rpes.length || exercise.notes.length){
+          const extra = workoutElement("details","");
+          extra.style.marginTop = "6px";
+
+          const extraSummary = workoutElement("summary","");
+          extraSummary.style.cursor = "pointer";
+          extraSummary.style.fontSize = "12px";
+          extraSummary.style.color = "#d4af37";
+          extraSummary.textContent = "View effort and notes";
+
+          extra.appendChild(extraSummary);
+
+          if(exercise.rpes.length){
+            extra.appendChild(
+              workoutElement("p","","RPE: " + exercise.rpes.join(", ") + "/10")
             );
           }
-        }else{
-          exercise.appendChild(
-            workoutElement(
-              "p",
-              "",
-              "Set " + log.set_number +
-              " · Weight: " + (log.weight_kg ?? "—") + " kg" +
-              " · Reps: " + (log.reps ?? "—")
-            )
-          );
-        }
 
-        if(log.rpe !== null){
-          exercise.appendChild(
-            workoutElement("p","","RPE: " + log.rpe + "/10")
-          );
-        }
+          if(exercise.notes.length){
+            extra.appendChild(
+              workoutElement("p","","Notes: " + [...new Set(exercise.notes)].join(" · "))
+            );
+          }
 
-        if(log.notes){
-          exercise.appendChild(
-            workoutElement("p","","Notes: " + log.notes)
-          );
+          details.appendChild(extra);
         }
-
-        card.appendChild(exercise);
       });
 
-      if(session.notes){
-        card.appendChild(
-          workoutElement("p","","Workout Notes: " + session.notes)
+      if(group.sessionNotes && group.sessionNotes.length){
+        details.appendChild(
+          workoutElement(
+            "p",
+            "",
+            "Workout Notes: " + [...new Set(group.sessionNotes)].join(" · ")
+          )
         );
       }
 
-      content.appendChild(card);
+      content.appendChild(details);
     });
 
   }catch(error){
@@ -3010,6 +3096,7 @@ async function loadMyWorkoutHistory(){
       "Could not load workout history: " + error.message;
   }
 }
+
 function backFromWorkouts(){
   hideAllSections();
   $("dashboard").classList.remove("hidden");

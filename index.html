@@ -1309,9 +1309,13 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
       </button>
     </div>
 
-    <div id="workoutHistoryMessage" class="message"></div>
-    <div id="workoutHistoryContent"></div>
-  </div>
+ <div id="workoutHistoryMessage" class="message"></div>
+
+<div id="workoutHistoryPhaseSelector"></div>
+
+<div id="workoutHistoryPRs"></div>
+
+<div id="workoutHistoryContent"></div>  </div>
 </section>
 <!-- CLIENT DIET PLAN -->
 <section id="myDietPlanSection" class="section">
@@ -1444,6 +1448,7 @@ let paymentRecords = [];
   let workoutPlans = [];
 let workoutClients = [];
 let editingWorkoutId = null;
+  let selectedWorkoutHistoryPlanId = null;
   let dietPlans = [];
 let dietClients = [];
 let editingDietId = null;
@@ -2887,15 +2892,64 @@ async function loadMyWorkoutHistory(){
       message.textContent = "Your client profile could not be found.";
       return;
     }
+const {data:plans,error:plansError} = await client
+  .from("workout_plans")
+  .select("id, plan_name, start_date, end_date, created_at")
+ .eq("client_id",person.id)
+.eq("workout_plan_id",selectedWorkoutHistoryPlanId)
+.order("performed_at",{ascending:false});
 
+if(plansError) throw plansError;
+
+if(!plans || plans.length === 0){
+  message.textContent = "No training phases found.";
+  return;
+}
+
+if(
+  !selectedWorkoutHistoryPlanId ||
+  !plans.some(plan=>plan.id === selectedWorkoutHistoryPlanId))
+{
+  selectedWorkoutHistoryPlanId = plans[0].id;
+}
+  const phaseSelector = $("workoutHistoryPhaseSelector");
+phaseSelector.innerHTML = "";
+
+$("workoutHistoryPRs").innerHTML = "";
+
+plans.forEach(plan=>{
+  const button = workoutElement(
+    "button",
+    "secondary",
+    plan.plan_name
+  );
+
+  button.type = "button";
+
+  button.style.margin = "4px";
+  button.style.fontSize = "12px";
+
+  if(plan.id === selectedWorkoutHistoryPlanId){
+    button.style.border = "1px solid #d4af37";
+    button.style.color = "#d4af37";
+  }
+
+  button.addEventListener("click",()=>{
+    selectedWorkoutHistoryPlanId = plan.id;
+    loadMyWorkoutHistory();
+  });
+
+  phaseSelector.appendChild(button);
+}); 
     const {data:sessions,error} = await client
       .from("workout_sessions")
-      .select(`
-        id,
-        training_day,
-        performed_at,
-        notes,
-        workout_set_logs(
+    .select(`
+  id,
+  workout_plan_id,
+  training_day,
+  performed_at,
+  notes,
+  workout_set_logs(
           exercise_name,
           set_number,
           weight_kg,
@@ -2917,6 +2971,131 @@ async function loadMyWorkoutHistory(){
       content.textContent = "No completed workouts found yet.";
       return;
     }
+    
+const records = new Map();
+
+sessions.forEach(session=>{
+  (session.workout_set_logs || []).forEach(log=>{
+    const isCardio =
+      log.duration_seconds !== null ||
+      log.distance_km !== null;
+
+    const key = log.exercise_name + "|" + isCardio;
+
+    if(!records.has(key)){
+      records.set(key,{
+        name:log.exercise_name,
+        isCardio,
+        bestWeight:null,
+        bestReps:null,
+        bestDistance:null,
+        bestPace:null
+      });
+    }
+
+    const record = records.get(key);
+
+    if(isCardio){
+      if(
+        log.distance_km !== null &&
+        (record.bestDistance === null ||
+         Number(log.distance_km) > record.bestDistance)
+      ){
+        record.bestDistance = Number(log.distance_km);
+      }
+
+      if(
+        log.distance_km > 0 &&
+        log.duration_seconds > 0
+      ){
+        const pace = (log.duration_seconds / 60) /
+          Number(log.distance_km);
+
+        if(record.bestPace === null || pace < record.bestPace){
+          record.bestPace = pace;
+        }
+      }
+    }else{
+      if(
+        log.weight_kg !== null &&
+        (record.bestWeight === null ||
+         Number(log.weight_kg) > record.bestWeight)
+      ){
+        record.bestWeight = Number(log.weight_kg);
+      }
+
+      if(
+        log.reps !== null &&
+        (record.bestReps === null ||
+         Number(log.reps) > record.bestReps)
+      ){
+        record.bestReps = Number(log.reps);
+      }
+    }
+  });
+});
+
+const prContainer = $("workoutHistoryPRs");
+prContainer.innerHTML = "";
+
+const prTitle = workoutElement("h3","","PERSONAL RECORDS");
+prTitle.style.marginTop = "16px";
+prContainer.appendChild(prTitle);
+
+records.forEach(record=>{
+  const row = workoutElement("div","card");
+  row.style.padding = "10px";
+  row.style.marginTop = "8px";
+
+  row.appendChild(
+    workoutElement("strong","",record.name)
+  );
+
+  if(record.isCardio){
+    if(record.bestDistance !== null){
+      row.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Longest distance: " + record.bestDistance + " km"
+        )
+      );
+    }
+
+    if(record.bestPace !== null){
+      row.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Fastest pace: " + record.bestPace.toFixed(2) + " min/km"
+        )
+      );
+    }
+  }else{
+    if(record.bestWeight !== null){
+      row.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Heaviest weight: " + record.bestWeight + " kg"
+        )
+      );
+    }
+
+    if(record.bestReps !== null){
+      row.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Highest reps: " + record.bestReps
+        )
+      );
+    }
+  }
+
+  prContainer.appendChild(row);
+});
+
 
     // Group separate exercise sessions by workout date and day
     const groups = new Map();
@@ -2964,7 +3143,25 @@ async function loadMyWorkoutHistory(){
         group.sessionNotes.push(session.notes);
       }
     });
+const selectedPlan = plans.find(
+  plan=>plan.id === selectedWorkoutHistoryPlanId
+);
 
+const phaseStartDate = selectedPlan?.start_date
+  ? new Date(selectedPlan.start_date + "T00:00:00")
+  : null;
+
+function getTrainingWeek(date){
+  if(!phaseStartDate) return null;
+
+  const workoutDate = new Date(date + "T00:00:00");
+
+  const days = Math.floor(
+    (workoutDate - phaseStartDate) / 86400000
+  );
+
+  return days < 0 ? null : Math.floor(days / 7) + 1;
+}
     const sortedGroups = Array.from(groups.values());
 
     sortedGroups.forEach((group,index)=>{
@@ -2985,9 +3182,12 @@ async function loadMyWorkoutHistory(){
       const summary = workoutElement("summary","");
       summary.style.cursor = "pointer";
       summary.style.fontWeight = "600";
-      summary.textContent =
-        date + " · " + group.day +
-        " · " + group.exercises.size + " exercises";
+     const weekNumber = getTrainingWeek(group.date);
+
+summary.textContent =
+  (weekNumber ? "Week " + weekNumber + " · " : "") +
+  date + " · " + group.day +
+  " · " + group.exercises.size + " exercises";
 
       details.appendChild(summary);
 

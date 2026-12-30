@@ -508,6 +508,83 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   font-size:14px;
   overflow-wrap:anywhere;
 }
+  
+/* ATTENDANCE CALENDAR */
+.attendance-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 15px;
+}
+
+.attendance-calendar-day {
+  min-height: 58px;
+  padding: 7px 2px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  text-align: center;
+  font-size: 12px;
+}
+
+.attendance-calendar-day.has-record {
+  border: 1px solid #555;
+}
+
+.attendance-calendar-day.completed {
+  background: rgba(46, 160, 67, 0.25);
+  border-color: #2ea043;
+}
+
+.attendance-calendar-day.missed {
+  background: rgba(220, 53, 69, 0.25);
+  border-color: #dc3545;
+}
+
+.attendance-calendar-day.cancelled {
+  background: rgba(130, 130, 130, 0.25);
+  border-color: #888;
+}
+
+.attendance-calendar-day.upcoming {
+  background: rgba(40, 120, 220, 0.25);
+  border-color: #2878dc;
+}
+
+.attendance-calendar-day.selected {
+  outline: 2px solid #d4af37;
+}
+
+.attendance-calendar-weekday {
+  text-align: center;
+  color: #d4af37;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.attendance-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+  font-size: 12px;
+}
+
+.attendance-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.attendance-calendar-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 </style>
 </head>
 <body>
@@ -615,6 +692,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <h3>📅 Sessions & Attendance</h3>
 <p>Record attendance, track deductions and view session history.</p>
 </button>
+  <button id="openAttendanceCalendarButton" class="feature feature-button" type="button">
+  <h3>🗓️ Attendance Calendar</h3>
+  <p>View monthly attendance and manage session records by date.</p>
+</button>
 <div class="feature">
   <h3>🗓️ Client Timetable</h3>
   <p>Schedule and manage client appointments.</p>
@@ -632,7 +713,8 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <button id="openDietPlansButton" class="feature feature-button" type="button">
   <h3>🥗 Diet Plans</h3>
   <p>Create, assign and manage individual nutrition plans.</p>
-</button><button id="openProgressButton" class="feature feature-button" type="button">
+</button>
+  <button id="openProgressButton" class="feature feature-button" type="button">
   <h3>📈 Progress Tracking</h3>
   <p>Record and monitor client progress.</p>
 </button>
@@ -697,6 +779,10 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
         <h3>📊 Workout History</h3>
         <p>Review your completed workouts and performance.</p>
       </button>
+      <button id="openMyAttendanceCalendarButton" class="feature feature-button" type="button">
+  <h3>🗓️ My Attendance Calendar</h3>
+  <p>View your monthly training attendance and session history.</p>
+</button>
     </div>
   </div>
   <div class="client-group">
@@ -1046,7 +1132,75 @@ onclick="document.getElementById('attendanceManagement').classList.add('hidden')
 </div>
 
 </section>
-<section id="paymentManagement" class="hidden">
+  
+</section>
+
+<!-- COACH ATTENDANCE CALENDAR -->
+<section id="attendanceCalendarSection" class="hidden">
+  <div class="card">
+    <div class="section-heading">
+      <h2>🗓️ Attendance Calendar</h2>
+    </div>
+
+    <button id="backFromAttendanceCalendarButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <label for="attendanceCalendarClient">Select Client</label>
+    <select id="attendanceCalendarClient">
+      <option value="">Choose a client</option>
+    </select>
+
+    <div id="attendanceCalendarSummary"></div>
+
+    <div class="section-heading">
+      <button id="attendanceCalendarPrev" class="secondary" type="button">←</button>
+      <h3 id="attendanceCalendarMonth">Month Year</h3>
+      <button id="attendanceCalendarNext" class="secondary" type="button">→</button>
+    </div>
+
+    <div id="attendanceCalendarGrid"></div>
+    <div class="attendance-calendar-legend">
+  <span><i class="attendance-calendar-dot" style="background:#2ea043"></i> Present</span>
+  <span><i class="attendance-calendar-dot" style="background:#dc3545"></i> Missed</span>
+  <span><i class="attendance-calendar-dot" style="background:#888"></i> Cancelled</span>
+  <span><i class="attendance-calendar-dot" style="background:#2878dc"></i> Upcoming</span>
+</div>
+    <div id="attendanceCalendarDetails"></div>
+  </div>
+</section>
+
+<!-- CLIENT ATTENDANCE CALENDAR -->
+<section id="myAttendanceCalendarSection" class="hidden">
+  <div class="card">
+    <div class="section-heading">
+      <h2>🗓️ My Attendance Calendar</h2>
+    </div>
+
+    <button id="backFromMyAttendanceCalendarButton" class="secondary" type="button">
+      ← Back to Dashboard
+    </button>
+
+    <div id="myAttendanceCalendarSummary"></div>
+
+    <div class="section-heading">
+      <button id="myAttendanceCalendarPrev" class="secondary" type="button">←</button>
+      <h3 id="myAttendanceCalendarMonth">Month Year</h3>
+      <button id="myAttendanceCalendarNext" class="secondary" type="button">→</button>
+    </div>
+
+    <div id="myAttendanceCalendarGrid"></div>
+    <div class="attendance-calendar-legend">
+  <span><i class="attendance-calendar-dot" style="background:#2ea043"></i> Present</span>
+  <span><i class="attendance-calendar-dot" style="background:#dc3545"></i> Missed</span>
+  <span><i class="attendance-calendar-dot" style="background:#888"></i> Cancelled</span>
+  <span><i class="attendance-calendar-dot" style="background:#2878dc"></i> Upcoming</span>
+</div>
+    <div id="myAttendanceCalendarDetails"></div>
+  </div>
+</section>
+
+  <section id="paymentManagement" class="hidden">
 
     <h2>Fees & Payments</h2>
 
@@ -1437,6 +1591,8 @@ let isRegister = false;
 let currentUser = null;
 let currentRole = null;
 let editingClientId = null;
+let editingAttendanceId = null;
+let returnToAttendanceCalendar = false;
 let allClients = [];
 let allPackages = [];
 let sessionCounts = {};
@@ -1455,7 +1611,17 @@ let progressClients = [];
 let editingProgressId = null;
 let workoutDayCounter = 0;
 let selectedClientProfile = null;
+let attendanceCalendarDate = new Date();
+let myAttendanceCalendarDate = new Date();
 
+let attendanceCalendarSelectedDate = null;
+let myAttendanceCalendarSelectedDate = null;
+
+let calendarAppointments = [];
+let myAttendanceCalendarRecords = [];
+let myCalendarAppointments = [];
+let myAttendanceClientId = null;
+  
 function showMessage(id,message){$(id).textContent=message||"";}
 
  function hideAllSections(){
@@ -1466,6 +1632,8 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "clientProfileSection",
     "packageManagement",
     "attendanceManagement",
+    "attendanceCalendarSection",
+    "myAttendanceCalendarSection",
     "paymentManagement",
     "appointmentManagement",
     "workoutManagement",
@@ -1488,7 +1656,6 @@ function showMessage(id,message){$(id).textContent=message||"";}
     }
   });
 }
-
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
 function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}
 
@@ -2107,6 +2274,47 @@ function backFromAttendance() {
     showDashboard();
 }
 
+function backFromAttendanceCalendar() {
+  showDashboard();
+}
+
+async function openAttendanceCalendar() {
+  if (currentRole !== "coach") return;
+
+  hideAllSections();
+  $("attendanceCalendarSection").classList.remove("hidden");
+
+  attendanceCalendarDate = new Date();
+  attendanceCalendarSelectedDate = null;
+
+  await loadAttendanceCalendarData();
+
+  if ($("attendanceCalendarClient").value) {
+    $("attendanceCalendarGrid").classList.add(
+      "attendance-calendar-grid"
+    );
+    renderCoachAttendanceCalendar();
+  }
+}
+async function openMyAttendanceCalendar() {
+  if (currentRole !== "client") return;
+
+  hideAllSections();
+  $("myAttendanceCalendarSection").classList.remove("hidden");
+
+  myAttendanceCalendarDate = new Date();
+  myAttendanceCalendarSelectedDate = null;
+
+  const loaded = await loadMyAttendanceCalendarData();
+
+  if (loaded) {
+    renderMyAttendanceCalendar();
+  }
+}
+function backFromMyAttendanceCalendar() {
+  showDashboard();
+} 
+
 async function loadAttendanceData() {
   showMessage("attendanceListMessage", "Loading attendance...");
   $("attendanceList").replaceChildren();
@@ -2148,6 +2356,392 @@ async function loadAttendanceData() {
 
   renderAttendance();
 }
+  
+async function loadAttendanceCalendarData() {
+  const select = $("attendanceCalendarClient");
+  const summary = $("attendanceCalendarSummary");
+
+  summary.textContent = "Loading calendar...";
+
+  try {
+    const { data: clientsData, error: clientsError } = await client
+      .from("clients")
+      .select("id, full_name")
+      .eq("coach_id", currentUser.id)
+      .order("full_name");
+
+    if (clientsError) throw clientsError;
+
+    attendanceClients = clientsData || [];
+
+    select.innerHTML = '<option value="">Choose a client</option>';
+
+    attendanceClients.forEach(person => {
+      const option = document.createElement("option");
+      option.value = person.id;
+      option.textContent = person.full_name;
+      select.appendChild(option);
+    });
+
+    if (!attendanceClients.length) {
+      attendanceRecords = [];
+      calendarAppointments = [];
+      summary.textContent = "No clients found.";
+      return;
+    }
+
+    if (!attendanceClients.some(person => person.id === select.value)) {
+      select.value = attendanceClients[0].id;
+    }
+
+    const clientIds = attendanceClients.map(person => person.id);
+
+    const [sessionsResult, appointmentsResult] = await Promise.all([
+      client.from("sessions")
+        .select("id, client_id, package_id, session_date, status, deduct_session, notes")
+        .in("client_id", clientIds)
+        .order("session_date", { ascending: false }),
+
+      client.from("appointments")
+        .select("id, client_id, start_time, end_time, status, notes")
+        .in("client_id", clientIds)
+        .order("start_time", { ascending: true })
+    ]);
+
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (appointmentsResult.error) throw appointmentsResult.error;
+
+    attendanceRecords = sessionsResult.data || [];
+    calendarAppointments = appointmentsResult.data || [];
+
+    summary.textContent = "Select a client to view their calendar.";
+
+  } catch (error) {
+    console.error("Attendance calendar loading error:", error);
+    summary.textContent = "Could not load calendar: " + error.message;
+  }
+}
+
+function renderAttendanceCalendarView(config) {
+  const year = config.date.getFullYear();
+  const month = config.date.getMonth();
+
+  const grid = $(config.gridId);
+  const heading = $(config.monthId);
+  const details = $(config.detailsId);
+  const summary = $(config.summaryId);
+
+  heading.textContent = config.date.toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric"
+  });
+
+  grid.innerHTML = "";
+  details.innerHTML = "";
+
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  weekdays.forEach(day => {
+    const label = workoutElement(
+      "div",
+      "attendance-calendar-weekday",
+      day
+    );
+    grid.appendChild(label);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    grid.appendChild(workoutElement("div", ""));
+  }
+
+ const monthRecords = config.records.filter(record => {
+  const date = new Date(
+    record.session_date.substring(0, 10) + "T00:00:00"
+  );
+
+  return date.getFullYear() === year &&
+    date.getMonth() === month;
+});
+  const completed = monthRecords.filter(r => r.status === "completed").length;
+  const missed = monthRecords.filter(r => r.status === "missed").length;
+  const cancelled = monthRecords.filter(r => r.status === "cancelled").length;
+
+  summary.textContent =
+    "Completed: " + completed +
+    "  |  Missed: " + missed +
+    "  |  Cancelled: " + cancelled;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    const dateKey =
+      year + "-" +
+      String(month + 1).padStart(2, "0") + "-" +
+      String(day).padStart(2, "0");
+
+  const record = config.records.filter(r =>
+  r.session_date.substring(0, 10) === dateKey
+);
+
+    const appointment = config.appointments.some(item => {
+      const appointmentDate = new Date(item.start_time);
+
+      return item.status === "scheduled" &&
+        appointmentDate.getFullYear() === year &&
+        appointmentDate.getMonth() === month &&
+        appointmentDate.getDate() === day;
+    });
+
+    let statusClass = "";
+    let statusText = "";
+
+if (record.length) {
+  const statuses = record.map(item => item.status);
+
+  const status = statuses.includes("missed") ? "missed" :
+    statuses.includes("completed") ? "completed" :
+    statuses.includes("cancelled") ? "cancelled" :
+    statuses[0];
+
+  statusClass = status;
+
+  statusText = status === "completed" ? "Present" :
+    status === "missed" ? "Missed" :
+    status === "cancelled" ? "Cancelled" : status;
+}
+    else if (appointment && date >= new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      new Date().getDate()
+    )) {
+      statusClass = "upcoming";
+      statusText = "Upcoming";
+    }
+
+    const button = workoutElement(
+      "button",
+      "attendance-calendar-day " +
+      (statusClass ? statusClass + " has-record" : ""),
+      String(day)
+    );
+
+    button.type = "button";
+    button.title = statusText || "No session recorded";
+
+    if (config.selectedDate === dateKey) {
+      button.classList.add("selected");
+    }
+
+    button.addEventListener("click", () => {
+      config.onSelect(dateKey);
+    });
+
+    grid.appendChild(button);
+  }
+}
+  async function loadMyAttendanceCalendarData() {
+  const summary = $("myAttendanceCalendarSummary");
+
+  summary.textContent = "Loading your attendance...";
+
+  try {
+    const { data: person, error: personError } = await client
+      .from("clients")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (personError) throw personError;
+
+    if (!person) {
+      summary.textContent = "Your client profile was not found.";
+      return false;
+    }
+
+    myAttendanceClientId = person.id;
+
+    const [sessionsResult, appointmentsResult] = await Promise.all([
+      client.from("sessions")
+        .select("id, client_id, package_id, session_date, status, deduct_session, notes")
+        .eq("client_id", myAttendanceClientId)
+        .order("session_date", { ascending: false }),
+
+      client.from("appointments")
+        .select("id, client_id, start_time, end_time, status, notes")
+        .eq("client_id", myAttendanceClientId)
+        .order("start_time", { ascending: true })
+    ]);
+
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (appointmentsResult.error) throw appointmentsResult.error;
+
+    myAttendanceCalendarRecords = sessionsResult.data || [];
+    myCalendarAppointments = appointmentsResult.data || [];
+
+    return true;
+
+  } catch (error) {
+    console.error("Client attendance calendar loading error:", error);
+    summary.textContent = "Could not load attendance: " + error.message;
+    return false;
+  }
+}
+
+function renderCoachAttendanceCalendar() {
+  const clientId = $("attendanceCalendarClient").value;
+
+  const records = attendanceRecords.filter(
+    item => item.client_id === clientId
+  );
+
+  const appointments = calendarAppointments.filter(
+    item => item.client_id === clientId
+  );
+
+  $("attendanceCalendarGrid").classList.add(
+    "attendance-calendar-grid"
+  );
+
+  renderAttendanceCalendarView({
+    date: attendanceCalendarDate,
+    gridId: "attendanceCalendarGrid",
+    monthId: "attendanceCalendarMonth",
+    detailsId: "attendanceCalendarDetails",
+    summaryId: "attendanceCalendarSummary",
+    records,
+    appointments,
+    selectedDate: attendanceCalendarSelectedDate,
+
+    onSelect: dateKey => {
+      attendanceCalendarSelectedDate = dateKey;
+      renderCoachAttendanceCalendar();
+
+      const details = $("attendanceCalendarDetails");
+
+      const dayRecords = records.filter(
+        item => item.session_date.substring(0, 10) === dateKey
+      );
+
+     const dayAppointments = appointments.filter(item => {
+  const appointmentDate = new Date(item.start_time);
+
+  const appointmentKey =
+    appointmentDate.getFullYear() + "-" +
+    String(appointmentDate.getMonth() + 1).padStart(2, "0") + "-" +
+    String(appointmentDate.getDate()).padStart(2, "0");
+
+  return appointmentKey === dateKey &&
+    item.status === "scheduled";
+});
+      if (dayRecords.length) {
+        dayRecords.forEach(item => {
+          const card = workoutElement("div", "client-card");
+
+          const info = workoutElement(
+            "p",
+            "client-info",
+            item.status.toUpperCase() +
+            (item.notes ? " — " + item.notes : "")
+          );
+
+          const editButton = workoutElement(
+            "button",
+            "secondary",
+            "Edit Attendance"
+          );
+
+          editButton.type = "button";
+
+          editButton.addEventListener("click", () => {
+            openAttendanceCalendarEditor(dateKey, item);
+          });
+
+          card.appendChild(info);
+          card.appendChild(editButton);
+          details.appendChild(card);
+        });
+      } else {
+        details.textContent = dayAppointments.length
+          ? "Upcoming session scheduled. "
+          : "No session or attendance record for this date. ";
+
+        const addButton = workoutElement(
+          "button",
+          "primary",
+          "Record Attendance"
+        );
+
+        addButton.type = "button";
+
+        addButton.addEventListener("click", () => {
+          openAttendanceCalendarEditor(dateKey);
+        });
+
+        details.appendChild(addButton);
+      }
+    }
+  });
+}
+function renderMyAttendanceCalendar() {
+  $("myAttendanceCalendarGrid").classList.add(
+    "attendance-calendar-grid"
+  );
+
+  renderAttendanceCalendarView({
+    date: myAttendanceCalendarDate,
+    gridId: "myAttendanceCalendarGrid",
+    monthId: "myAttendanceCalendarMonth",
+    detailsId: "myAttendanceCalendarDetails",
+    summaryId: "myAttendanceCalendarSummary",
+    records: myAttendanceCalendarRecords,
+    appointments: myCalendarAppointments,
+    selectedDate: myAttendanceCalendarSelectedDate,
+
+    onSelect: dateKey => {
+      myAttendanceCalendarSelectedDate = dateKey;
+
+      renderMyAttendanceCalendar();
+
+   const dayRecords = myAttendanceCalendarRecords.filter(
+  item => item.session_date.substring(0, 10) === dateKey
+);
+
+     const dayAppointments = myCalendarAppointments.filter(item => {
+  const appointmentDate = new Date(item.start_time);
+
+  const appointmentKey =
+    appointmentDate.getFullYear() + "-" +
+    String(appointmentDate.getMonth() + 1).padStart(2, "0") + "-" +
+    String(appointmentDate.getDate()).padStart(2, "0");
+
+  return appointmentKey === dateKey &&
+    item.status === "scheduled";
+});
+
+      const details = $("myAttendanceCalendarDetails");
+      details.innerHTML = "";
+
+      if (dayRecords.length) {
+        dayRecords.forEach(item => {
+          const entry = workoutElement(
+            "p",
+            "",
+            item.status.toUpperCase() +
+            (item.notes ? " — " + item.notes : "")
+          );
+          details.appendChild(entry);
+        });
+      } else if (dayAppointments.length) {
+        details.textContent = "Upcoming session scheduled.";
+      } else {
+        details.textContent =
+          "No session or attendance record for this date.";
+      }
+    }
+  });
+}
 
 function renderAttendance() {
   const list = $("attendanceList");
@@ -2186,9 +2780,10 @@ function renderAttendance() {
       "\nDate: " + formatDate(date) +
       "\nStatus: " + record.status.toUpperCase() +
       "\nSession deducted: " +
-      ((record.status === "completed" ||
-      (record.status === "missed" && record.deduct_session))
-        ? "Yes" : "No") +
+     ((record.status === "completed" ||
+((record.status === "missed" || record.status === "cancelled") &&
+record.deduct_session === true))
+  ? "Yes" : "No") +
       (record.notes ? "\nNotes: " + record.notes : "");
 
     info.style.whiteSpace = "pre-line";
@@ -2231,6 +2826,7 @@ function prepareAttendanceForm() {
 }
 
 async function showAttendanceForm() {
+    editingAttendanceId = null;
   await loadAttendanceData();
 
   prepareAttendanceForm();
@@ -2246,7 +2842,35 @@ async function showAttendanceForm() {
     showMessage("attendanceFormMessage", "Create a package before recording attendance.");
   }
 }
+async function openAttendanceCalendarEditor(dateKey, record = null) {
+ returnToAttendanceCalendar = true;
+  hideAllSections();
 
+  $("attendanceManagement").classList.remove("hidden");
+
+  await showAttendanceForm();
+
+  editingAttendanceId = record ? record.id : null;
+
+  const clientId = $("attendanceCalendarClient").value;
+
+  $("attendanceClient").value = clientId;
+  updateAttendancePackages();
+
+  $("attendanceDate").value = dateKey;
+
+  if (record) {
+    $("attendancePackage").value = record.package_id;
+    $("attendanceStatus").value = record.status;
+    $("attendanceNotes").value = record.notes || "";
+
+    $("deductMissed").value =
+      record.deduct_session === true ? "true" : "false";
+
+    updateAttendancePackageInfo();
+    updateMissedDeduction();
+  }
+}
 function updateAttendancePackages() {
   const clientId = $("attendanceClient").value;
   const select = $("attendancePackage");
@@ -2363,9 +2987,19 @@ const deduct =
     (status === "missed" || status === "cancelled") &&
     $("deductMissed").value === "true"
   );
-  const used = getUsedSessions(packageId);
-  const remaining = Number(pkg.total_sessions) - used;
+const used = attendanceRecords.filter(s =>
+  s.id !== editingAttendanceId &&
+  s.package_id === packageId &&
+  (
+    s.status === "completed" ||
+    (
+      (s.status === "missed" || s.status === "cancelled") &&
+      s.deduct_session === true
+    )
+  )
+).length;
 
+const remaining = Number(pkg.total_sessions) - used;
   if (deduct && remaining <= 0) {
     showMessage("attendanceFormMessage", "No sessions remain in this package. Attendance cannot be deducted.");
     return;
@@ -2391,26 +3025,44 @@ const deduct =
     return;
   }
 
-  if (existing && existing.length > 0) {
-    showMessage("attendanceFormMessage", "Attendance already exists for this client, package and date.");
-    return;
-  }
+ if (
+  existing &&
+  existing.some(item => item.id !== editingAttendanceId)
+) {
+  showMessage(
+    "attendanceFormMessage",
+    "Attendance already exists for this client, package and date."
+  );
+  return;
+}
 
   $("saveAttendanceButton").disabled = true;
   $("saveAttendanceButton").textContent = "Saving...";
 
   try {
-    const { error } = await client.from("sessions").insert({
-      client_id: clientId,
-      package_id: packageId,
-      session_date: date + "T12:00:00.000Z",
-      status: status,
-      deduct_session: deduct,
-      notes: notes || null
-    });
+  const attendanceData = {
+  client_id: clientId,
+  package_id: packageId,
+  session_date: date + "T12:00:00.000Z",
+  status: status,
+  deduct_session: deduct,
+  notes: notes || null
+};
 
-    if (error) throw error;
+let result;
 
+if (editingAttendanceId) {
+  result = await client
+    .from("sessions")
+    .update(attendanceData)
+    .eq("id", editingAttendanceId);
+} else {
+  result = await client
+    .from("sessions")
+    .insert(attendanceData);
+}
+
+if (result.error) throw result.error;
     hideAttendanceForm();
     await loadAttendanceData();
 
@@ -6354,6 +7006,49 @@ $("authSection").classList.remove("hidden");
     $("attendanceStatus").addEventListener("change",updateMissedDeduction);
     $("attendanceForm").addEventListener("submit",saveAttendance);
 
+    // Attendance Calendar Navigation
+$("openAttendanceCalendarButton").addEventListener("click",openAttendanceCalendar);
+$("backFromAttendanceCalendarButton").addEventListener("click",backFromAttendanceCalendar);
+
+$("openMyAttendanceCalendarButton").addEventListener("click",openMyAttendanceCalendar);
+$("backFromMyAttendanceCalendarButton").addEventListener("click",backFromMyAttendanceCalendar);
+// Coach Attendance Calendar Controls
+$("attendanceCalendarClient").addEventListener("change", () => {
+  attendanceCalendarSelectedDate = null;
+  renderCoachAttendanceCalendar();
+});
+
+$("attendanceCalendarPrev").addEventListener("click", () => {
+  attendanceCalendarDate.setMonth(
+    attendanceCalendarDate.getMonth() - 1
+  );
+  attendanceCalendarSelectedDate = null;
+  renderCoachAttendanceCalendar();
+});
+
+$("attendanceCalendarNext").addEventListener("click", () => {
+  attendanceCalendarDate.setMonth(
+    attendanceCalendarDate.getMonth() + 1
+  );
+  attendanceCalendarSelectedDate = null;
+  renderCoachAttendanceCalendar();
+});
+    // Client Attendance Calendar Controls
+$("myAttendanceCalendarPrev").addEventListener("click", () => {
+  myAttendanceCalendarDate.setMonth(
+    myAttendanceCalendarDate.getMonth() - 1
+  );
+  myAttendanceCalendarSelectedDate = null;
+  renderMyAttendanceCalendar();
+});
+
+$("myAttendanceCalendarNext").addEventListener("click", () => {
+  myAttendanceCalendarDate.setMonth(
+    myAttendanceCalendarDate.getMonth() + 1
+  );
+  myAttendanceCalendarSelectedDate = null;
+  renderMyAttendanceCalendar();
+});
     // Payments
     $("openPaymentsButton").addEventListener("click",openPayments);
     $("backFromPaymentsButton").addEventListener("click",backFromPayments);

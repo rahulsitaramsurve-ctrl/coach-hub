@@ -3273,7 +3273,8 @@ function renderClientWorkoutPlans(plans){
     });
   });
 }
-  function renderClientWorkoutDay(plan,day,index){
+  
+function renderClientWorkoutDay(plan,day,index){
   const content = $("myWorkoutPlanContent");
   content.innerHTML = "";
 
@@ -3306,12 +3307,13 @@ function renderClientWorkoutPlans(plans){
 
   const table = workoutElement("div","workout-exercise-table");
 
-  const tableHeader = workoutElement("div","workout-exercise-row workout-exercise-heading");
+  const tableHeader = workoutElement(
+    "div",
+    "workout-exercise-row workout-exercise-heading"
+  );
 
   ["EXERCISE","TARGET","ACTION"].forEach(label=>{
-    tableHeader.appendChild(
-      workoutElement("span","",label)
-    );
+    tableHeader.appendChild(workoutElement("span","",label));
   });
 
   table.appendChild(tableHeader);
@@ -3319,20 +3321,32 @@ function renderClientWorkoutPlans(plans){
   exercises.forEach((exercise,exerciseIndex)=>{
     const row = workoutElement("div","workout-exercise-row");
 
+    const type = exercise.exercise_type || "strength";
+
     row.appendChild(
       workoutElement("strong","",exercise.name || "Exercise")
     );
 
-    row.appendChild(
-      workoutElement(
-        "span",
-        "",
-        (exercise.sets || "—") + " × " + (exercise.reps || "—")
-      )
-    );
+    let target;
+
+    if(type === "cardio"){
+      target =
+        (exercise.duration ? exercise.duration + " min" : "—") +
+        " / " +
+        (exercise.distance ? exercise.distance + " km" : "—") +
+        (exercise.intensity ? " · " + exercise.intensity : "");
+    }else{
+      target =
+        (exercise.sets || "—") +
+        " × " +
+        (exercise.reps || "—");
+    }
+
+    row.appendChild(workoutElement("span","",target));
 
     const action = workoutElement("button","","Log");
     action.type = "button";
+
     action.addEventListener("click",()=>{
       openClientExerciseLog(plan,day,exercise,exerciseIndex);
     });
@@ -3343,9 +3357,14 @@ function renderClientWorkoutPlans(plans){
 
   content.appendChild(table);
 }
-  function openClientExerciseLog(plan,day,exercise,exerciseIndex){
+
+
+function openClientExerciseLog(plan,day,exercise,exerciseIndex){
   const content = $("myWorkoutPlanContent");
   content.innerHTML = "";
+
+  const type = exercise.exercise_type || "strength";
+  const isCardio = type === "cardio";
 
   const header = workoutElement("div","workout-table-header");
 
@@ -3361,14 +3380,30 @@ function renderClientWorkoutPlans(plans){
   header.appendChild(back);
   content.appendChild(header);
 
-  content.appendChild(
-    workoutElement(
-      "p",
-      "",
-      "Target: " + (exercise.sets || "—") +
-      " sets × " + (exercise.reps || "—") + " reps"
-    )
-  );
+  if(isCardio){
+    content.appendChild(
+      workoutElement(
+        "p",
+        "",
+        "Cardio target: " +
+        (exercise.duration ? exercise.duration + " minutes" : "Duration not specified") +
+        " · " +
+        (exercise.distance ? exercise.distance + " km" : "Distance not specified") +
+        (exercise.intensity ? " · " + exercise.intensity : "")
+      )
+    );
+  }else{
+    content.appendChild(
+      workoutElement(
+        "p",
+        "",
+        "Target: " + (exercise.sets || "—") +
+        " sets × " + (exercise.reps || "—") + " reps" +
+        (exercise.load ? " · " + exercise.load : "") +
+        (exercise.rest ? " · Rest: " + exercise.rest : "")
+      )
+    );
+  }
 
   const dateLabel = workoutElement("label","","Workout Date");
   content.appendChild(dateLabel);
@@ -3381,60 +3416,82 @@ function renderClientWorkoutPlans(plans){
   ).toISOString().slice(0,10);
   content.appendChild(dateInput);
 
-  const logArea = workoutElement("div","workout-log-area");
-  logArea.id = "workoutLogArea";
-  content.appendChild(logArea);
+  if(!isCardio){
+    const logArea = workoutElement("div","workout-log-area");
+    logArea.id = "workoutLogArea";
+    content.appendChild(logArea);
 
-  const labels = workoutElement(
-    "div",
-    "workout-log-row workout-log-heading"
-  );
+    const labels = workoutElement(
+      "div",
+      "workout-log-row workout-log-heading"
+    );
 
-  ["SET","WEIGHT (KG)","REPS",""].forEach(label=>{
-    labels.appendChild(workoutElement("span","",label));
-  });
+    ["SET","WEIGHT (KG)","REPS",""].forEach(label=>{
+      labels.appendChild(workoutElement("span","",label));
+    });
 
-  logArea.appendChild(labels);
+    logArea.appendChild(labels);
 
-  const setsContainer = workoutElement("div","");
-  setsContainer.id = "workoutSetsContainer";
-  logArea.appendChild(setsContainer);
+    const setsContainer = workoutElement("div","");
+    setsContainer.id = "workoutSetsContainer";
+    logArea.appendChild(setsContainer);
 
-  const initialSets = parseInt(exercise.sets,10) || 3;
+    const initialSets = parseInt(exercise.sets,10) || 3;
 
-  for(let i=1;i<=initialSets;i++){
-    addWorkoutSetRow(i);
+    for(let i=1;i<=initialSets;i++){
+      addWorkoutSetRow(i);
+    }
+
+    const addButton = workoutElement("button","","+ Add Set");
+    addButton.type = "button";
+    addButton.addEventListener("click",()=>{
+      addWorkoutSetRow(setsContainer.children.length+1);
+    });
+
+    logArea.appendChild(addButton);
   }
-
-  const addButton = workoutElement("button","","+ Add Set");
-  addButton.type = "button";
-  addButton.addEventListener("click",()=>{
-    addWorkoutSetRow(setsContainer.children.length+1);
-  });
-
-  logArea.appendChild(addButton);
 
   const extraFields = workoutElement("div","workout-extra-fields");
 
-  [
-    ["duration","Duration (minutes)","number"],
-    ["distance","Distance (km)","number"],
-    ["rpe","RPE (1–10)","number"]
-  ].forEach(([field,label,type])=>{
-    const wrapper = workoutElement("div","");
-    const fieldLabel = workoutElement("label","",label);
-    const input = document.createElement("input");
+  if(isCardio){
+    [
+      ["duration","Actual Duration (minutes)"],
+      ["distance","Actual Distance (km)"]
+    ].forEach(([field,label])=>{
+      const wrapper = workoutElement("div","");
+      const fieldLabel = workoutElement("label","",label);
 
-    input.type = type;
-    input.min = "0";
-    input.step = field === "rpe" ? "0.5" : "0.01";
-    input.placeholder = "Optional";
-    input.dataset.field = field;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "0.01";
+      input.placeholder = "Enter actual value";
+      input.dataset.field = field;
 
-    wrapper.appendChild(fieldLabel);
-    wrapper.appendChild(input);
-    extraFields.appendChild(wrapper);
-  });
+      wrapper.appendChild(fieldLabel);
+      wrapper.appendChild(input);
+      extraFields.appendChild(wrapper);
+    });
+  }
+
+  const rpeWrapper = workoutElement("div","");
+  const rpeLabel = workoutElement(
+    "label",
+    "",
+    "RPE (Effort 1–10)"
+  );
+
+  const rpeInput = document.createElement("input");
+  rpeInput.type = "number";
+  rpeInput.min = "1";
+  rpeInput.max = "10";
+  rpeInput.step = "0.5";
+  rpeInput.placeholder = "Optional";
+  rpeInput.dataset.field = "rpe";
+
+  rpeWrapper.appendChild(rpeLabel);
+  rpeWrapper.appendChild(rpeInput);
+  extraFields.appendChild(rpeWrapper);
 
   const notesLabel = workoutElement("label","","Exercise Notes");
   const notes = document.createElement("textarea");
@@ -3456,9 +3513,12 @@ function renderClientWorkoutPlans(plans){
 
   content.appendChild(saveButton);
 }
-  async function saveClientExerciseLog(plan,day,exercise){
+
+ 
+async function saveClientExerciseLog(plan,day,exercise){
   const content = $("myWorkoutPlanContent");
   const button = $("saveClientWorkoutButton");
+  const isCardio = exercise.exercise_type === "cardio";
 
   button.disabled = true;
   button.textContent = "Saving...";
@@ -3472,6 +3532,61 @@ function renderClientWorkoutPlans(plans){
       throw new Error("Please select the workout date.");
     }
 
+    const getValue = field =>
+      content.querySelector(`[data-field="${field}"]`)?.value ?? "";
+
+    const duration = getValue("duration");
+    const distance = getValue("distance");
+    const rpe = getValue("rpe");
+    const notes = getValue("notes").trim();
+
+    if(rpe !== "" && (Number(rpe) < 1 || Number(rpe) > 10)){
+      throw new Error("RPE must be between 1 and 10.");
+    }
+
+    const entries = [];
+
+    if(isCardio){
+      if(duration === "" && distance === ""){
+        throw new Error("Enter actual duration or distance.");
+      }
+
+      entries.push({
+        set_number:1,
+        weight_kg:null,
+        reps:null
+      });
+
+    }else{
+      const container = $("workoutSetsContainer");
+
+      if(!container){
+        throw new Error("Strength set entries could not be found.");
+      }
+
+      Array.from(container.children).forEach(row=>{
+        const weight = row.querySelector(
+          '[data-field="weight"]'
+        ).value;
+
+        const reps = row.querySelector(
+          '[data-field="reps"]'
+        ).value;
+
+        if(weight !== "" || reps !== ""){
+          entries.push({
+            set_number:Number(row.dataset.setNumber),
+            weight_kg:weight === "" ? null : Number(weight),
+            reps:reps === "" ? null : Number(reps)
+          });
+        }
+      });
+
+      if(!entries.length){
+        throw new Error("Enter at least one set before saving.");
+      }
+    }
+
     const {data:person,error:clientError} = await client
       .from("clients")
       .select("id")
@@ -3482,63 +3597,6 @@ function renderClientWorkoutPlans(plans){
 
     if(!person){
       throw new Error("Your login is not linked to a client profile.");
-    }
-
-    const durationMinutes = content.querySelector(
-      '[data-field="duration"]'
-    ).value;
-
-    const distanceKm = content.querySelector(
-      '[data-field="distance"]'
-    ).value;
-
-    const rpeValue = content.querySelector(
-      '[data-field="rpe"]'
-    ).value;
-
-    const notes = content.querySelector(
-      '[data-field="notes"]'
-    ).value.trim();
-
-    const logRows = Array.from(
-      $("workoutSetsContainer").children
-    );
-
-    const entries = [];
-
-    logRows.forEach(row=>{
-      const weight = row.querySelector(
-        '[data-field="weight"]'
-      ).value;
-
-      const reps = row.querySelector(
-        '[data-field="reps"]'
-      ).value;
-
-      if(weight !== "" || reps !== ""){
-        entries.push({
-          set_number:Number(row.dataset.setNumber),
-          weight_kg:weight === "" ? null : Number(weight),
-          reps:reps === "" ? null : Number(reps)
-        });
-      }
-    });
-
-    if(!entries.length){
-      if(
-        durationMinutes === "" &&
-        distanceKm === "" &&
-        rpeValue === "" &&
-        !notes
-      ){
-        throw new Error("Enter your performance before saving.");
-      }
-
-      entries.push({
-        set_number:1,
-        weight_kg:null,
-        reps:null
-      });
     }
 
     const {data:session,error:sessionError} = await client
@@ -3555,22 +3613,20 @@ function renderClientWorkoutPlans(plans){
 
     if(sessionError) throw sessionError;
 
-    const logs = entries.map((entry,index)=>({
+    const logs = entries.map(entry=>({
       session_id:session.id,
       exercise_name:exercise.name || "Exercise",
       set_number:entry.set_number,
       weight_kg:entry.weight_kg,
       reps:entry.reps,
-      duration_seconds:index === 0 && durationMinutes !== ""
-        ? Math.round(Number(durationMinutes)*60)
+      duration_seconds:isCardio && duration !== ""
+        ? Math.round(Number(duration)*60)
         : null,
-      distance_km:index === 0 && distanceKm !== ""
-        ? Number(distanceKm)
+      distance_km:isCardio && distance !== ""
+        ? Number(distance)
         : null,
-      rpe:index === 0 && rpeValue !== ""
-        ? Number(rpeValue)
-        : null,
-      notes:index === 0 ? notes || null : null
+      rpe:rpe !== "" ? Number(rpe) : null,
+      notes:notes || null
     }));
 
     const {error:logsError} = await client
@@ -3587,7 +3643,6 @@ function renderClientWorkoutPlans(plans){
     }
 
     button.textContent = "Workout Saved";
-    button.disabled = true;
 
     const success = workoutElement(
       "p",
@@ -3615,6 +3670,7 @@ function renderClientWorkoutPlans(plans){
     message.style.color = "#ff7777";
   }
 }
+
   function addWorkoutSetRow(setNumber){
   const container = $("workoutSetsContainer");
 

@@ -2989,10 +2989,6 @@ function hideWorkoutForm(){
 function collectWorkoutDetails(){
   const days = [];
 
-  $("workoutDays").children.forEach
-    ? null
-    : null;
-
   $("workoutDays").querySelectorAll(":scope > .card").forEach(dayBox=>{
     const dayNameInput = dayBox.querySelector('[data-field="dayName"]');
 
@@ -3005,16 +3001,32 @@ function collectWorkoutDetails(){
       const get = field =>
         box.querySelector(`[data-field="${field}"]`)?.value.trim() || "";
 
-      if(get("name")){
-        exercises.push({
-          name: get("name"),
-          sets: get("sets"),
-          reps: get("reps"),
-          load: get("load"),
-          rest: get("rest"),
-          notes: get("notes")
-        });
+      const exerciseName = get("name");
+
+      if(!exerciseName) return;
+
+      const type = get("exerciseType") || "strength";
+
+      const exercise = {
+        name: exerciseName,
+        exercise_type: type,
+        notes: get("notes")
+      };
+
+      if(type === "strength"){
+        exercise.sets = get("sets");
+        exercise.reps = get("reps");
+        exercise.load = get("load");
+        exercise.rest = get("rest");
       }
+
+      if(type === "cardio"){
+        exercise.duration = get("duration");
+        exercise.distance = get("distance");
+        exercise.intensity = get("intensity");
+      }
+
+      exercises.push(exercise);
     });
 
     days.push({name,exercises});
@@ -3026,7 +3038,6 @@ function collectWorkoutDetails(){
     days
   };
 }
-
 async function saveWorkoutPlan(event){
   event.preventDefault();
 

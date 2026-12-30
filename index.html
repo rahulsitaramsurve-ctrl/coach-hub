@@ -3162,9 +3162,11 @@ function getTrainingWeek(date){
 
   return days < 0 ? null : Math.floor(days / 7) + 1;
 }
-  
-const sortedGroups = Array.from(groups.values());
+  const sortedGroups = Array.from(groups.values());
 
+sortedGroups.sort((a,b)=>
+  new Date(a.date) - new Date(b.date)
+);
 const phaseStart = selectedPlan?.start_date
   ? new Date(selectedPlan.start_date + "T00:00:00")
   : null;
@@ -3191,6 +3193,9 @@ sortedGroups.forEach(group=>{
 
 if(totalWeeks === 0) totalWeeks = 1;
 
+    // Track previous best performances within this phase
+const phaseRecords = new Map();
+    
 // Build matrices by training day and exercise
 const trainingDays = new Map();
 
@@ -3224,44 +3229,156 @@ sortedGroups.forEach(group=>{
     }
 
     const performance = entry.weeks.get(week);
+const recordKey = exercise.name + "|" + exercise.isCardio;
 
-    if(exercise.isCardio){
-      const log = exercise.sets[0];
-      const parts = [];
-
-      if(log.duration_seconds !== null){
-        const mins = log.duration_seconds / 60;
-
-        parts.push(
-          (Number.isInteger(mins) ? mins : mins.toFixed(1)) +
-          " min"
-        );
-      }
-
-      if(log.distance_km !== null){
-        parts.push(log.distance_km + " km");
-      }
-
-      performance.push(parts.join(" · ") || "Logged");
-
-    }else{
-      exercise.sets
-        .sort((a,b)=>a.set_number-b.set_number)
-        .forEach(set=>{
-          const weight = set.weight_kg !== null
-            ? set.weight_kg + " kg"
-            : "Bodyweight";
-
-          const reps = set.reps !== null
-            ? set.reps + " reps"
-            : "—";
-
-          performance.push(
-            "S" + set.set_number + ": " + weight + " × " + reps
-          );
-        });
-    }
+if(!phaseRecords.has(recordKey)){
+  phaseRecords.set(recordKey,{
+    bestWeight:null,
+    bestReps:null,
+    bestDistance:null,
+    bestPace:null
   });
+}
+
+const record = phaseRecords.get(recordKey);
+   
+let achievedNewPR = false;
+
+if(exercise.isCardio){
+  const log = exercise.sets[0];
+
+  const distance = log.distance_km !== null
+    ? Number(log.distance_km)
+    : null;
+
+  const duration = log.duration_seconds !== null
+    ? Number(log.duration_seconds)
+    : null;
+
+  let pace = null;
+
+  if(distance > 0 && duration > 0){
+    pace = (duration / 60) / distance;
+  }
+
+  const parts = [];
+
+  if(duration !== null){
+    parts.push((duration / 60).toFixed(1) + " min");
+  }
+
+  if(distance !== null){
+    parts.push(distance + " km");
+  }
+
+  if(
+    distance !== null &&
+    (record.bestDistance === null ||
+     distance > record.bestDistance) &&
+    record.bestDistance !== null
+  ){
+    achievedNewPR = true;
+  }
+
+  if(
+    pace !== null &&
+    record.bestPace !== null &&
+    pace < record.bestPace
+  ){
+    achievedNewPR = true;
+  }
+
+  if(distance !== null){
+    record.bestDistance = record.bestDistance === null
+      ? distance
+      : Math.max(record.bestDistance,distance);
+  }
+
+  if(pace !== null){
+    record.bestPace = record.bestPace === null
+      ? pace
+      : Math.min(record.bestPace,pace);
+  }
+
+  performance.push(
+    parts.join(" · ") +
+    (achievedNewPR ? " 🏆 NEW PR" : "")
+  );
+
+}else{
+  let workoutBestWeight = null;
+  let workoutBestReps = null;
+
+  exercise.sets
+    .sort((a,b)=>a.set_number-b.set_number)
+    .forEach(set=>{
+      const weight = set.weight_kg !== null
+        ? Number(set.weight_kg)
+        : null;
+
+      const reps = set.reps !== null
+        ? Number(set.reps)
+        : null;
+
+      if(
+        weight !== null &&
+        record.bestWeight !== null &&
+        weight > record.bestWeight
+      ){
+        achievedNewPR = true;
+      }
+
+      if(
+        reps !== null &&
+        record.bestReps !== null &&
+        reps > record.bestReps
+      ){
+        achievedNewPR = true;
+      }
+
+      if(weight !== null){
+        workoutBestWeight = workoutBestWeight === null
+          ? weight
+          : Math.max(workoutBestWeight,weight);
+      }
+
+      if(reps !== null){
+        workoutBestReps = workoutBestReps === null
+          ? reps
+          : Math.max(workoutBestReps,reps);
+      }
+
+      const weightText = weight !== null
+        ? weight + " kg"
+        : "Bodyweight";
+
+      const repsText = reps !== null
+        ? reps + " reps"
+        : "—";
+
+      performance.push(
+        "S" + set.set_number + ": " +
+        weightText + " × " + repsText
+      );
+    });
+
+  if(workoutBestWeight !== null){
+    record.bestWeight = record.bestWeight === null
+      ? workoutBestWeight
+      : Math.max(record.bestWeight,workoutBestWeight);
+  }
+
+  if(workoutBestReps !== null){
+    record.bestReps = record.bestReps === null
+      ? workoutBestReps
+      : Math.max(record.bestReps,workoutBestReps);
+  }
+
+  if(achievedNewPR){
+    performance.push("🏆 NEW PR");
+  }
+}
+
 });
 
 // Render one matrix per training day

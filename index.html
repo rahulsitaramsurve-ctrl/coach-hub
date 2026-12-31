@@ -2843,12 +2843,12 @@ async function showAttendanceForm() {
   }
 }
 async function openAttendanceCalendarEditor(dateKey, record = null) {
- returnToAttendanceCalendar = true;
   hideAllSections();
 
   $("attendanceManagement").classList.remove("hidden");
 
   await showAttendanceForm();
+  returnToAttendanceCalendar = true;
 
   editingAttendanceId = record ? record.id : null;
 
@@ -3063,11 +3063,27 @@ if (editingAttendanceId) {
 }
 
 if (result.error) throw result.error;
-    hideAttendanceForm();
-    await loadAttendanceData();
 
-    showMessage("attendanceListMessage", "Attendance recorded successfully.");
-  } catch (error) {
+editingAttendanceId = null;
+
+hideAttendanceForm();
+await loadAttendanceData();
+
+if (returnToAttendanceCalendar) {
+  returnToAttendanceCalendar = false;
+
+  attendanceCalendarSelectedDate = null;
+
+  hideAllSections();
+  $("attendanceCalendarSection").classList.remove("hidden");
+
+  renderCoachAttendanceCalendar();
+} else {
+  showMessage(
+    "attendanceListMessage",
+    "Attendance recorded successfully."
+  );
+}
     showMessage("attendanceFormMessage", "Could not save attendance: " + (error.message || error));
   } finally {
     $("saveAttendanceButton").disabled = false;

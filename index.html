@@ -1490,8 +1490,8 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
     <button id="newProgressButton" type="button">+ Add Progress Record</button>
   </div>
 
-  <div id="progressRecordsList"></div>
-
+<div id="progressRecordsList"></div>
+<div id="progressClientHistory" style="display:none;"></div>
   <div id="progressFormContainer" class="card" style="display:none;">
     <h3 id="progressFormTitle">Add Progress Record</h3>
 
@@ -1608,6 +1608,8 @@ let dietClients = [];
 let editingDietId = null;
   let progressRecords = [];
 let progressClients = [];
+  let selectedProgressClientId = null;
+  let allProgressRecords = [];
 let editingProgressId = null;
 let workoutDayCounter = 0;
 let selectedClientProfile = null;
@@ -5870,12 +5872,18 @@ function openProgress(){
   if(currentRole !== "coach") return;
 
   hideAllSections();
+
   $("progressManagement").classList.remove("hidden");
   $("progressFormContainer").style.display = "none";
 
+  $("progressRecordsList").style.display = "block";
+  $("progressClientHistory").style.display = "none";
+  $("progressClientHistory").innerHTML = "";
+
+  selectedProgressClientId = null;
+
   loadProgressRecords();
 }
-
 function openMyProgress(){
   hideAllSections();
   $("myProgressSection").classList.remove("hidden");
@@ -6796,10 +6804,190 @@ function renderProgressRecords(records,clientMode = false){
   const list = $("progressRecordsList");
   list.innerHTML = "";
 
-  if(!records || records.length === 0){
-    list.textContent = "No progress records found.";
+  if(!progressClients || progressClients.length === 0){
+    list.textContent = "No clients found.";
     return;
   }
+
+  progressClients.forEach(person=>{
+    const clientRecords = (records || [])
+      .filter(record=>record.client_id === person.id)
+      .sort((a,b)=>new Date(b.record_date)-new Date(a.record_date));
+
+    const latest = clientRecords[0];
+
+    const card = workoutElement("div","card");
+    card.style.marginTop = "16px";
+
+    card.appendChild(
+      workoutElement("h3","",person.full_name)
+    );
+
+    card.appendChild(
+      workoutElement(
+        "p",
+        "",
+        "Progress Records: " + clientRecords.length
+      )
+    );
+
+    if(latest){
+      card.appendChild(
+        workoutElement(
+          "p",
+          "",
+          "Latest Record: " + latest.record_date
+        )
+      );
+
+      const measurements = [
+        ["Weight",latest.weight_kg,"kg"],
+        ["Body Fat",latest.body_fat_percentage,"%"],
+        ["Waist",latest.waist_cm,"cm"],
+        ["Chest",latest.chest_cm,"cm"]
+      ];
+
+      measurements.forEach(([label,value,unit])=>{
+        if(value !== null && value !== undefined){
+          card.appendChild(
+            workoutElement(
+              "p",
+              "",
+              label + ": " + value + " " + unit
+            )
+          );
+        }
+      });
+    }else{
+      card.appendChild(
+        workoutElement("p","","No progress records yet.")
+      );
+    }
+
+    const viewButton = workoutElement(
+      "button",
+      "",
+      "View Progress History →"
+    );
+
+    viewButton.type = "button";
+
+    viewButton.addEventListener("click",()=>{
+      openProgressClientHistory(person.id);
+    });
+
+    card.appendChild(viewButton);
+
+    list.appendChild(card);
+  });
+}
+  function openProgressClientHistory(clientId){
+  selectedProgressClientId = clientId;
+
+  const person = progressClients.find(
+    client=>client.id === clientId
+  );
+
+  const records = allProgressRecords
+    .filter(record=>record.client_id === clientId)
+    .sort((a,b)=>new Date(b.record_date)-new Date(a.record_date));
+
+  const history = $("progressClientHistory");
+  history.innerHTML = "";
+  history.style.display = "block";
+
+  $("progressRecordsList").style.display = "none";
+
+  const backButton = workoutElement(
+    "button",
+    "secondary",
+    "← Back to All Clients"
+  );
+
+  backButton.type = "button";
+
+  backButton.addEventListener("click",()=>{
+    history.style.display = "none";
+    $("progressRecordsList").style.display = "block";
+    selectedProgressClientId = null;
+  });
+
+  history.appendChild(backButton);
+
+  history.appendChild(
+    workoutElement(
+      "h2",
+      "",
+      (person ? person.full_name : "Client") + " - Progress History"
+    )
+  );
+
+  if(records.length === 0){
+    history.appendChild(
+      workoutElement("p","","No progress records found.")
+    );
+    return;
+  }
+
+  // Latest vs previous comparison
+  if(records.length >= 2){
+    const latest = records[0];
+    const previous = records[1];
+
+    const comparison = workoutElement("div","card");
+    comparison.style.marginTop = "16px";
+
+    comparison.appendChild(
+      workoutElement("h3","","Latest vs Previous")
+    );
+
+    comparison.appendChild(
+      workoutElement(
+        "p",
+        "",
+        latest.record_date + " vs " + previous.record_date
+      )
+    );
+
+    const measurements = [
+      ["Weight","weight_kg","kg"],
+      ["Body Fat","body_fat_percentage","%"],
+      ["Chest","chest_cm","cm"],
+      ["Waist","waist_cm","cm"],
+      ["Hips","hips_cm","cm"],
+      ["Arms","arm_cm","cm"],
+      ["Thighs","thigh_cm","cm"]
+    ];
+
+    measurements.forEach(([label,key,unit])=>{
+      const current = latest[key];
+      const old = previous[key];
+
+      if(
+        current !== null && current !== undefined &&
+        old !== null && old !== undefined
+      ){
+        const difference = Number(current) - Number(old);
+        const sign = difference > 0 ? "+" : "";
+
+        comparison.appendChild(
+          workoutElement(
+            "p",
+            "",
+            label + ": " + old + " → " + current +
+            " " + unit + " (" + sign + difference.toFixed(2) + " " + unit + ")"
+          )
+        );
+      }
+    });
+
+    history.appendChild(comparison);
+  }
+
+  // Complete record history
+  history.appendChild(
+    workoutElement("h3","","All Progress Records")
+  );
 
   records.forEach(record=>{
     const card = workoutElement("div","card");
@@ -6808,12 +6996,6 @@ function renderProgressRecords(records,clientMode = false){
     card.appendChild(
       workoutElement("h3","","Progress - " + record.record_date)
     );
-
-    if(record.client_name){
-      card.appendChild(
-        workoutElement("p","","Client: " + record.client_name)
-      );
-    }
 
     const measurements = [
       ["Weight",record.weight_kg,"kg"],
@@ -6828,44 +7010,63 @@ function renderProgressRecords(records,clientMode = false){
     measurements.forEach(([label,value,unit])=>{
       if(value !== null && value !== undefined){
         card.appendChild(
-          workoutElement("p","",label + ": " + value + " " + unit)
+          workoutElement(
+            "p",
+            "",
+            label + ": " + value + " " + unit
+          )
         );
       }
     });
 
     if(record.strength_notes){
       card.appendChild(
-        workoutElement("p","","Strength / Performance: " + record.strength_notes)
+        workoutElement(
+          "p",
+          "",
+          "Strength / Performance: " + record.strength_notes
+        )
       );
     }
 
     if(record.progress_notes){
       card.appendChild(
-        workoutElement("p","","Progress Notes: " + record.progress_notes)
+        workoutElement(
+          "p",
+          "",
+          "Progress Notes: " + record.progress_notes
+        )
       );
     }
 
-    if(!clientMode){
-      const editButton = workoutElement("button","secondary","Edit");
-      editButton.type = "button";
-      editButton.addEventListener("click",()=>{
-        editProgressRecord(record);
-      });
+    const editButton = workoutElement(
+      "button",
+      "secondary",
+      "Edit"
+    );
 
-      const deleteButton = workoutElement("button","secondary","Delete");
-      deleteButton.type = "button";
-      deleteButton.addEventListener("click",()=>{
-        deleteProgressRecord(record.id);
-      });
+    editButton.type = "button";
+    editButton.addEventListener("click",()=>{
+      editProgressRecord(record);
+    });
 
-      card.appendChild(editButton);
-      card.appendChild(deleteButton);
-    }
+    const deleteButton = workoutElement(
+      "button",
+      "secondary",
+      "Delete"
+    );
 
-    list.appendChild(card);
+    deleteButton.type = "button";
+    deleteButton.addEventListener("click",()=>{
+      deleteProgressRecord(record.id);
+    });
+
+    card.appendChild(editButton);
+    card.appendChild(deleteButton);
+
+    history.appendChild(card);
   });
 }
-
 async function loadProgressRecords(){
   $("progressRecordsList").innerHTML = "Loading progress records...";
 
@@ -6904,10 +7105,18 @@ async function loadProgressRecords(){
     names[person.id] = person.full_name;
   });
 
-  const namedRecords = (records || []).map(record=>({
+    const namedRecords = (records || []).map(record=>({
     ...record,
     client_name: names[record.client_id] || ""
   }));
+
+   allProgressRecords = namedRecords;
+  selectedProgressClientId = null;
+
+  $("progressClientHistory").style.display = "none";
+  $("progressClientHistory").innerHTML = "";
+
+  $("progressRecordsList").style.display = "block";
 
   renderProgressRecords(namedRecords);
 }

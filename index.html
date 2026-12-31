@@ -5188,12 +5188,20 @@ function renderWorkoutPlans(plans, clientMode = false){
 
       (day.exercises || []).forEach(exercise=>{
         const line = [
-          exercise.name,
-          exercise.sets ? exercise.sets + " sets" : "",
-          exercise.reps ? exercise.reps + " reps" : "",
-          exercise.load ? "Load: " + exercise.load : "",
-          exercise.rest ? "Rest: " + exercise.rest : ""
-        ].filter(Boolean).join(" | ");
+  exercise.name,
+  exercise.exercise_type === "cardio"
+    ? (exercise.duration ? "Duration: " + exercise.duration + " min" : "")
+    : (exercise.sets ? exercise.sets + " sets" : ""),
+  exercise.exercise_type === "cardio"
+    ? (exercise.distance ? "Distance: " + exercise.distance + " km" : "")
+    : (exercise.reps ? exercise.reps + " reps" : ""),
+  exercise.exercise_type === "cardio"
+    ? (exercise.intensity ? "Intensity: " + exercise.intensity : "")
+    : (exercise.load ? "Load: " + exercise.load : ""),
+  exercise.exercise_type === "strength" && exercise.rest
+    ? "Rest: " + exercise.rest
+    : ""
+].filter(Boolean).join(" | ");
 
         card.appendChild(workoutElement("p","",line));
 

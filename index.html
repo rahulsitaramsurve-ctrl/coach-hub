@@ -5621,8 +5621,9 @@ function renderDietPlans(plans,clientMode = false){
     const card = workoutElement("div","card");
     card.style.marginTop = "16px";
 
-    card.appendChild(workoutElement("h3","",plan.plan_name));
-
+   card.appendChild(
+  workoutElement("h3","", "Plan: " + (plan.plan_name || "Name missing"))
+);
     if(plan.client_name){
       card.appendChild(
         workoutElement("p","","Client: " + plan.client_name)

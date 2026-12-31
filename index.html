@@ -584,6 +584,204 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   border-radius: 50%;
   display: inline-block;
 }
+  /* PROGRESS DASHBOARD */
+
+.progress-dashboard{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  margin-top:18px;
+}
+
+.progress-hero{
+  background:linear-gradient(145deg,#242424,#111);
+  border:1px solid #3a3320;
+  border-radius:18px;
+  padding:22px;
+}
+
+.progress-eyebrow{
+  color:#d4af37;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.progress-hero-date{
+  color:#aaa;
+  font-size:13px;
+  margin-top:6px;
+}
+
+.progress-metric-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.progress-metric{
+  background:#191919;
+  border:1px solid #303030;
+  border-radius:15px;
+  padding:17px;
+  min-width:0;
+}
+
+.progress-metric-label{
+  color:#999;
+  font-size:12px;
+  margin-bottom:10px;
+}
+
+.progress-metric-value{
+  color:#fff;
+  font-size:27px;
+  font-weight:750;
+  letter-spacing:-1px;
+}
+
+.progress-metric-change{
+  color:#d4af37;
+  font-size:12px;
+  margin-top:8px;
+}
+
+.progress-panel{
+  background:#171717;
+  border:1px solid #303030;
+  border-radius:17px;
+  padding:18px;
+}
+
+.progress-panel-title{
+  color:#fff;
+  font-size:17px;
+  font-weight:700;
+  margin:0 0 15px;
+}
+
+.progress-selector{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:10px;
+}
+
+.progress-selector button{
+  flex-shrink:0;
+  padding:9px 14px;
+  border:1px solid #444;
+  border-radius:20px;
+  background:#222;
+  color:#bbb;
+  font-size:12px;
+}
+
+.progress-selector button.active{
+  background:#d4af37;
+  border-color:#d4af37;
+  color:#111;
+  font-weight:700;
+}
+
+.progress-chart-wrap{
+  width:100%;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress-chart-wrap svg{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.progress-comparison-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid #303030;
+}
+
+.progress-comparison-row:last-child{
+  border-bottom:none;
+}
+
+.progress-comparison-label{
+  color:#aaa;
+  font-size:13px;
+}
+
+.progress-comparison-value{
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  text-align:right;
+}
+
+.progress-timeline{
+  position:relative;
+  padding-left:22px;
+  border-left:2px solid #45402d;
+  margin-left:7px;
+}
+
+.progress-timeline-item{
+  position:relative;
+  padding:0 0 22px 12px;
+}
+
+.progress-timeline-item:last-child{
+  padding-bottom:0;
+}
+
+.progress-timeline-item:before{
+  content:"";
+  position:absolute;
+  left:-29px;
+  top:4px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#d4af37;
+  border:3px solid #171717;
+}
+
+.progress-timeline-date{
+  color:#d4af37;
+  font-size:12px;
+  font-weight:700;
+}
+
+.progress-timeline-summary{
+  color:#fff;
+  font-size:14px;
+  margin-top:7px;
+}
+
+.progress-timeline-notes{
+  color:#999;
+  font-size:13px;
+  line-height:1.6;
+  margin-top:8px;
+}
+
+.progress-dashboard .secondary{
+  margin-top:8px;
+}
+
+@media(max-width:360px){
+  .progress-metric-value{
+    font-size:23px;
+  }
+
+  .progress-panel{
+    padding:14px;
+  }
+}
 
 </style>
 </head>
@@ -1563,7 +1761,7 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
 </section>
 
 <!-- CLIENT PROGRESS -->
-<section id="myProgressSection" class="section">
+<section id="myProgressSection" class="section"> 
   <div class="section-header">
     <h2>📈 My Progress</h2>
     <button id="backFromMyProgressButton" type="button">← Back</button>
@@ -1609,6 +1807,7 @@ let editingDietId = null;
   let progressRecords = [];
 let progressClients = [];
   let selectedProgressClientId = null;
+  let selectedMyProgressMetric = "weight_kg";
   let allProgressRecords = [];
 let editingProgressId = null;
 let workoutDayCounter = 0;
@@ -7159,51 +7358,407 @@ function renderMyProgress(records){
   const content = $("myProgressContent");
   content.innerHTML = "";
 
-  if(!records.length){
+  if(!records || records.length === 0){
     content.textContent = "No progress records have been added yet.";
     return;
   }
 
-  records.forEach(record=>{
-    const card = workoutElement("div","card");
-    card.style.marginTop = "16px";
+  const sorted = [...records].sort(
+    (a,b)=>new Date(b.record_date)-new Date(a.record_date)
+  );
 
-    card.appendChild(
-      workoutElement("h3","","Progress - " + record.record_date)
+  const latest = sorted[0];
+  const previous = sorted.length > 1 ? sorted[1] : null;
+
+  const metrics = [
+    {key:"weight_kg",label:"Weight",unit:"kg"},
+    {key:"body_fat_percentage",label:"Body Fat",unit:"%"},
+    {key:"chest_cm",label:"Chest",unit:"cm"},
+    {key:"waist_cm",label:"Waist",unit:"cm"},
+    {key:"hips_cm",label:"Hips",unit:"cm"},
+    {key:"arm_cm",label:"Arms",unit:"cm"},
+    {key:"thigh_cm",label:"Thighs",unit:"cm"}
+  ];
+
+  const dashboard = workoutElement("div","progress-dashboard");
+
+  // Latest assessment header
+  const hero = workoutElement("div","progress-hero");
+
+  hero.appendChild(
+    workoutElement("div","progress-eyebrow","YOUR FITNESS JOURNEY")
+  );
+
+  hero.appendChild(
+    workoutElement("h2","","Your Progress")
+  );
+
+  hero.appendChild(
+    workoutElement(
+      "div",
+      "progress-hero-date",
+      "Latest assessment · " + latest.record_date
+    )
+  );
+
+  hero.appendChild(
+    workoutElement(
+      "p",
+      "progress-hero-date",
+      sorted.length + " assessment records available"
+    )
+  );
+
+  dashboard.appendChild(hero);
+
+  // Latest measurement tiles
+  const metricsTitle = workoutElement("h3","progress-panel-title","Latest Measurements");
+  dashboard.appendChild(metricsTitle);
+
+  const metricGrid = workoutElement("div","progress-metric-grid");
+
+  metrics.forEach(metric=>{
+    const value = latest[metric.key];
+
+    const tile = workoutElement("div","progress-metric");
+
+    tile.appendChild(
+      workoutElement("div","progress-metric-label",metric.label)
     );
 
-    const measurements = [
-      ["Weight",record.weight_kg,"kg"],
-      ["Body Fat",record.body_fat_percentage,"%"],
-      ["Chest",record.chest_cm,"cm"],
-      ["Waist",record.waist_cm,"cm"],
-      ["Hips",record.hips_cm,"cm"],
-      ["Arms",record.arm_cm,"cm"],
-      ["Thighs",record.thigh_cm,"cm"]
-    ];
+    tile.appendChild(
+      workoutElement(
+        "div",
+        "progress-metric-value",
+        value !== null && value !== undefined && value !== ""
+          ? value + " " + metric.unit
+          : "—"
+      )
+    );
 
-    measurements.forEach(([label,value,unit])=>{
-      if(value !== null && value !== undefined){
-        card.appendChild(
-          workoutElement("p","",label + ": " + value + " " + unit)
+    if(previous){
+      const oldValue = previous[metric.key];
+
+      if(
+        value !== null && value !== undefined && value !== "" &&
+        oldValue !== null && oldValue !== undefined && oldValue !== ""
+      ){
+        const difference = Number(value)-Number(oldValue);
+        const sign = difference > 0 ? "+" : "";
+
+        tile.appendChild(
+          workoutElement(
+            "div",
+            "progress-metric-change",
+            sign + difference.toFixed(2) + " " + metric.unit + " since previous"
+          )
+        );
+      }else{
+        tile.appendChild(
+          workoutElement("div","progress-metric-change","No previous comparison")
         );
       }
+    }else{
+      tile.appendChild(
+        workoutElement("div","progress-metric-change","Baseline assessment")
+      );
+    }
+
+    metricGrid.appendChild(tile);
+  });
+
+  dashboard.appendChild(metricGrid);
+
+  // Trend chart
+  const chartPanel = workoutElement("div","progress-panel");
+
+  chartPanel.appendChild(
+    workoutElement("h3","progress-panel-title","Measurement Trends")
+  );
+
+  chartPanel.appendChild(
+    workoutElement(
+      "p",
+      "progress-timeline-notes",
+      "Select a measurement to explore how it changes over time."
+    )
+  );
+
+  const selector = workoutElement("div","progress-selector");
+  const chartContainer = workoutElement("div","progress-chart-wrap");
+
+  const selectedMetric = metrics.find(
+    metric=>metric.key === selectedMyProgressMetric
+  ) || metrics[0];
+
+  selectedMyProgressMetric = selectedMetric.key;
+
+  function updateChart(metric){
+    selectedMyProgressMetric = metric.key;
+
+    Array.from(selector.children).forEach(button=>{
+      button.classList.toggle(
+        "active",
+        button.dataset.metric === metric.key
+      );
     });
 
+    renderMyProgressChart(
+      chartContainer,
+      sorted,
+      metric.key,
+      metric.unit
+    );
+  }
+
+  metrics.forEach(metric=>{
+    const button = workoutElement(
+      "button",
+      "",
+      metric.label
+    );
+
+    button.type = "button";
+    button.dataset.metric = metric.key;
+
+    button.addEventListener("click",()=>{
+      updateChart(metric);
+    });
+
+    selector.appendChild(button);
+  });
+
+  chartPanel.appendChild(selector);
+  chartPanel.appendChild(chartContainer);
+
+  dashboard.appendChild(chartPanel);
+
+  updateChart(selectedMetric);
+
+  // Previous assessment comparison
+  if(previous){
+    const comparison = workoutElement("div","progress-panel");
+
+    comparison.appendChild(
+      workoutElement("h3","progress-panel-title","Assessment Comparison")
+    );
+
+    comparison.appendChild(
+      workoutElement(
+        "p",
+        "progress-timeline-notes",
+        latest.record_date + " compared with " + previous.record_date
+      )
+    );
+
+    metrics.forEach(metric=>{
+      const current = latest[metric.key];
+      const old = previous[metric.key];
+
+      if(
+        current === null || current === undefined || current === "" ||
+        old === null || old === undefined || old === ""
+      ) return;
+
+      const difference = Number(current)-Number(old);
+      const sign = difference > 0 ? "+" : "";
+
+      const row = workoutElement("div","progress-comparison-row");
+
+      row.appendChild(
+        workoutElement("div","progress-comparison-label",metric.label)
+      );
+
+      row.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-value",
+          old + " → " + current + " " + metric.unit +
+          " (" + sign + difference.toFixed(2) + ")"
+        )
+      );
+
+      comparison.appendChild(row);
+    });
+
+    dashboard.appendChild(comparison);
+  }
+
+  // Assessment timeline
+  const timelinePanel = workoutElement("div","progress-panel");
+
+  timelinePanel.appendChild(
+    workoutElement("h3","progress-panel-title","Assessment Timeline")
+  );
+
+  const timeline = workoutElement("div","progress-timeline");
+
+  sorted.forEach((record,index)=>{
+    const item = workoutElement("div","progress-timeline-item");
+
+    item.appendChild(
+      workoutElement(
+        "div",
+        "progress-timeline-date",
+        record.record_date + (index === 0 ? " · LATEST" : "")
+      )
+    );
+
+    const summary = metrics
+      .filter(metric=>
+        record[metric.key] !== null &&
+        record[metric.key] !== undefined &&
+        record[metric.key] !== ""
+      )
+      .map(metric=>
+        metric.label + ": " + record[metric.key] + " " + metric.unit
+      )
+      .join("  |  ");
+
+    item.appendChild(
+      workoutElement(
+        "div",
+        "progress-timeline-summary",
+        summary || "No measurements recorded"
+      )
+    );
+
     if(record.strength_notes){
-      card.appendChild(
-        workoutElement("p","","Strength / Performance: " + record.strength_notes)
+      item.appendChild(
+        workoutElement(
+          "div",
+          "progress-timeline-notes",
+          "Performance: " + record.strength_notes
+        )
       );
     }
 
     if(record.progress_notes){
-      card.appendChild(
-        workoutElement("p","","Progress Notes: " + record.progress_notes)
+      item.appendChild(
+        workoutElement(
+          "div",
+          "progress-timeline-notes",
+          record.progress_notes
+        )
       );
     }
 
-    content.appendChild(card);
+    timeline.appendChild(item);
   });
+
+  timelinePanel.appendChild(timeline);
+  dashboard.appendChild(timelinePanel);
+
+  content.appendChild(dashboard);
+}
+  function renderMyProgressChart(container,records,metricKey,unit){
+  container.innerHTML = "";
+
+  const sorted = [...records]
+    .filter(record=>
+      record[metricKey] !== null &&
+      record[metricKey] !== undefined &&
+      record[metricKey] !== ""
+    )
+    .sort((a,b)=>
+      new Date(a.record_date)-new Date(b.record_date)
+    );
+
+  if(!sorted.length){
+    container.textContent = "No data available for this metric yet.";
+    return;
+  }
+
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  const svg = document.createElementNS(svgNS,"svg");
+  svg.setAttribute("viewBox","0 0 320 190");
+  svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Progress trend chart");
+
+  const values = sorted.map(record=>Number(record[metricKey]));
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const padding = max === min ? Math.max(max * 0.05,1) : (max-min)*0.2;
+
+  const low = min-padding;
+  const high = max+padding;
+
+  const x = index=>sorted.length === 1
+    ? 160
+    : 35+(index/(sorted.length-1))*250;
+
+  const y = value=>
+    130-((value-low)/(high-low))*100;
+
+  [30,80,130].forEach(position=>{
+    const line = document.createElementNS(svgNS,"line");
+    line.setAttribute("x1","35");
+    line.setAttribute("x2","300");
+    line.setAttribute("y1",position);
+    line.setAttribute("y2",position);
+    line.setAttribute("stroke","#393939");
+    line.setAttribute("stroke-dasharray","4 5");
+    svg.appendChild(line);
+  });
+
+  const path = document.createElementNS(svgNS,"polyline");
+
+  path.setAttribute(
+    "points",
+    sorted.map((record,index)=>
+      x(index)+","+y(Number(record[metricKey]))
+    ).join(" ")
+  );
+
+  path.setAttribute("fill","none");
+  path.setAttribute("stroke","#d4af37");
+  path.setAttribute("stroke-width","3");
+  path.setAttribute("stroke-linecap","round");
+  path.setAttribute("stroke-linejoin","round");
+
+  svg.appendChild(path);
+
+  sorted.forEach((record,index)=>{
+    const circle = document.createElementNS(svgNS,"circle");
+
+    circle.setAttribute("cx",x(index));
+    circle.setAttribute("cy",y(Number(record[metricKey])));
+    circle.setAttribute("r","5");
+    circle.setAttribute("fill","#d4af37");
+    circle.setAttribute("stroke","#171717");
+    circle.setAttribute("stroke-width","2");
+
+    const title = document.createElementNS(svgNS,"title");
+    title.textContent =
+      record.record_date + ": " +
+      record[metricKey] + " " + unit;
+
+    circle.appendChild(title);
+    svg.appendChild(circle);
+  });
+
+  const firstLabel = document.createElementNS(svgNS,"text");
+  firstLabel.setAttribute("x","35");
+  firstLabel.setAttribute("y","158");
+  firstLabel.setAttribute("fill","#999");
+  firstLabel.setAttribute("font-size","10");
+  firstLabel.textContent = sorted[0].record_date;
+
+  svg.appendChild(firstLabel);
+
+  const lastLabel = document.createElementNS(svgNS,"text");
+  lastLabel.setAttribute("x","300");
+  lastLabel.setAttribute("y","158");
+  lastLabel.setAttribute("fill","#999");
+  lastLabel.setAttribute("font-size","10");
+  lastLabel.setAttribute("text-anchor","end");
+  lastLabel.textContent = sorted[sorted.length-1].record_date;
+
+  svg.appendChild(lastLabel);
+
+  container.appendChild(svg);
 }
 
 async function startApp(){ 

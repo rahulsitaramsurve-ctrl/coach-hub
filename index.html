@@ -653,6 +653,33 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   border-radius:17px;
   padding:18px;
 }
+  .progress-selector-wrap{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+
+.progress-selector{
+  flex:1;
+  min-width:0;
+}
+
+.progress-swipe-hint{
+  flex-shrink:0;
+  color:#d4af37;
+  font-size:30px;
+  font-weight:700;
+  line-height:1;
+  padding:0 3px;
+  animation:swipeNudge 1.2s ease-in-out infinite;
+}
+
+@keyframes swipeNudge{
+  0%,100%{transform:translateX(0);}
+  50%{transform:translateX(4px);}
+}
 
 .progress-panel-title{
   color:#fff;
@@ -668,15 +695,6 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   padding:2px 20px 10px 0;
   scrollbar-width:thin;
   position:relative;
-}
-  .progress-selector::after{
-  content:"Swipe →";
-  flex-shrink:0;
-  align-self:center;
-  color:#d4af37;
-  font-size:10px;
-  font-weight:600;
-  padding-right:4px;
 }
 
 .progress-selector button{
@@ -7496,7 +7514,14 @@ function renderMyProgress(records){
     )
   );
 
-  const selector = workoutElement("div","progress-selector");
+  const selectorWrap = workoutElement("div","progress-selector-wrap");
+const selector = workoutElement("div","progress-selector");
+
+const swipeHint = workoutElement("div","progress-swipe-hint","›");
+swipeHint.setAttribute("aria-label","Swipe to see more measurements");
+
+selectorWrap.appendChild(selector);
+selectorWrap.appendChild(swipeHint);
   const chartContainer = workoutElement("div","progress-chart-wrap");
 
   const selectedMetric = metrics.find(
@@ -7540,7 +7565,7 @@ function renderMyProgress(records){
     selector.appendChild(button);
   });
 
-  chartPanel.appendChild(selector);
+chartPanel.appendChild(selectorWrap);
   chartPanel.appendChild(chartContainer);
 
   dashboard.appendChild(chartPanel);

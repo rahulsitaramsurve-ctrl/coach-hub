@@ -3084,11 +3084,16 @@ if (returnToAttendanceCalendar) {
     "Attendance recorded successfully."
   );
 }
-    showMessage("attendanceFormMessage", "Could not save attendance: " + (error.message || error));
-  } finally {
-    $("saveAttendanceButton").disabled = false;
-    $("saveAttendanceButton").textContent = "Save Attendance";
-  }
+
+} catch (error) {
+  showMessage(
+    "attendanceFormMessage",
+    "Could not save attendance: " + (error.message || error)
+  );
+} finally {
+  $("saveAttendanceButton").disabled = false;
+  $("saveAttendanceButton").textContent = "Save Attendance";
+}
 }
   async function loadPaymentData() {
     const list = document.getElementById("paymentsList");

@@ -1187,6 +1187,118 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   color:#e5c65b;
   border:1px solid #8b7128;
 }
+  
+/* GROUPED NOTIFICATION HISTORY */
+
+#notificationsManagementSection .notification-history-card{
+  padding:14px;
+  border:1px solid #383838;
+  border-radius:13px;
+  background:linear-gradient(145deg,#222,#191919);
+}
+
+#notificationsManagementSection .notification-history-card h3{
+  margin:0 0 7px;
+  color:#f4c542;
+  font-size:15px;
+}
+
+#notificationsManagementSection .notification-history-card p{
+  margin:6px 0;
+  font-size:12px;
+  line-height:1.6;
+}
+
+#notificationsManagementSection .notification-history-label{
+  color:#e5c65b;
+  font-size:11px;
+  font-weight:700;
+}
+
+#notificationsManagementSection .notification-history-stats{
+  margin-top:12px;
+  color:#ccc;
+  font-size:12px;
+  font-weight:600;
+}
+
+#notificationsManagementSection .notification-history-progress{
+  height:5px;
+  margin:9px 0 12px;
+  overflow:hidden;
+  border-radius:10px;
+  background:#493333;
+}
+
+#notificationsManagementSection .notification-history-progress-read{
+  height:100%;
+  border-radius:10px;
+  background:#269b62;
+}
+
+#notificationsManagementSection .notification-history-details{
+  border-top:1px solid #383838;
+  padding-top:10px;
+}
+
+#notificationsManagementSection .notification-history-details summary{
+  color:#e5c65b;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+#notificationsManagementSection .notification-history-details summary::-webkit-details-marker{
+  display:none;
+}
+
+#notificationsManagementSection .notification-history-details summary::after{
+  content:"⌄";
+  font-size:17px;
+}
+
+#notificationsManagementSection .notification-history-details[open] summary::after{
+  content:"⌃";
+}
+
+#notificationsManagementSection .notification-recipient-group{
+  margin-top:13px;
+}
+
+#notificationsManagementSection .notification-recipient-group h4{
+  margin:0 0 7px;
+  font-size:12px;
+  color:#e5c65b;
+}
+
+#notificationsManagementSection .notification-recipient-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:8px 2px;
+  border-bottom:1px solid #303030;
+  font-size:12px;
+  color:#ddd;
+}
+
+#notificationsManagementSection .notification-recipient-status{
+  font-size:10px;
+  font-weight:700;
+}
+
+#notificationsManagementSection .notification-recipient-group:first-of-type .notification-recipient-status{
+  color:#e57373;
+}
+
+#notificationsManagementSection .notification-recipient-group:last-of-type .notification-recipient-status{
+  color:#45bd83;
+}
+
 
 </style>
 </head>
@@ -6813,7 +6925,8 @@ function backFromNotificationsManagement(){
       "Could not load clients: "+error.message;
   }
 }
-  async function loadNotificationsManagement(){
+ 
+async function loadNotificationsManagement(){
   const list=$("notificationsManagementList");
   list.textContent="Loading notifications...";
 
@@ -6843,34 +6956,150 @@ function backFromNotificationsManagement(){
       clientNames[record.id]=record.full_name;
     });
 
-    list.replaceChildren();
+    const groupedNotifications=new Map();
 
     notifications.forEach(notification=>{
+      const key=notification.announcement_id ||
+        "single-"+notification.id;
+
+      if(!groupedNotifications.has(key)){
+        groupedNotifications.set(key,{
+          announcementId:notification.announcement_id,
+          records:[]
+        });
+      }
+
+      groupedNotifications.get(key).records.push(notification);
+    });
+
+    list.replaceChildren();
+
+    groupedNotifications.forEach(group=>{
+      const records=group.records;
+      const isAnnouncement=!!group.announcementId;
+
       const card=document.createElement("div");
-      card.className="feature";
-      card.style.marginTop="15px";
+      card.className="feature notification-history-card";
+      card.style.marginTop="12px";
 
       const heading=document.createElement("h3");
-      heading.textContent=notification.title;
+      heading.textContent=records[0].title;
+      card.appendChild(heading);
 
-      const recipient=document.createElement("p");
-      recipient.textContent="To: "+(
-        clientNames[notification.client_id]||"Client"
-      );
+      if(isAnnouncement){
+        const recipientLabel=document.createElement("p");
+        recipientLabel.className="notification-history-label";
+        recipientLabel.textContent="All Clients";
+        card.appendChild(recipientLabel);
+      }else{
+        const recipient=document.createElement("p");
+        recipient.textContent="To: "+
+          (clientNames[records[0].client_id]||"Client");
+        card.appendChild(recipient);
+      }
 
       const message=document.createElement("p");
-      message.textContent=notification.message;
+      message.textContent=records[0].message;
       message.style.whiteSpace="pre-wrap";
+      card.appendChild(message);
 
       const date=document.createElement("p");
       date.textContent="Sent: "+new Date(
-        notification.created_at
+        records[0].created_at
       ).toLocaleString();
+      card.appendChild(date);
 
-      const status=document.createElement("p");
-      status.textContent=notification.is_read?"Read":"Unread";
+      if(!isAnnouncement){
+        const status=document.createElement("p");
+        status.textContent=records[0].is_read?"Read":"Unread";
+        card.appendChild(status);
+        list.appendChild(card);
+        return;
+      }
 
-      card.append(heading,recipient,message,date,status);
+      const unreadRecords=records
+        .filter(record=>!record.is_read)
+        .sort((a,b)=>
+          (clientNames[a.client_id]||"").localeCompare(
+            clientNames[b.client_id]||""
+          )
+        );
+
+      const readRecords=records
+        .filter(record=>record.is_read)
+        .sort((a,b)=>
+          (clientNames[a.client_id]||"").localeCompare(
+            clientNames[b.client_id]||""
+          )
+        );
+
+      const total=records.length;
+      const unreadCount=unreadRecords.length;
+      const readCount=readRecords.length;
+      const percentage=total?readCount/total*100:0;
+
+      const stats=document.createElement("div");
+      stats.className="notification-history-stats";
+      stats.textContent=
+        "Read: "+readCount+"  ·  Unread: "+unreadCount+
+        "  ·  Total: "+total;
+      card.appendChild(stats);
+
+      const progress=document.createElement("div");
+      progress.className="notification-history-progress";
+
+      const progressRead=document.createElement("div");
+      progressRead.className="notification-history-progress-read";
+      progressRead.style.width=percentage+"%";
+
+      progress.appendChild(progressRead);
+      card.appendChild(progress);
+
+      const details=document.createElement("details");
+      details.className="notification-history-details";
+
+      const summary=document.createElement("summary");
+      summary.textContent="View recipients";
+      details.appendChild(summary);
+
+      function addRecipientSection(title,recipientRecords,status){
+        const section=document.createElement("div");
+        section.className="notification-recipient-group";
+
+        const sectionHeading=document.createElement("h4");
+        sectionHeading.textContent=
+          title+" ("+recipientRecords.length+")";
+        section.appendChild(sectionHeading);
+
+        if(recipientRecords.length===0){
+          const empty=document.createElement("p");
+          empty.textContent="No clients";
+          section.appendChild(empty);
+        }
+
+        recipientRecords.forEach(record=>{
+          const row=document.createElement("div");
+          row.className="notification-recipient-row";
+
+          const name=document.createElement("span");
+          name.textContent=
+            clientNames[record.client_id]||"Client";
+
+          const badge=document.createElement("span");
+          badge.className="notification-recipient-status";
+          badge.textContent=status;
+
+          row.append(name,badge);
+          section.appendChild(row);
+        });
+
+        details.appendChild(section);
+      }
+
+      addRecipientSection("Unread",unreadRecords,"Unread");
+      addRecipientSection("Read",readRecords,"Read");
+
+      card.appendChild(details);
       list.appendChild(card);
     });
 
@@ -6879,6 +7108,7 @@ function backFromNotificationsManagement(){
     list.textContent="Could not load notifications: "+error.message;
   }
 }
+
   async function sendNotification(event){
   event.preventDefault();
 
@@ -6916,12 +7146,15 @@ function backFromNotificationsManagement(){
       throw new Error("No clients found to receive this notification.");
     }
 
-    const notifications=targetClients.map(record=>({
-      coach_id:currentUser.id,
-      client_id:record.id,
-      title,
-      message
-    }));
+  const announcementId=recipient==="all"?crypto.randomUUID():null;
+
+const notifications=targetClients.map(record=>({
+  coach_id:currentUser.id,
+  client_id:record.id,
+  title,
+  message,
+  announcement_id:announcementId
+}));
 
     const {error}=await client
       .from("client_notifications")

@@ -635,6 +635,56 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   font-weight:700;
   text-align:center;
 }
+  /* COACH CLIENT SEARCH & COMPACT CARDS */
+
+.progress-client-search{
+  width:100%;
+  box-sizing:border-box;
+  background:#191919;
+  color:#fff;
+  border:1px solid #454545;
+  border-radius:12px;
+  padding:13px 15px;
+  font-size:14px;
+  margin:0 0 16px;
+  outline:none;
+}
+
+.progress-client-search:focus{
+  border-color:#d4af37;
+}
+
+.progress-client-search::placeholder{
+  color:#888;
+}
+
+.progress-client-card{
+  padding:14px;
+  border-color:#343434;
+  border-radius:14px;
+  gap:12px;
+}
+
+.progress-client-card .progress-metric{
+  padding:11px;
+  border-radius:11px;
+}
+
+.progress-client-card .progress-metric-value{
+  font-size:21px;
+}
+
+.progress-client-card .progress-history-button{
+  margin-top:12px;
+  padding:11px;
+}
+
+.progress-search-empty{
+  color:#aaa;
+  text-align:center;
+  padding:20px 10px;
+  font-size:13px;
+}
   /* PROGRESS DASHBOARD */
 .progress-dashboard{
   display:flex;
@@ -7088,7 +7138,12 @@ function renderProgressRecords(records,clientMode = false){
     list.textContent = "No clients found.";
     return;
   }
+const search = workoutElement("input","progress-client-search");
+search.type = "search";
+search.placeholder = "Search clients by name...";
+search.setAttribute("aria-label","Search clients");
 
+list.appendChild(search);
   const overview = workoutElement("div","progress-dashboard");
 
   progressClients.forEach(person=>{
@@ -7098,8 +7153,9 @@ function renderProgressRecords(records,clientMode = false){
 
     const latest = clientRecords[0];
 
-    const card = workoutElement("div","progress-panel");
+  const card = workoutElement("div","progress-panel progress-client-card");
     card.style.marginTop = "0";
+    card.dataset.clientName = person.full_name.toLowerCase();
 
     const header = workoutElement("div","progress-client-header");
 
@@ -7192,6 +7248,32 @@ function renderProgressRecords(records,clientMode = false){
 
     card.appendChild(viewButton);
     overview.appendChild(card);
+  });
+
+  const emptyMessage = workoutElement(
+    "p",
+    "progress-search-empty",
+    "No matching clients found."
+  );
+
+  emptyMessage.style.display = "none";
+  overview.appendChild(emptyMessage);
+
+  search.addEventListener("input",()=>{
+    const query = search.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    Array.from(overview.children).forEach(card=>{
+      if(!card.dataset.clientName) return;
+
+      const matches = card.dataset.clientName.includes(query);
+
+      card.style.display = matches ? "" : "none";
+
+      if(matches) visibleCount++;
+    });
+
+    emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
   });
 
   list.appendChild(overview);

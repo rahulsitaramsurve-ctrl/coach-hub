@@ -57,7 +57,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   width:100%;
   min-width:0;
 }
-  /* Management Grid */
+   /* Management Grid */
 #coachFeatures:not(.hidden){
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -952,6 +952,142 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
     padding:14px;
   }
 }
+  /* RULES MANAGEMENT */
+
+#rulesManagementSection .rules-management-card{
+  background:#191919;
+  border:1px solid #383838;
+  border-radius:16px;
+  padding:17px;
+}
+
+#rulesManagementSection #rulesManagementList > .feature{
+  background:#202020;
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:15px;
+  margin-top:12px;
+}
+
+#rulesManagementSection #rulesManagementList h3{
+  color:#f4c542;
+  font-size:16px;
+  margin-bottom:10px;
+}
+
+#rulesManagementSection #rulesManagementList p{
+  line-height:1.6;
+}
+
+#rulesManagementSection #rulesManagementList button{
+  width:calc(50% - 5px);
+  margin-top:14px;
+}
+
+#rulesManagementSection #rulesManagementList button + button{
+  margin-left:6px;
+}
+
+#rulesManagementSection #rulesManagementList button.secondary{
+  background:#482626;
+  color:#ffaaaa;
+  border:1px solid #633535;
+}
+  #rulesManagementSection #rulesForm{
+  background:#202020;
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:16px;
+  margin-top:15px;
+}
+
+#rulesManagementSection #rulesForm input:not([type="checkbox"]),
+#rulesManagementSection #rulesForm textarea{
+  box-sizing:border-box;
+  width:100%;
+  margin-top:7px;
+  margin-bottom:15px;
+}
+
+#rulesManagementSection #rulesForm textarea{
+  min-height:120px;
+  resize:vertical;
+}
+  #rulesManagementSection #rulesForm > label{
+  display:block;
+  color:#d4af37;
+  font-size:13px;
+  font-weight:700;
+  margin-top:12px;
+  margin-bottom:6px;
+}
+
+#rulesManagementSection #rulesForm label:has(#ruleActive){
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#ddd;
+  font-weight:500;
+  margin:8px 0 16px;
+}
+
+#rulesManagementSection #ruleActive{
+  width:18px;
+  height:18px;
+  accent-color:#f4c542;
+  flex-shrink:0;
+}
+  #rulesManagementSection #rulesManagementList .feature p + p{
+  display:inline-block;
+  margin-top:12px;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#292518;
+  border:1px solid #514323;
+  color:#e5c65b;
+  font-size:11px;
+  font-weight:700;
+}
+  #rulesManagementSection #rulesManagementList button{
+  box-sizing:border-box;
+  width:calc(50% - 4px);
+  margin:14px 0 0;
+  padding:12px 8px;
+  font-size:13px;
+}
+
+#rulesManagementSection #rulesManagementList button + button{
+  margin-left:8px;
+}
+  /* CLIENT RULES PRESENTATION */
+
+#rulesSection .rules-client-card{
+  background:#191919;
+  border:1px solid #383838;
+  border-radius:16px;
+  padding:17px;
+}
+
+#rulesSection #rulesList > .feature{
+  background:linear-gradient(145deg,#242424,#191919);
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:17px;
+  margin-top:13px;
+}
+
+#rulesSection #rulesList h3{
+  color:#f4c542;
+  font-size:16px;
+  line-height:1.5;
+}
+
+#rulesSection #rulesList p{
+  color:#ccc;
+  font-size:13px;
+  line-height:1.75;
+  overflow-wrap:anywhere;
+}
 
 </style>
 </head>
@@ -1195,7 +1331,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </section>
   <!-- RULES & REGULATIONS -->
 <section id="rulesSection" class="hidden">
-  <div class="card">
+ <div class="card rules-client-card">
     <button id="backFromRulesButton" class="secondary" type="button">
       ← Back to Dashboard
     </button>
@@ -1226,8 +1362,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </section>
   <!-- COACH RULES MANAGEMENT -->
 <section id="rulesManagementSection" class="hidden">
-  <div class="card">
-    <button id="backFromRulesManagementButton" class="secondary" type="button">
+  <div class="card rules-management-card">    <button id="backFromRulesManagementButton" class="secondary" type="button">
       ← Back to Dashboard
     </button>
 

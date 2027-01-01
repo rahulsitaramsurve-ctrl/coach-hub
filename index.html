@@ -1088,6 +1088,105 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   line-height:1.75;
   overflow-wrap:anywhere;
 }
+  /* NOTIFICATION MANAGEMENT */
+
+#notificationsManagementSection .notifications-management-card,
+#myNotificationsSection .my-notifications-card{
+  background:#191919;
+  border:1px solid #383838;
+  border-radius:16px;
+  padding:17px;
+}
+
+#notificationsManagementSection #notificationForm{
+  background:#202020;
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:16px;
+  margin-top:15px;
+}
+
+#notificationsManagementSection #notificationForm label{
+  display:block;
+  color:#d4af37;
+  font-size:13px;
+  font-weight:700;
+  margin:12px 0 6px;
+}
+
+#notificationsManagementSection #notificationForm input,
+#notificationsManagementSection #notificationForm select,
+#notificationsManagementSection #notificationForm textarea{
+  box-sizing:border-box;
+  width:100%;
+  margin-bottom:14px;
+}
+
+#notificationsManagementSection #notificationForm textarea{
+  min-height:120px;
+  resize:vertical;
+}
+
+#notificationsManagementSection #notificationsManagementList > .feature,
+#myNotificationsSection #myNotificationsList > .feature{
+  background:linear-gradient(145deg,#242424,#191919);
+  border:1px solid #383838;
+  border-radius:13px;
+  padding:16px;
+  margin-top:13px;
+}
+
+#notificationsManagementSection #notificationsManagementList h3,
+#myNotificationsSection #myNotificationsList h3{
+  color:#f4c542;
+  font-size:16px;
+  line-height:1.5;
+}
+
+#notificationsManagementSection #notificationsManagementList p,
+#myNotificationsSection #myNotificationsList p{
+  color:#bbb;
+  font-size:13px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+
+#notificationsManagementSection #notificationsManagementList p:last-of-type,
+#myNotificationsSection #myNotificationsList p:first-of-type{
+  display:inline-block;
+  margin-top:12px;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#292518;
+  border:1px solid #514323;
+  color:#e5c65b;
+  font-size:11px;
+  font-weight:700;
+}
+
+#myNotificationsSection #myNotificationsList button{
+  width:100%;
+  margin-top:14px;
+}
+  #notificationsManagementSection #sendNotificationButton,
+#myNotificationsSection #myNotificationsList button{
+  width:100%;
+  box-sizing:border-box;
+  padding:13px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:700;
+}
+
+#notificationsManagementSection #sendNotificationButton{
+  margin-top:5px;
+}
+
+#myNotificationsSection #myNotificationsList button{
+  background:#292518;
+  color:#e5c65b;
+  border:1px solid #8b7128;
+}
 
 </style>
 </head>
@@ -1346,8 +1445,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </section>
   <!-- CLIENT NOTIFICATIONS -->
 <section id="myNotificationsSection" class="hidden">
-  <div class="card">
-    <button id="backFromMyNotificationsButton" class="secondary" type="button">
+   <div class="card my-notifications-card">    <button id="backFromMyNotificationsButton" class="secondary" type="button">
       ← Back to Dashboard
     </button>
 
@@ -1402,8 +1500,7 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 </section>
  <!-- COACH NOTIFICATIONS MANAGEMENT -->
 <section id="notificationsManagementSection" class="hidden">
-  <div class="card">
-    <button id="backFromNotificationsButton" class="secondary" type="button">
+   <div class="card notifications-management-card">    <button id="backFromNotificationsButton" class="secondary" type="button">
       ← Back to Dashboard
     </button>
 

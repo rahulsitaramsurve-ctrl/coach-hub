@@ -635,6 +635,46 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
   font-weight:700;
   text-align:center;
 }
+  /* COACH ASSESSMENT HISTORY */
+
+.progress-history-record{
+  background:#191919;
+  border:1px solid #343434;
+  border-radius:13px;
+  padding:15px;
+  margin-top:14px;
+}
+
+.progress-history-record .progress-timeline-date{
+  margin-bottom:12px;
+}
+
+.progress-record-actions{
+  display:flex;
+  gap:10px;
+  margin-top:16px;
+}
+
+.progress-record-actions button{
+  flex:1;
+  margin:0;
+  padding:11px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.progress-record-actions button:first-child{
+  background:#292518;
+  border:1px solid #8b7128;
+  color:#e5c65b;
+}
+
+.progress-record-actions button:last-child{
+  background:#241919;
+  border:1px solid #633535;
+  color:#e58b8b;
+}
   /* COACH CLIENT SEARCH & COMPACT CARDS */
 
 .progress-client-search{
@@ -1938,6 +1978,7 @@ let editingDietId = null;
 let progressClients = [];
   let selectedProgressClientId = null;
   let selectedMyProgressMetric = "weight_kg";
+  let selectedCoachProgressMetric = "weight_kg";
   let allProgressRecords = [];
 let editingProgressId = null;
 let workoutDayCounter = 0;
@@ -7279,7 +7320,8 @@ list.appendChild(search);
   list.appendChild(overview);
 }
 
-  function openProgressClientHistory(clientId){
+ 
+function openProgressClientHistory(clientId){
   selectedProgressClientId = clientId;
 
   const person = progressClients.find(
@@ -7295,6 +7337,8 @@ list.appendChild(search);
   history.style.display = "block";
 
   $("progressRecordsList").style.display = "none";
+
+  const dashboard = workoutElement("div","progress-dashboard");
 
   const backButton = workoutElement(
     "button",
@@ -7312,14 +7356,6 @@ list.appendChild(search);
 
   history.appendChild(backButton);
 
-  history.appendChild(
-    workoutElement(
-      "h2",
-      "",
-      (person ? person.full_name : "Client") + " - Progress History"
-    )
-  );
-
   if(records.length === 0){
     history.appendChild(
       workoutElement("p","","No progress records found.")
@@ -7327,101 +7363,304 @@ list.appendChild(search);
     return;
   }
 
-  // Latest vs previous comparison
-  if(records.length >= 2){
-    const latest = records[0];
-    const previous = records[1];
+  const latest = records[0];
+  const previous = records.length > 1 ? records[1] : null;
 
-    const comparison = workoutElement("div","card");
-    comparison.style.marginTop = "16px";
+  const metrics = [
+    {key:"weight_kg",label:"Weight",unit:"kg"},
+    {key:"body_fat_percentage",label:"Body Fat",unit:"%"},
+    {key:"chest_cm",label:"Chest",unit:"cm"},
+    {key:"waist_cm",label:"Waist",unit:"cm"},
+    {key:"hips_cm",label:"Hips",unit:"cm"},
+    {key:"arm_cm",label:"Arms",unit:"cm"},
+    {key:"thigh_cm",label:"Thighs",unit:"cm"}
+  ];
+
+  // Client overview header
+  const hero = workoutElement("div","progress-hero");
+
+  hero.appendChild(
+    workoutElement(
+      "div",
+      "progress-eyebrow",
+      "CLIENT PROGRESS"
+    )
+  );
+
+  hero.appendChild(
+    workoutElement(
+      "h2",
+      "",
+      person ? person.full_name : "Client"
+    )
+  );
+
+  hero.appendChild(
+    workoutElement(
+      "div",
+      "progress-hero-date",
+      "Latest assessment · " + latest.record_date
+    )
+  );
+
+  hero.appendChild(
+    workoutElement(
+      "p",
+      "progress-hero-date",
+      records.length + " assessment records available"
+    )
+  );
+
+  dashboard.appendChild(hero);
+
+  // Latest measurements
+  dashboard.appendChild(
+    workoutElement(
+      "h3",
+      "progress-panel-title",
+      "Latest Measurements"
+    )
+  );
+
+  const metricGrid = workoutElement("div","progress-metric-grid");
+
+  metrics.forEach(metric=>{
+    const value = latest[metric.key];
+    const tile = workoutElement("div","progress-metric");
+
+    tile.appendChild(
+      workoutElement(
+        "div",
+        "progress-metric-label",
+        metric.label
+      )
+    );
+
+    tile.appendChild(
+      workoutElement(
+        "div",
+        "progress-metric-value",
+        value !== null && value !== undefined && value !== ""
+          ? value + " " + metric.unit
+          : "—"
+      )
+    );
+
+    if(previous){
+      const oldValue = previous[metric.key];
+
+      if(
+        value !== null && value !== undefined && value !== "" &&
+        oldValue !== null && oldValue !== undefined && oldValue !== ""
+      ){
+        const difference = Number(value)-Number(oldValue);
+        const sign = difference > 0 ? "+" : "";
+
+        tile.appendChild(
+          workoutElement(
+            "div",
+            "progress-metric-change",
+            sign + difference.toFixed(2) + " " + metric.unit
+          )
+        );
+      }
+    }
+
+    metricGrid.appendChild(tile);
+  });
+
+  dashboard.appendChild(metricGrid);
+
+  // Measurement trend chart
+  const chartPanel = workoutElement("div","progress-panel");
+
+  chartPanel.appendChild(
+    workoutElement(
+      "h3",
+      "progress-panel-title",
+      "Measurement Trends"
+    )
+  );
+
+  chartPanel.appendChild(
+    workoutElement(
+      "p",
+      "progress-timeline-notes",
+      "Select a measurement to explore its history."
+    )
+  );
+
+  const selectorWrap = workoutElement("div","progress-selector-wrap");
+  const selector = workoutElement("div","progress-selector");
+
+  const swipeHint = workoutElement("div","progress-swipe-hint","›");
+  swipeHint.setAttribute("aria-label","Swipe to see more measurements");
+
+  selectorWrap.appendChild(selector);
+  selectorWrap.appendChild(swipeHint);
+
+  const chartContainer = workoutElement("div","progress-chart-wrap");
+
+  const selectedMetric = metrics.find(
+    metric=>metric.key === selectedCoachProgressMetric
+  ) || metrics[0];
+
+  selectedCoachProgressMetric = selectedMetric.key;
+
+  function updateCoachChart(metric){
+    selectedCoachProgressMetric = metric.key;
+
+    Array.from(selector.children).forEach(button=>{
+      button.classList.toggle(
+        "active",
+        button.dataset.metric === metric.key
+      );
+    });
+
+    renderMyProgressChart(
+      chartContainer,
+      records,
+      metric.key,
+      metric.unit
+    );
+  }
+
+  metrics.forEach(metric=>{
+    const button = workoutElement("button","",metric.label);
+
+    button.type = "button";
+    button.dataset.metric = metric.key;
+
+    button.addEventListener("click",()=>{
+      updateCoachChart(metric);
+    });
+
+    selector.appendChild(button);
+  });
+
+  chartPanel.appendChild(selectorWrap);
+  chartPanel.appendChild(chartContainer);
+
+  dashboard.appendChild(chartPanel);
+
+  updateCoachChart(selectedMetric);
+
+  // Latest versus previous comparison
+  if(previous){
+    const comparison = workoutElement("div","progress-panel");
 
     comparison.appendChild(
-      workoutElement("h3","","Latest vs Previous")
+      workoutElement(
+        "h3",
+        "progress-panel-title",
+        "Assessment Comparison"
+      )
     );
 
     comparison.appendChild(
       workoutElement(
         "p",
-        "",
-        latest.record_date + " vs " + previous.record_date
+        "progress-timeline-notes",
+        latest.record_date + " compared with " + previous.record_date
       )
     );
 
-    const measurements = [
-      ["Weight","weight_kg","kg"],
-      ["Body Fat","body_fat_percentage","%"],
-      ["Chest","chest_cm","cm"],
-      ["Waist","waist_cm","cm"],
-      ["Hips","hips_cm","cm"],
-      ["Arms","arm_cm","cm"],
-      ["Thighs","thigh_cm","cm"]
-    ];
-
-    measurements.forEach(([label,key,unit])=>{
-      const current = latest[key];
-      const old = previous[key];
+    metrics.forEach(metric=>{
+      const current = latest[metric.key];
+      const old = previous[metric.key];
 
       if(
-        current !== null && current !== undefined &&
-        old !== null && old !== undefined
-      ){
-        const difference = Number(current) - Number(old);
-        const sign = difference > 0 ? "+" : "";
+        current === null || current === undefined || current === "" ||
+        old === null || old === undefined || old === ""
+      ) return;
 
-        comparison.appendChild(
-          workoutElement(
-            "p",
-            "",
-            label + ": " + old + " → " + current +
-            " " + unit + " (" + sign + difference.toFixed(2) + " " + unit + ")"
-          )
-        );
-      }
+      const difference = Number(current)-Number(old);
+      const sign = difference > 0 ? "+" : "";
+
+      const row = workoutElement("div","progress-comparison-row");
+
+      row.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-label",
+          metric.label
+        )
+      );
+
+      row.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-value",
+          old + " → " + current + " " + metric.unit +
+          " (" + sign + difference.toFixed(2) + ")"
+        )
+      );
+
+      comparison.appendChild(row);
     });
 
-    history.appendChild(comparison);
+    dashboard.appendChild(comparison);
   }
 
-  // Complete record history
-  history.appendChild(
-    workoutElement("h3","","All Progress Records")
+  // Assessment timeline and management
+  const timelinePanel = workoutElement("div","progress-panel");
+
+  timelinePanel.appendChild(
+    workoutElement(
+      "h3",
+      "progress-panel-title",
+      "Assessment History"
+    )
   );
 
-  records.forEach(record=>{
-    const card = workoutElement("div","card");
-    card.style.marginTop = "16px";
+  records.forEach((record,index)=>{
+    const card = workoutElement("div","progress-history-record");
 
     card.appendChild(
-      workoutElement("h3","","Progress - " + record.record_date)
+      workoutElement(
+        "div",
+        "progress-timeline-date",
+        record.record_date + (index === 0 ? " · LATEST" : "")
+      )
     );
 
-    const measurements = [
-      ["Weight",record.weight_kg,"kg"],
-      ["Body Fat",record.body_fat_percentage,"%"],
-      ["Chest",record.chest_cm,"cm"],
-      ["Waist",record.waist_cm,"cm"],
-      ["Hips",record.hips_cm,"cm"],
-      ["Arms",record.arm_cm,"cm"],
-      ["Thighs",record.thigh_cm,"cm"]
-    ];
+    metrics.forEach(metric=>{
+      const value = record[metric.key];
 
-    measurements.forEach(([label,value,unit])=>{
-      if(value !== null && value !== undefined){
-        card.appendChild(
-          workoutElement(
-            "p",
-            "",
-            label + ": " + value + " " + unit
-          )
-        );
-      }
+      if(value === null || value === undefined || value === "") return;
+
+      card.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-row",
+          ""
+        )
+      );
+
+      const row = card.lastChild;
+
+      row.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-label",
+          metric.label
+        )
+      );
+
+      row.appendChild(
+        workoutElement(
+          "div",
+          "progress-comparison-value",
+          value + " " + metric.unit
+        )
+      );
     });
 
     if(record.strength_notes){
       card.appendChild(
         workoutElement(
           "p",
-          "",
+          "progress-timeline-notes",
           "Strength / Performance: " + record.strength_notes
         )
       );
@@ -7431,40 +7670,39 @@ list.appendChild(search);
       card.appendChild(
         workoutElement(
           "p",
-          "",
-          "Progress Notes: " + record.progress_notes
+          "progress-timeline-notes",
+          record.progress_notes
         )
       );
     }
 
-    const editButton = workoutElement(
-      "button",
-      "secondary",
-      "Edit"
-    );
+    const actions = workoutElement("div","progress-record-actions");
 
+    const editButton = workoutElement("button","secondary","Edit");
     editButton.type = "button";
+
     editButton.addEventListener("click",()=>{
       editProgressRecord(record);
     });
 
-    const deleteButton = workoutElement(
-      "button",
-      "secondary",
-      "Delete"
-    );
-
+    const deleteButton = workoutElement("button","secondary","Delete");
     deleteButton.type = "button";
+
     deleteButton.addEventListener("click",()=>{
       deleteProgressRecord(record.id);
     });
 
-    card.appendChild(editButton);
-    card.appendChild(deleteButton);
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
 
-    history.appendChild(card);
+    card.appendChild(actions);
+    timelinePanel.appendChild(card);
   });
+
+  dashboard.appendChild(timelinePanel);
+  history.appendChild(dashboard);
 }
+
 async function loadProgressRecords(){
   $("progressRecordsList").innerHTML = "Loading progress records...";
 

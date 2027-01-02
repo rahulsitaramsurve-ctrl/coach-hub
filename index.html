@@ -8019,13 +8019,21 @@
       }
     }
     function openOnboarding() {
-      if (currentRole !== "coach") return;
+  console.log("Client Onboarding button clicked");
+  console.log("Current role:", currentRole);
 
-      hideAllSections();
-      $("onboardingManagement").classList.remove("hidden");
+  if (currentRole !== "coach") {
+    console.log("Stopped: currentRole is not coach");
+    return;
+  }
 
-      loadOnboardingStatus();
-    }
+  hideAllSections();
+  $("onboardingManagement").classList.remove("hidden");
+
+  console.log("Client Applications section opened");
+
+  loadOnboardingStatus();
+}
 
     function backFromOnboarding() {
       hideAllSections();

@@ -1325,6 +1325,40 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <div id="authMessage" class="message" role="status"></div>
 <p class="small">Coach Hub • Strength, Performance & Client Management</p>
 </section>
+
+<!-- NEW CLIENT APPLICATION ALERT -->
+<div id="newApplicationAlert" class="hidden"
+     style="position:fixed; top:20px; right:20px; z-index:9999;
+            width:320px; max-width:calc(100% - 40px);
+            background:#202020; border:1px solid #f4c542;
+            border-radius:14px; padding:18px;
+            box-shadow:0 12px 35px rgba(0,0,0,0.45);">
+
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <strong style="color:#f4c542;">New Client Application</strong>
+    <button id="dismissApplicationAlert"
+            type="button"
+            style="background:none; border:none; color:#aaa; font-size:20px;">
+      ×
+    </button>
+  </div>
+
+  <p id="newApplicationAlertName"
+     style="margin:14px 0 6px; color:#fff; font-weight:600;">
+  </p>
+
+  <p style="margin:0 0 16px; color:#aaa; font-size:13px;">
+    A new client has submitted their profile for approval.
+  </p>
+
+  <button id="reviewNewApplicationButton"
+          type="button"
+          class="primary"
+          style="width:100%;">
+    Review Application
+  </button>
+</div>
+
 <!-- CLIENT ONBOARDING FORM -->
 <section id="clientOnboardingSection" class="hidden">
 
@@ -2447,6 +2481,7 @@ const SUPABASE_KEY = "sb_publishable_QmYK0RYg2JucfrmM_CK2Pw_sJ_LekjI";
 const $ = id => document.getElementById(id);
 
 let client;
+let onboardingChannel = null;
 let isRegister = false;
 let currentUser = null;
 let currentRole = null;
@@ -2641,6 +2676,7 @@ async function loadDashboard(user){
     showDashboard();
     $("coachOverview").classList.remove("hidden");
     $("coachFeatures").classList.remove("hidden");
+    subscribeToOnboardingApplications();
     return;
   }
 
@@ -2762,47 +2798,24 @@ async function handleAuth(event){
 
 async function logout(){
   const {error}=await client.auth.signOut();
-  if(error){showMessage("dashboardMessage",error.message);return;}
-  currentUser=null;currentRole=null;showAuth();showMessage("authMessage","You have logged out.");
-}
 
-function openClientManagement(){
-  if(!currentUser||currentRole!=="coach"){showMessage("dashboardMessage","Coach access required.");return;}
-  hideAllSections();$("clientManagement").classList.remove("hidden");
-  $("clientFormCard").classList.add("hidden");$("clientSearch").value="";
-  loadClients();
-}
-  async function openClientProfile(record){
-  if(!currentUser||currentRole!=="coach"){
-    showMessage("dashboardMessage","Coach access required.");
+  if(error){
+    showMessage("dashboardMessage",error.message);
     return;
   }
 
-  selectedClientProfile=record;
-  hideAllSections();
-  $("clientProfileSection").classList.remove("hidden");
+  if(onboardingChannel){
+    await client.removeChannel(onboardingChannel);
+    onboardingChannel = null;
+  }
 
-  $("profilePersonalInfo").textContent="Loading...";
-  $("profilePackageInfo").textContent="Loading...";
-  $("profilePaymentInfo").textContent="Loading...";
-  $("profileAttendanceInfo").textContent="Loading...";
-  $("profileWorkoutInfo").textContent="Loading...";
-  $("profileDietInfo").textContent="Loading...";
-  $("profileProgressInfo").textContent="Loading...";
+  $("newApplicationAlert").classList.add("hidden");
 
-  await loadClientProfile();
-}
-function backToDashboard(){showDashboard();$("clientFormCard").classList.add("hidden");}
+  currentUser=null;
+  currentRole=null;
 
-function setClientFormVisible(visible){
-  $("clientFormCard").classList.toggle("hidden",!visible);
-  if(visible)$("clientFormCard").scrollIntoView({behavior:"smooth",block:"start"});
-}
-function resetClientForm(){
-  $("clientForm").reset();editingClientId=null;
-  $("clientFormTitle").textContent="Add New Client";
-  $("saveClientButton").textContent="Save Client";
-  showMessage("clientFormMessage","");
+  showAuth();
+  showMessage("authMessage","You have logged out.");
 }
 function addNewClient(){resetClientForm();setClientFormVisible(true);}
 
@@ -9126,6 +9139,39 @@ chartPanel.appendChild(selectorWrap);
   container.appendChild(svg);
 }
 
+function subscribeToOnboardingApplications(){
+  if(currentRole !== "coach" || !currentUser) return;
+
+  if(onboardingChannel){
+    client.removeChannel(onboardingChannel);
+    onboardingChannel = null;
+  }
+
+  onboardingChannel = client
+    .channel("onboarding-applications-" + currentUser.id)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "client_onboarding_applications",
+        filter: "coach_id=eq." + currentUser.id
+      },
+      payload => {
+        const application = payload.new;
+
+        $("newApplicationAlertName").textContent =
+          application.full_name || "New client";
+
+        $("newApplicationAlert").classList.remove("hidden");
+
+        loadOnboardingStatus();
+      }
+    )
+    .subscribe();
+}
+
+
 async function startApp(){ 
   try{
     client=createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -9252,6 +9298,14 @@ $("openRulesManagementButton").addEventListener("click",openRulesManagement);
 $("backFromRulesManagementButton").addEventListener("click",backFromRulesManagement);
 $("backFromOnboardingButton").addEventListener("click",backFromOnboarding);
 $("refreshOnboardingButton").addEventListener("click",loadOnboardingStatus);
+$("dismissApplicationAlert").addEventListener("click",()=>{
+  $("newApplicationAlert").classList.add("hidden");
+});
+
+$("reviewNewApplicationButton").addEventListener("click",()=>{
+  $("newApplicationAlert").classList.add("hidden");
+  openOnboarding();
+});
 $("openMyProgressButton").addEventListener("click",openMyProgress);
 $("openMyPaymentStatusButton").addEventListener("click",openMyPaymentStatus);
 $("backFromMyPaymentStatusButton").addEventListener("click",backFromMyPaymentStatus);

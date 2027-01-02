@@ -1325,6 +1325,121 @@ hr{border:0;border-top:1px solid #333;margin:18px 0}
 <div id="authMessage" class="message" role="status"></div>
 <p class="small">Coach Hub • Strength, Performance & Client Management</p>
 </section>
+<!-- CLIENT ONBOARDING FORM -->
+<section id="clientOnboardingSection" class="hidden">
+
+  <div class="card">
+    <div class="section-heading">
+      <h2>Complete Your Profile</h2>
+      <p style="color:#aaa">
+        Before accessing Coach Hub, please complete your personal
+        and fitness details.
+      </p>
+    </div>
+
+    <form id="clientOnboardingForm">
+
+      <label>Full Name</label>
+      <input id="onboardingFullName" type="text" required>
+
+      <label>Phone Number</label>
+      <input id="onboardingPhone" type="tel" required>
+
+      <label>Email Address</label>
+      <input id="onboardingEmail" type="email" readonly>
+
+      <label>Date of Birth</label>
+      <input id="onboardingDOB" type="date" required>
+
+      <label>Gender</label>
+      <select id="onboardingGender" required>
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+
+      <label>Height (cm)</label>
+      <input id="onboardingHeight" type="number"
+        min="1" step="0.1" required>
+
+      <label>Current Weight (kg)</label>
+      <input id="onboardingWeight" type="number"
+        min="1" step="0.1" required>
+
+      <label>Fitness Goal</label>
+      <textarea id="onboardingGoal"
+        placeholder="Tell us about your fitness goals..."
+        required></textarea>
+
+      <label>Injuries or Physical Limitations</label>
+      <textarea id="onboardingInjuries"
+        placeholder="Mention any injuries or limitations. Enter None if not applicable."></textarea>
+
+      <button type="submit" class="primary">
+        Submit Profile for Approval
+      </button>
+
+    </form>
+
+    <div id="clientOnboardingMessage"
+      class="message" role="status"></div>
+  </div>
+
+</section>
+
+
+<!-- APPLICATION PENDING -->
+<section id="clientApplicationPendingSection" class="hidden">
+
+  <div class="card">
+    <h2>Application Under Review</h2>
+    <p>Your profile has been submitted successfully.</p>
+    <p style="color:#aaa">
+      Your coach will review your details. You can access
+      your client dashboard once your application is approved.
+    </p>
+    <div id="pendingApplicationDetails"></div>
+  </div>
+
+</section>
+
+
+<!-- APPLICATION CHANGES REQUESTED -->
+<section id="clientApplicationChangesSection" class="hidden">
+
+  <div class="card">
+    <h2>Changes Requested</h2>
+    <p>Your coach has requested some changes to your profile.</p>
+
+    <div id="clientCoachNotes"
+      class="message" role="status"></div>
+
+    <p style="color:#aaa">
+      Please update your details and resubmit your application.
+    </p>
+    <button id="editOnboardingButton" class="primary" type="button">
+      Update My Profile
+    </button>
+  </div>
+
+</section>
+
+
+<!-- APPLICATION REJECTED -->
+<section id="clientApplicationRejectedSection" class="hidden">
+
+  <div class="card">
+    <h2>Application Not Approved</h2>
+    <p style="color:#aaa">
+      Your application has not been approved.
+      Please contact your coach for further information.
+    </p>
+    <div id="rejectedApplicationNotes"></div>
+  </div>
+
+</section>
 
 <section id="dashboard" class="hidden">
 <div class="card">
@@ -2398,6 +2513,10 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "rulesManagementSection",
     "notificationsManagementSection",
     "myNotificationsSection"
+    "clientOnboardingSection",
+"clientApplicationPendingSection",
+"clientApplicationChangesSection",
+"clientApplicationRejectedSection",
   ].forEach(id=>{
     const section=$(id);
     if(section){
@@ -2423,31 +2542,198 @@ function toggleMode(){
   showMessage("authMessage","");
 }
 
+async function submitClientOnboarding(event){
+  event.preventDefault();
+
+  const message = $("clientOnboardingMessage");
+  message.textContent = "Submitting your application...";
+
+  const fullName = $("onboardingFullName").value.trim();
+  const phone = $("onboardingPhone").value.trim();
+  const dob = $("onboardingDOB").value;
+  const gender = $("onboardingGender").value;
+  const height = Number($("onboardingHeight").value);
+  const weight = Number($("onboardingWeight").value);
+  const goal = $("onboardingGoal").value.trim();
+  const injuries = $("onboardingInjuries").value.trim();
+
+  if(!fullName || !phone || !dob || !gender || !goal ||
+     !Number.isFinite(height) || height <= 0 ||
+     !Number.isFinite(weight) || weight <= 0){
+    message.textContent = "Please complete all required fields correctly.";
+    return;
+  }
+
+  const {data,error} = await client.rpc(
+    "submit_client_onboarding_application",
+    {
+      p_full_name: fullName,
+      p_phone: phone,
+      p_date_of_birth: dob,
+      p_gender: gender,
+      p_height_cm: height,
+      p_current_weight_kg: weight,
+      p_fitness_goal: goal,
+      p_injury_notes: injuries
+    }
+  );
+
+  if(error){
+    message.textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  hideAllSections();
+  $("clientApplicationPendingSection").classList.remove("hidden");
+
+  $("pendingApplicationDetails").textContent =
+    "Your application has been submitted and is awaiting coach review.";
+
+  $("clientOnboardingForm").reset();
+}
+
+
+
 async function loadDashboard(user){
-  currentUser=user;
-  showDashboard();
-  $("userName").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"User";
-  $("userRole").textContent="Loading role...";
+  currentUser = user;
+
+  hideAllSections();
+
+  $("userName").textContent =
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "User";
+
+  $("userRole").textContent = "Loading...";
   $("coachFeatures").classList.add("hidden");
   $("clientFeatures").classList.add("hidden");
   showMessage("dashboardMessage","");
 
-  const {data,error}=await client.from("profiles").select("role, full_name").eq("id",user.id).maybeSingle();
-  if(error){$("userRole").textContent="Profile error";showMessage("dashboardMessage",error.message);return;}
-  if(!data){$("userRole").textContent="Profile missing";showMessage("dashboardMessage","Your profile was not found.");return;}
+  const {data:profile,error:profileError} = await client
+    .from("profiles")
+    .select("role, full_name")
+    .eq("id",user.id)
+    .maybeSingle();
 
-  currentRole=data.role;
-  $("userRole").textContent=data.role||"client";
-  if(data.full_name)$("userName").textContent=data.full_name;
- if(data.role==="coach"){
-  $("coachOverview").classList.remove("hidden");
-  $("coachFeatures").classList.remove("hidden");
+  if(profileError){
+    $("authSection").classList.remove("hidden");
+    showMessage("authMessage",profileError.message);
+    return;
+  }
+
+  if(!profile){
+    $("authSection").classList.remove("hidden");
+    showMessage("authMessage","Your profile was not found.");
+    return;
+  }
+
+  currentRole = profile.role;
+  $("userRole").textContent = profile.role || "client";
+
+  if(profile.full_name){
+    $("userName").textContent = profile.full_name;
+  }
+
+  // COACH ACCESS
+  if(profile.role === "coach"){
+    showDashboard();
+    $("coachOverview").classList.remove("hidden");
+    $("coachFeatures").classList.remove("hidden");
+    return;
+  }
+
+  // CHECK WHETHER CLIENT IS ALREADY APPROVED
+  const {data:clientRecord,error:clientError} = await client
+    .from("clients")
+    .select("id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(clientError){
+    $("authSection").classList.remove("hidden");
+    showMessage("authMessage",clientError.message);
+    return;
+  }
+
+  // EXISTING LINKED CLIENT
+  if(clientRecord){
+    showDashboard();
+    $("clientFeatures").classList.remove("hidden");
+    await loadUnreadNotificationCount();
+    return;
+  }
+
+  // NEW CLIENT: CHECK APPLICATION
+  const {data:application,error:applicationError} = await client
+    .from("client_onboarding_applications")
+    .select("*")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(applicationError){
+    $("authSection").classList.remove("hidden");
+    showMessage("authMessage",applicationError.message);
+    return;
+  }
+
+  // NO APPLICATION: SHOW ONBOARDING FORM
+  if(!application){
+    $("clientOnboardingForm").reset();
+
+    $("onboardingFullName").value =
+      profile.full_name || user.user_metadata?.full_name || "";
+
+    $("onboardingEmail").value = user.email || "";
+
+    $("clientOnboardingSection").classList.remove("hidden");
+    return;
+  }
+
+  // FILL FORM WITH SAVED APPLICATION DETAILS
+  $("onboardingFullName").value = application.full_name || "";
+  $("onboardingPhone").value = application.phone || "";
+  $("onboardingEmail").value = application.email || user.email || "";
+  $("onboardingDOB").value = application.date_of_birth || "";
+  $("onboardingGender").value = application.gender || "";
+  $("onboardingHeight").value = application.height_cm || "";
+  $("onboardingWeight").value = application.current_weight_kg || "";
+  $("onboardingGoal").value = application.fitness_goal || "";
+  $("onboardingInjuries").value = application.injury_notes || "";
+
+  // PENDING APPLICATION
+  if(application.status === "pending"){
+    $("pendingApplicationDetails").textContent =
+      "Your application is awaiting coach review.";
+
+    $("clientApplicationPendingSection").classList.remove("hidden");
+    return;
+  }
+
+  // CHANGES REQUESTED
+  if(application.status === "changes_requested"){
+    $("clientCoachNotes").textContent =
+      application.coach_notes || "Please review and update your details.";
+
+    $("clientApplicationChangesSection").classList.remove("hidden");
+    return;
+  }
+
+  // REJECTED APPLICATION
+  if(application.status === "rejected"){
+    $("rejectedApplicationNotes").textContent =
+      application.coach_notes || "Please contact your coach for further information.";
+
+    $("clientApplicationRejectedSection").classList.remove("hidden");
+    return;
+  }
+
+  $("authSection").classList.remove("hidden");
+  showMessage(
+    "authMessage",
+    "Your application status could not be verified. Please contact your coach."
+  );
 }
-  else $("clientFeatures").classList.remove("hidden");
-if(data.role==="client"){
-  await loadUnreadNotificationCount();
-}
-}
+
 
 async function handleAuth(event){
   event.preventDefault();
@@ -8845,6 +9131,10 @@ hideAllSections();
 $("authSection").classList.remove("hidden");
     // Authentication
     $("authForm").addEventListener("submit",handleAuth);
+    $("clientOnboardingForm").addEventListener(
+  "submit",
+  submitClientOnboarding
+);
     $("toggleButton").addEventListener("click",toggleMode);
     $("logoutButton").addEventListener("click",logout);
 

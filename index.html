@@ -2817,6 +2817,64 @@ async function logout(){
   showAuth();
   showMessage("authMessage","You have logged out.");
 }
+function openClientManagement(){
+  if(!currentUser||currentRole!=="coach"){
+    showMessage("dashboardMessage","Coach access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("clientManagement").classList.remove("hidden");
+  $("clientFormCard").classList.add("hidden");
+  $("clientSearch").value="";
+
+  loadClients();
+}
+
+async function openClientProfile(record){
+  if(!currentUser||currentRole!=="coach"){
+    showMessage("dashboardMessage","Coach access required.");
+    return;
+  }
+
+  selectedClientProfile=record;
+  hideAllSections();
+  $("clientProfileSection").classList.remove("hidden");
+
+  $("profilePersonalInfo").textContent="Loading...";
+  $("profilePackageInfo").textContent="Loading...";
+  $("profilePaymentInfo").textContent="Loading...";
+  $("profileAttendanceInfo").textContent="Loading...";
+  $("profileWorkoutInfo").textContent="Loading...";
+  $("profileDietInfo").textContent="Loading...";
+  $("profileProgressInfo").textContent="Loading...";
+
+  await loadClientProfile();
+}
+
+function backToDashboard(){
+  showDashboard();
+  $("clientFormCard").classList.add("hidden");
+}
+
+function setClientFormVisible(visible){
+  $("clientFormCard").classList.toggle("hidden",!visible);
+
+  if(visible){
+    $("clientFormCard").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  }
+}
+
+function resetClientForm(){
+  $("clientForm").reset();
+  editingClientId=null;
+  $("clientFormTitle").textContent="Add New Client";
+  $("saveClientButton").textContent="Save Client";
+  showMessage("clientFormMessage","");
+}
 function addNewClient(){resetClientForm();setClientFormVisible(true);}
 
 function editClient(record){

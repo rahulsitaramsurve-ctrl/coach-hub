@@ -2506,23 +2506,17 @@ function showMessage(id,message){$(id).textContent=message||"";}
     "dietManagement",
     "myDietPlanSection",
     "progressManagement",
-    "onboardingManagement",
-    "myProgressSection",
-    "myPaymentStatusSection",
-    "rulesSection",
-    "rulesManagementSection",
-    "notificationsManagementSection",
-    "myNotificationsSection"
-    "clientOnboardingSection",
+"onboardingManagement",
+"myProgressSection",
+"myPaymentStatusSection",
+"rulesSection",
+"rulesManagementSection",
+"notificationsManagementSection",
+"myNotificationsSection",
+"clientOnboardingSection",
 "clientApplicationPendingSection",
 "clientApplicationChangesSection",
 "clientApplicationRejectedSection",
-  ].forEach(id=>{
-    const section=$(id);
-    if(section){
-      section.classList.add("hidden");
-    }
-  });
 }
 function showAuth(){hideAllSections();$("authSection").classList.remove("hidden");}
 function showDashboard(){hideAllSections();$("dashboard").classList.remove("hidden");}

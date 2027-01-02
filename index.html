@@ -9215,7 +9215,7 @@ function subscribeToOnboardingApplications(){
         table: "client_onboarding_applications",
         filter: "coach_id=eq." + currentUser.id
       },
-      payload => {
+            payload => {
         const application = payload.new;
 
         $("newApplicationAlertName").textContent =
@@ -9226,9 +9226,10 @@ function subscribeToOnboardingApplications(){
         loadOnboardingStatus();
       }
     )
-    .subscribe();
+    .subscribe((status, error) => {
+      console.log("Onboarding realtime status:", status, error || "");
+    });
 }
-
 
 async function startApp(){ 
   try{

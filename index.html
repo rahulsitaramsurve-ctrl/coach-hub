@@ -8190,8 +8190,6 @@ console.log(
         addField("Phone", "editOnboardingPhone", app.phone);
         addField("Email (verified)", "editOnboardingEmail", app.email, "email");
 
-        $("editOnboardingEmail").readOnly = true;
-
         addField("Date of Birth", "editOnboardingDOB", app.date_of_birth, "date");
 
         const genderLabel = document.createElement("label");
@@ -8253,6 +8251,7 @@ console.log(
 
         form.append(save, cancel);
         container.appendChild(form);
+        $("editOnboardingEmail").readOnly = true;
 
         form.addEventListener("submit", saveEditedOnboardingApplication);
       }

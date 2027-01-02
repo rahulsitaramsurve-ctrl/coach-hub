@@ -1668,209 +1668,218 @@
 
     </section>
 
-    <section id="dashboard" class="hidden">
-      <div class="card">
-        <h2>Welcome, <span id="userName">Coach</span></h2>
-        <div id="userRole" class="role">Loading...</div>
-        <p style="color:#aaa">Your coaching workspace.</p>
-      </div>
+      <section id="dashboard" class="hidden">
+        <div class="card">
+          <h2>Welcome, <span id="userName">Coach</span></h2>
+          <div id="userRole" class="role">Loading...</div>
+          <p style="color:#aaa">Your coaching workspace.</p>
+        </div>
 
-      <!-- Dashboard Overview -->
-      <div id="coachOverview" class="hidden">
-        <div class="dashboard-grid">
+        <!-- Dashboard Overview -->
+        <div id="coachOverview" class="hidden">
+          <div class="dashboard-grid">
 
-          <div class="stat-card">
-            <span class="stat-icon">👥</span>
-            <h2 id="activeClientsCount">—</h2>
-            <p>Active Clients</p>
+            <div class="stat-card">
+              <span class="stat-icon">👥</span>
+              <h2 id="activeClientsCount">—</h2>
+              <p>Active Clients</p>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-icon">📅</span>
+              <h2 id="todaySessionsCount">—</h2>
+              <p>Today's Sessions</p>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-icon">💳</span>
+              <h2 id="pendingPaymentsCount">—</h2>
+              <p>Pending Payments</p>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-icon">🔔</span>
+              <h2 id="unreadUpdatesCount">—</h2>
+              <p>Unread Updates</p>
+            </div>
+
           </div>
 
-          <div class="stat-card">
-            <span class="stat-icon">📅</span>
-            <h2 id="todaySessionsCount">—</h2>
-            <p>Today's Sessions</p>
+          <hr>
+
+          <h2>Quick Actions</h2>
+
+          <div class="dashboard-grid">
+
+            <button id="quickAddClientButton" class="quick-card" type="button">
+              <span class="stat-icon">👤+</span>
+              <h3>Add Client</h3>
+            </button>
+
+            <button id="quickScheduleButton" class="quick-card" type="button">
+              <span class="stat-icon">📅+</span>
+              <h3>Schedule Session</h3>
+            </button>
+
+            <button id="quickAttendanceButton" class="quick-card" type="button">
+              <span class="stat-icon">☑️</span>
+              <h3>Attendance</h3>
+            </button>
+
+            <button id="quickPaymentButton" class="quick-card" type="button">
+              <span class="stat-icon">💳</span>
+              <h3>Record Payment</h3>
+            </button>
+
           </div>
 
-          <div class="stat-card">
-            <span class="stat-icon">💳</span>
-            <h2 id="pendingPaymentsCount">—</h2>
-            <p>Pending Payments</p>
+          <hr>
+
+          <h2>Management</h2>
+        </div>
+
+        <div id="coachFeatures" class="hidden">
+          <button id="openClientsButton" class="feature feature-button" type="button">
+            <h3>👥 Client Management</h3>
+            <p>Manage client profiles and coaching details.</p>
+          </button>
+          <button id="openPackagesButton" class="feature feature-button" type="button">
+            <h3>💰 Monthly Packages</h3>
+            <p>Create 12-session packages, track validity and remaining sessions.</p>
+          </button>
+          <button id="openAttendanceButton" class="feature feature-button" type="button">
+            <h3>📅 Sessions & Attendance</h3>
+            <p>Record attendance, track deductions and view session history.</p>
+          </button>
+          <button id="openAttendanceCalendarButton" class="feature feature-button" type="button">
+            <h3>🗓️ Attendance Calendar</h3>
+            <p>View monthly attendance and manage session records by date.</p>
+          </button>
+          <div class="feature">
+            <h3>🗓️ Client Timetable</h3>
+            <p>Schedule and manage client appointments.</p>
+            <button id="openAppointmentsButton">Open Timetable</button>
+          </div>
+          <div class="feature">
+            <h3>💳 Fees & Payments</h3>
+            <p>Track package fees, payments received and pending balances.</p>
+            <button id="openPaymentsButton">Open Payments</button>
+          </div>
+          <button id="openWorkoutPlansButton" class="feature feature-button" type="button">
+            <h3>💪 Workout Plans</h3>
+            <p>Create, assign and manage individual training programs.</p>
+          </button>
+          <button id="openDietPlansButton" class="feature feature-button" type="button">
+            <h3>🥗 Diet Plans</h3>
+            <p>Create, assign and manage individual nutrition plans.</p>
+          </button>
+          <button id="openProgressButton" class="feature feature-button" type="button">
+            <h3>📈 Progress Tracking</h3>
+            <p>Record and monitor client progress.</p>
+          </button>
+          <button id="openRulesManagementButton" class="feature feature-button" type="button">
+            <h3>📋 Rules & Regulations Management</h3>
+            <p>Create, edit, publish and manage client guidelines.</p>
+          </button>
+          <button id="openNotificationsButton" class="feature feature-button" type="button">
+            <h3>🔔 Client Notifications</h3>
+            <p>Send announcements and updates to your clients.</p>
+          </button>
+
+          <button id="openOnboardingButton" class="feature feature-button" type="button">
+            <h3>🔐 Client Onboarding Status</h3>
+            <p>Check client registration and account-linking status.</p>
+          </button>
+        </div>
+
+
+        <div id="clientFeatures" class="hidden">
+
+          <div class="client-group">
+            <h3 class="client-group-title">YOUR TRAINING</h3>
+            <div class="client-grid">
+
+              <button id="openMyWorkoutPlanButton" class="feature feature-button" type="button">
+                <h3>💪 My Workout</h3>
+                <p>Your training plan and exercises.</p>
+              </button>
+
+              <button id="openMyDietPlanButton" class="feature feature-button" type="button">
+                <h3>🥗 My Diet</h3>
+                <p>Your assigned nutrition plan.</p>
+              </button>
+
+            </div>
           </div>
 
-          <div class="stat-card">
-            <span class="stat-icon">🔔</span>
-            <h2 id="unreadUpdatesCount">—</h2>
-            <p>Unread Updates</p>
+          <div class="client-group">
+            <h3 class="client-group-title">YOUR PROGRESS</h3>
+            <div class="client-grid">
+
+              <button id="openMyProgressButton" class="feature feature-button" type="button">
+                <h3>📈 My Progress</h3>
+                <p>See your fitness improvements.</p>
+              </button>
+
+              <button id="openMyPaymentStatusButton" class="feature feature-button" type="button">
+                <h3>💳 My Payments</h3>
+                <p>Check fees, payments and outstanding balance.</p>
+              </button>
+
+            </div>
           </div>
 
         </div>
-
-        <hr>
-
-        <h2>Quick Actions</h2>
-
-        <div class="dashboard-grid">
-
-          <button id="quickAddClientButton" class="quick-card" type="button">
-            <span class="stat-icon">👤+</span>
-            <h3>Add Client</h3>
-          </button>
-
-          <button id="quickScheduleButton" class="quick-card" type="button">
-            <span class="stat-icon">📅+</span>
-            <h3>Schedule Session</h3>
-          </button>
-
-          <button id="quickAttendanceButton" class="quick-card" type="button">
-            <span class="stat-icon">☑️</span>
-            <h3>Attendance</h3>
-          </button>
-
-          <button id="quickPaymentButton" class="quick-card" type="button">
-            <span class="stat-icon">💳</span>
-            <h3>Record Payment</h3>
-          </button>
-
-        </div>
-
-        <hr>
-
-        <h2>Management</h2>
-      </div>
-
-      <div id="coachFeatures" class="hidden">
-        <button id="openClientsButton" class="feature feature-button" type="button">
-          <h3>👥 Client Management</h3>
-          <p>Manage client profiles and coaching details.</p>
-        </button>
-        <button id="openPackagesButton" class="feature feature-button" type="button">
-          <h3>💰 Monthly Packages</h3>
-          <p>Create 12-session packages, track validity and remaining sessions.</p>
-        </button>
-        <button id="openAttendanceButton" class="feature feature-button" type="button">
-          <h3>📅 Sessions & Attendance</h3>
-          <p>Record attendance, track deductions and view session history.</p>
-        </button>
-        <button id="openAttendanceCalendarButton" class="feature feature-button" type="button">
-          <h3>🗓️ Attendance Calendar</h3>
-          <p>View monthly attendance and manage session records by date.</p>
-        </button>
-        <div class="feature">
-          <h3>🗓️ Client Timetable</h3>
-          <p>Schedule and manage client appointments.</p>
-          <button id="openAppointmentsButton">Open Timetable</button>
-        </div>
-        <div class="feature">
-          <h3>💳 Fees & Payments</h3>
-          <p>Track package fees, payments received and pending balances.</p>
-          <button id="openPaymentsButton">Open Payments</button>
-        </div>
-        <button id="openWorkoutPlansButton" class="feature feature-button" type="button">
-          <h3>💪 Workout Plans</h3>
-          <p>Create, assign and manage individual training programs.</p>
-        </button>
-        <button id="openDietPlansButton" class="feature feature-button" type="button">
-          <h3>🥗 Diet Plans</h3>
-          <p>Create, assign and manage individual nutrition plans.</p>
-        </button>
-        <button id="openProgressButton" class="feature feature-button" type="button">
-          <h3>📈 Progress Tracking</h3>
-          <p>Record and monitor client progress.</p>
-        </button>
-        <button id="openRulesManagementButton" class="feature feature-button" type="button">
-          <h3>📋 Rules & Regulations Management</h3>
-          <p>Create, edit, publish and manage client guidelines.</p>
-        </button>
-        <button id="openNotificationsButton" class="feature feature-button" type="button">
-          <h3>🔔 Client Notifications</h3>
-          <p>Send announcements and updates to your clients.</p>
-        </button>
-
-        <button id="openOnboardingButton" class="feature feature-button" type="button">
-          <h3>🔐 Client Onboarding Status</h3>
-          <p>Check client registration and account-linking status.</p>
-        </button>
-      </div>
-
-
-      <div id="clientFeatures" class="hidden">
 
         <div class="client-group">
-          <h3 class="client-group-title">YOUR TRAINING</h3>
+          <h3 class="client-group-title">YOUR ACTIVITY</h3>
+          <div class="client-grid">
+            <button id="openMyWorkoutHistoryButton" class="feature feature-button" type="button">
+              <h3>📊 Workout History</h3>
+              <p>Review your completed workouts and performance.</p>
+            </button>
+            <button id="openMyAttendanceCalendarButton" class="feature feature-button" type="button">
+              <h3>🗓️ My Attendance Calendar</h3>
+              <p>View your monthly training attendance and session history.</p>
+            </button>
+          </div>
+        </div>
+        <div class="client-group">
+          <h3 class="client-group-title">STAY CONNECTED</h3>
           <div class="client-grid">
 
-            <button id="openMyWorkoutPlanButton" class="feature feature-button" type="button">
-              <h3>💪 My Workout</h3>
-              <p>Your training plan and exercises.</p>
+            <button id="openRulesButton" class="feature feature-button" type="button">
+              <h3>📋 Guidelines</h3>
+              <p>Coaching rules and important instructions.</p>
             </button>
 
-            <button id="openMyDietPlanButton" class="feature feature-button" type="button">
-              <h3>🥗 My Diet</h3>
-              <p>Your assigned nutrition plan.</p>
+            <button id="openMyNotificationsButton" class="feature feature-button" type="button">
+              <h3>
+                🔔 Notifications
+                <span id="unreadNotificationCount"
+                  style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
+                </span>
+              </h3>
+              <p>Announcements and updates from your coach.</p>
             </button>
-
           </div>
         </div>
 
         <div class="client-group">
-          <h3 class="client-group-title">YOUR PROGRESS</h3>
+          <h3 class="client-group-title">YOUR PROFILE</h3>
           <div class="client-grid">
-
-            <button id="openMyProgressButton" class="feature feature-button" type="button">
-              <h3>📈 My Progress</h3>
-              <p>See your fitness improvements.</p>
+            <button id="openMyProfileButton" class="feature feature-button" type="button">
+              <h3>👤 My Profile</h3>
+              <p>View your coach-approved personal and fitness details.</p>
             </button>
-
-            <button id="openMyPaymentStatusButton" class="feature feature-button" type="button">
-              <h3>💳 My Payments</h3>
-              <p>Check fees, payments and outstanding balance.</p>
-            </button>
-
           </div>
         </div>
 
       </div>
 
-      <div class="client-group">
-        <h3 class="client-group-title">YOUR ACTIVITY</h3>
-        <div class="client-grid">
-          <button id="openMyWorkoutHistoryButton" class="feature feature-button" type="button">
-            <h3>📊 Workout History</h3>
-            <p>Review your completed workouts and performance.</p>
-          </button>
-          <button id="openMyAttendanceCalendarButton" class="feature feature-button" type="button">
-            <h3>🗓️ My Attendance Calendar</h3>
-            <p>View your monthly training attendance and session history.</p>
-          </button>
-        </div>
-      </div>
-      <div class="client-group">
-        <h3 class="client-group-title">STAY CONNECTED</h3>
-        <div class="client-grid">
-
-          <button id="openRulesButton" class="feature feature-button" type="button">
-            <h3>📋 Guidelines</h3>
-            <p>Coaching rules and important instructions.</p>
-          </button>
-
-          <button id="openMyNotificationsButton" class="feature feature-button" type="button">
-            <h3>
-              🔔 Notifications
-              <span id="unreadNotificationCount"
-                style="display:none;background:#d4af37;color:#000;padding:3px 9px;border-radius:20px;font-size:13px;margin-left:6px;">
-              </span>
-            </h3>
-            <p>Announcements and updates from your coach.</p>
-          </button>
-
-        </div>
-      </div>
-
-  </div>
-
-  <div id="dashboardMessage" class="message"></div>
-  <button id="logoutButton" class="secondary" type="button">Logout</button>
-  </section>
+    <div id="dashboardMessage" class="message"></div>
+    <button id="logoutButton" class="secondary" type="button">Logout</button>
+    </section>
   <!-- CLIENT PAYMENT STATUS -->
   <section id="myPaymentStatusSection" class="hidden">
     <div class="card">
@@ -1884,6 +1893,18 @@
       <div id="myPaymentStatusContent"></div>
     </div>
   </section>
+  <section id="myProfileSection" class="hidden">
+  <div class="card">
+    <button id="backFromMyProfileButton" class="secondary" type="button">← Back to Dashboard</button>
+
+    <div class="section-heading" style="margin-top:22px">
+      <h2>👤 My Profile</h2>
+    </div>
+
+    <div id="myProfileMessage" class="message"></div>
+    <div id="myProfileContent"></div>
+  </div>
+</section>
   <!-- RULES & REGULATIONS -->
   <section id="rulesSection" class="hidden">
     <div class="card rules-client-card">
@@ -7251,6 +7272,24 @@
       hideAllSections();
       $("dashboard").classList.remove("hidden");
     }
+    async function openMyProfile() {
+  if (currentRole !== "client") {
+    showMessage("dashboardMessage", "Client access required.");
+    return;
+  }
+
+  hideAllSections();
+  $("myProfileSection").classList.remove("hidden");
+  $("myProfileContent").textContent = "Loading...";
+  $("myProfileMessage").textContent = "";
+
+  await loadMyProfile();
+}
+
+function backFromMyProfile() {
+  hideAllSections();
+  $("dashboard").classList.remove("hidden");
+}
     async function loadMyPaymentStatus() {
       const content = $("myPaymentStatusContent");
 
@@ -9422,6 +9461,77 @@ console.log(
 
       renderMyProgress(records || []);
     }
+    async function loadMyProfile() {
+  $("myProfileContent").textContent = "Loading your profile...";
+
+  const { data: profile, error } = await client
+    .from("clients")
+    .select(`
+      full_name,
+      phone,
+      email,
+      date_of_birth,
+      gender,
+      height_cm,
+      current_weight_kg,
+      fitness_goal,
+      injury_notes
+    `)
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    $("myProfileContent").textContent = error.message;
+    return;
+  }
+
+  if (!profile) {
+    $("myProfileContent").textContent =
+      "Your login is not linked to a client profile yet. Please contact your coach.";
+    return;
+  }
+
+  renderMyProfile(profile);
+}
+function renderMyProfile(profile) {
+  const fields = [
+    ["Full Name", profile.full_name],
+    ["Phone", profile.phone],
+    ["Email", profile.email],
+    ["Date of Birth", profile.date_of_birth],
+    ["Gender", profile.gender],
+    ["Height", profile.height_cm ? profile.height_cm + " cm" : null],
+    ["Current Weight", profile.current_weight_kg ? profile.current_weight_kg + " kg" : null],
+    ["Fitness Goal", profile.fitness_goal],
+    ["Injuries / Physical Limitations", profile.injury_notes]
+  ];
+
+  $("myProfileContent").innerHTML = `
+    <div class="card">
+      <h3>Personal Information</h3>
+      ${fields.slice(0, 5).map(([label, value]) => `
+        <div class="detail-row">
+          <strong>${label}</strong>
+          <span>${value || "Not provided"}</span>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="card">
+      <h3>Fitness Information</h3>
+      ${fields.slice(5).map(([label, value]) => `
+        <div class="detail-row">
+          <strong>${label}</strong>
+          <span>${value || "Not provided"}</span>
+        </div>
+      `).join("")}
+    </div>
+
+    <p style="color:#aaa;text-align:center;font-size:13px;">
+      Your profile information is managed by your coach.
+    </p>
+  `;
+}
 
     function renderMyProgress(records) {
       const content = $("myProgressContent");
@@ -10011,6 +10121,8 @@ console.log(
         $("openMyProgressButton").addEventListener("click", openMyProgress);
         $("openMyPaymentStatusButton").addEventListener("click", openMyPaymentStatus);
         $("backFromMyPaymentStatusButton").addEventListener("click", backFromMyPaymentStatus);
+        $("openMyProfileButton").addEventListener("click", openMyProfile);
+        $("backFromMyProfileButton").addEventListener("click", backFromMyProfile);
         $("openRulesButton").addEventListener("click", openRules);
         $("backFromRulesButton").addEventListener("click", backFromRules);
         $("openNotificationsButton").addEventListener("click", openNotificationsManagement);

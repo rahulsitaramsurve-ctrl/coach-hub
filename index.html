@@ -1504,7 +1504,155 @@
     #notificationsManagementSection .notification-recipient-group:last-of-type .notification-recipient-status {
       color: #45bd83;
     }
+    /* MY PROFILE - PREMIUM DESIGN */
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px;
+  margin-bottom: 17px;
+  background: linear-gradient(135deg, #242424, #151515);
+  border: 1px solid #393327;
+  border-radius: 16px;
+}
+
+.profile-avatar {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #302817;
+  border: 1px solid #d4af37;
+  color: #d4af37;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.profile-identity h2 {
+  margin: 0 0 9px;
+  font-size: 21px;
+  color: #fff;
+}
+
+.profile-status {
+  color: #d4af37;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.profile-panel {
+  background: linear-gradient(145deg, #202020, #171717);
+  border: 1px solid #353535;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.profile-heading {
+  color: #d4af37;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 18px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px 12px;
+}
+
+.profile-detail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.profile-label,
+.profile-metric span {
+  color: #929292;
+  font-size: 10px;
+  letter-spacing: .8px;
+  font-weight: 600;
+}
+
+.profile-value {
+  color: #f1f1f1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.profile-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.profile-metric {
+  background: #252525;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.profile-metric strong {
+  color: #fff;
+  font-size: 25px;
+}
+
+.profile-metric small {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.profile-info {
+  padding: 15px 0;
+  border-top: 1px solid #343434;
+}
+
+.profile-info p {
+  color: #eee;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-footer {
+  color: #888;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 8px 15px 18px;
+}
+
+@media(max-width:360px) {
+  .profile-hero {
+    padding: 16px;
+  }
+
+  .profile-panel {
+    padding: 16px;
+  }
+
+  .profile-avatar {
+    width: 55px;
+    height: 55px;
+  }
+}
   </style>
+  
 </head>
 
 <body>
@@ -9495,42 +9643,77 @@ console.log(
   renderMyProfile(profile);
 }
 function renderMyProfile(profile) {
-  const fields = [
-    ["Full Name", profile.full_name],
-    ["Phone", profile.phone],
-    ["Email", profile.email],
-    ["Date of Birth", profile.date_of_birth],
-    ["Gender", profile.gender],
-    ["Height", profile.height_cm ? profile.height_cm + " cm" : null],
-    ["Current Weight", profile.current_weight_kg ? profile.current_weight_kg + " kg" : null],
-    ["Fitness Goal", profile.fitness_goal],
-    ["Injuries / Physical Limitations", profile.injury_notes]
+  const initials = (profile.full_name || "C")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(name => name[0])
+    .join("")
+    .toUpperCase();
+
+  const safe = value => {
+    const div = document.createElement("div");
+    div.textContent = value || "Not provided";
+    return div.innerHTML;
+  };
+
+  const personalFields = [
+    ["PHONE", profile.phone],
+    ["EMAIL", profile.email],
+    ["DATE OF BIRTH", profile.date_of_birth],
+    ["GENDER", profile.gender]
   ];
 
+  const renderDetails = fields => fields.map(([label, value]) => `
+    <div class="profile-detail">
+      <span class="profile-label">${label}</span>
+      <span class="profile-value">${safe(value)}</span>
+    </div>
+  `).join("");
+
   $("myProfileContent").innerHTML = `
-    <div class="card">
-      <h3>Personal Information</h3>
-      ${fields.slice(0, 5).map(([label, value]) => `
-        <div class="detail-row">
-          <strong>${label}</strong>
-          <span>${value || "Not provided"}</span>
-        </div>
-      `).join("")}
+    <div class="profile-hero">
+      <div class="profile-avatar">${safe(initials)}</div>
+      <div class="profile-identity">
+        <h2>${safe(profile.full_name)}</h2>
+        <span class="profile-status">● COACH-MANAGED PROFILE</span>
+      </div>
     </div>
 
-    <div class="card">
-      <h3>Fitness Information</h3>
-      ${fields.slice(5).map(([label, value]) => `
-        <div class="detail-row">
-          <strong>${label}</strong>
-          <span>${value || "Not provided"}</span>
-        </div>
-      `).join("")}
+    <div class="profile-panel">
+      <div class="profile-heading">PERSONAL INFORMATION</div>
+      <div class="profile-grid">
+        ${renderDetails(personalFields)}
+      </div>
     </div>
 
-    <p style="color:#aaa;text-align:center;font-size:13px;">
-      Your profile information is managed by your coach.
-    </p>
+    <div class="profile-panel">
+      <div class="profile-heading">FITNESS PROFILE</div>
+      <div class="profile-metrics">
+        <div class="profile-metric">
+          <span>HEIGHT</span>
+          <strong>${profile.height_cm ?? "—"} <small>cm</small></strong>
+        </div>
+        <div class="profile-metric">
+          <span>WEIGHT</span>
+          <strong>${profile.current_weight_kg ?? "—"} <small>kg</small></strong>
+        </div>
+      </div>
+
+      <div class="profile-info">
+        <span class="profile-label">FITNESS GOAL</span>
+        <p>${safe(profile.fitness_goal)}</p>
+      </div>
+
+      <div class="profile-info">
+        <span class="profile-label">INJURIES & PHYSICAL LIMITATIONS</span>
+        <p>${safe(profile.injury_notes)}</p>
+      </div>
+    </div>
+
+    <div class="profile-footer">
+      Your personal and fitness information is maintained by your coach.
+    </div>
   `;
 }
 

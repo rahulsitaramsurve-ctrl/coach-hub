@@ -2258,19 +2258,52 @@ onclick="document.getElementById('paymentManagement').classList.add('hidden');do
 </section>
 
   <!-- CLIENT ONBOARDING STATUS -->
+<!-- CLIENT ONBOARDING MANAGEMENT -->
 <section id="onboardingManagement" class="section">
+
   <div class="section-header">
-    <h2>🔐 Client Onboarding Status</h2>
-    <button id="backFromOnboardingButton" type="button">← Back</button>
+    <h2>Client Applications</h2>
+    <button id="backFromOnboardingButton"
+      type="button">← Back</button>
   </div>
 
   <div class="card">
-    <p>Track client registration and account linking.</p>
-    <button id="refreshOnboardingButton" type="button">
-      ↻ Refresh Status
+    <p style="color:#aaa">
+      Review new client applications and manage approvals.
+    </p>
+
+    <div class="dashboard-grid">
+
+      <div class="stat-card">
+        <h2 id="pendingApplicationsCount">0</h2>
+        <p>Pending Review</p>
+      </div>
+
+      <div class="stat-card">
+        <h2 id="approvedApplicationsCount">0</h2>
+        <p>Approved</p>
+      </div>
+
+      <div class="stat-card">
+        <h2 id="changesApplicationsCount">0</h2>
+        <p>Changes Requested</p>
+      </div>
+
+    </div>
+
+    <button id="refreshOnboardingButton"
+      class="secondary"
+      type="button"
+      style="margin-top:18px;">
+      ↻ Refresh Applications
     </button>
-    <div id="onboardingMessage" class="message"></div>
+
+    <div id="onboardingMessage"
+      class="message"
+      role="status"></div>
+
     <div id="onboardingList"></div>
+
   </div>
 </section>
 
@@ -7427,47 +7460,182 @@ function backFromOnboarding(){
   $("dashboard").classList.remove("hidden");
 }
 
+
 async function loadOnboardingStatus(){
-  const message = $("onboardingMessage");
-  const list = $("onboardingList");
+  const message=$("onboardingMessage");
+  const list=$("onboardingList");
 
-  message.textContent = "Loading client statuses...";
-  list.innerHTML = "";
+  message.textContent="Loading applications...";
+  list.innerHTML="";
 
-  const { data, error } = await client.rpc(
-    "get_client_onboarding_status"
-  );
+  try{
+    const [applicationResult,clientResult]=await Promise.all([
+      client
+        .from("client_onboarding_applications")
+        .select("id,user_id,full_name,email,phone,date_of_birth,gender,height_cm,current_weight_kg,fitness_goal,injury_notes,status,coach_notes,submitted_at,reviewed_at")
+        .order("submitted_at",{ascending:false}),
 
-  if(error){
-    message.textContent = "Error loading statuses: " + error.message;
-    return;
+      client.rpc("get_client_onboarding_status")
+    ]);
+
+    if(applicationResult.error)throw applicationResult.error;
+    if(clientResult.error)throw clientResult.error;
+
+    const applications=applicationResult.data||[];
+    const existingClients=clientResult.data||[];
+
+    $("pendingApplicationsCount").textContent=
+      applications.filter(a=>a.status==="pending").length;
+
+    $("approvedApplicationsCount").textContent=
+      applications.filter(a=>a.status==="approved").length;
+
+    $("changesApplicationsCount").textContent=
+      applications.filter(a=>a.status==="changes_requested").length;
+
+    const priority={
+      pending:0,
+      changes_requested:1,
+      approved:2,
+      rejected:3
+    };
+
+    applications.sort((a,b)=>
+      priority[a.status]-priority[b.status]
+    );
+
+    function addDetail(container,label,value){
+      const row=document.createElement("p");
+      row.style.cssText="margin:9px 0;color:#ccc;font-size:14px;";
+
+      const strong=document.createElement("strong");
+      strong.style.color="#f4c542";
+      strong.textContent=label+": ";
+
+      row.append(strong,document.createTextNode(
+        value===null||value===undefined||value===""
+          ?"Not provided"
+          :String(value)
+      ));
+
+      container.appendChild(row);
+    }
+
+    const heading=document.createElement("h3");
+    heading.textContent="Applications";
+    heading.style.marginTop="24px";
+    list.appendChild(heading);
+
+    if(applications.length===0){
+      const empty=document.createElement("p");
+      empty.textContent="No new applications yet.";
+      empty.style.color="#999";
+      list.appendChild(empty);
+    }
+
+    applications.forEach(app=>{
+      const card=document.createElement("div");
+      card.className="card";
+      card.style.cssText="margin-top:12px;border:1px solid #383838;";
+
+      const header=document.createElement("div");
+      header.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;";
+
+      const name=document.createElement("h3");
+      name.textContent=app.full_name;
+
+      const status=document.createElement("span");
+      status.textContent={
+        pending:"Pending Review",
+        changes_requested:"Changes Requested",
+        approved:"Approved",
+        rejected:"Rejected"
+      }[app.status]||app.status;
+
+      status.style.cssText=
+        "font-size:12px;padding:5px 10px;border-radius:20px;" +
+        "background:#292929;color:"+
+        (app.status==="approved"?"#70d49a":
+         app.status==="rejected"?"#ed8585":
+         app.status==="changes_requested"?"#e5b94b":"#f4c542");
+
+      header.append(name,status);
+
+      const email=document.createElement("p");
+      email.textContent=app.email;
+      email.style.cssText="color:#aaa;font-size:13px;margin:8px 0;";
+
+      const submitted=document.createElement("p");
+      submitted.textContent="Submitted: "+
+        new Date(app.submitted_at).toLocaleDateString("en-IN");
+      submitted.style.cssText="color:#888;font-size:12px;";
+
+      const details=document.createElement("details");
+      details.style.marginTop="12px";
+
+      const summary=document.createElement("summary");
+      summary.textContent="View application details";
+      summary.style.cssText="color:#f4c542;cursor:pointer;padding:8px 0;";
+
+      const content=document.createElement("div");
+      content.style.cssText="padding:8px 0;";
+
+      addDetail(content,"Phone",app.phone);
+      addDetail(content,"Date of Birth",app.date_of_birth);
+      addDetail(content,"Gender",app.gender);
+      addDetail(content,"Height",app.height_cm?app.height_cm+" cm":"");
+      addDetail(content,"Weight",app.current_weight_kg?app.current_weight_kg+" kg":"");
+      addDetail(content,"Fitness Goal",app.fitness_goal);
+      addDetail(content,"Injuries / Limitations",app.injury_notes);
+      addDetail(content,"Coach Notes",app.coach_notes);
+
+      details.append(summary,content);
+      card.append(header,email,submitted,details);
+      list.appendChild(card);
+    });
+
+    const existingHeading=document.createElement("h3");
+    existingHeading.textContent="Existing Client Accounts";
+    existingHeading.style.marginTop="30px";
+    list.appendChild(existingHeading);
+
+    if(existingClients.length===0){
+      const empty=document.createElement("p");
+      empty.textContent="No existing client records.";
+      empty.style.color="#999";
+      list.appendChild(empty);
+    }
+
+    existingClients.forEach(item=>{
+      const card=document.createElement("div");
+      card.className="card";
+      card.style.cssText="margin-top:10px;padding:14px;";
+
+      const name=document.createElement("strong");
+      name.textContent=item.full_name||"Unnamed Client";
+
+      const email=document.createElement("p");
+      email.textContent=item.email||"No email";
+      email.style.color="#aaa";
+
+      const status=document.createElement("p");
+      status.textContent="Account: "+item.onboarding_status;
+      status.style.color="#f4c542";
+
+      card.append(name,email,status);
+      list.appendChild(card);
+    });
+
+    message.textContent=
+      applications.length+" applications · "+
+      existingClients.length+" existing client records";
+
+  }catch(error){
+    console.error("Onboarding loading error:",error);
+    message.textContent="Could not load applications: "+error.message;
   }
-
-  if(!data || data.length === 0){
-    message.textContent = "No clients found.";
-    return;
-  }
-
-  message.textContent = data.length + " clients found.";
-
-  data.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.style.marginTop = "12px";
-
-    const name = document.createElement("h3");
-    name.textContent = item.full_name || "Unnamed Client";
-
-    const email = document.createElement("p");
-    email.textContent = item.email || "No email";
-
-    const status = document.createElement("p");
-    status.textContent = "Status: " + item.onboarding_status;
-
-    card.append(name, email, status);
-    list.appendChild(card);
-  });
 }
+
 function resetProgressForm(){
   $("progressForm").reset();
   $("progressFormMessage").textContent = "";

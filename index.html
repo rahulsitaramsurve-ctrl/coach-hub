@@ -2961,12 +2961,30 @@
         return;
       }
 
+    
       // CHANGES REQUESTED
       if (application.status === "changes_requested") {
         $("clientCoachNotes").textContent =
           application.coach_notes || "Please review and update your details.";
 
         $("clientApplicationChangesSection").classList.remove("hidden");
+
+        $("editOnboardingButton").onclick = () => {
+          $("onboardingFullName").value = application.full_name || "";
+          $("onboardingPhone").value = application.phone || "";
+          $("onboardingDOB").value = application.date_of_birth || "";
+          $("onboardingGender").value = application.gender || "";
+          $("onboardingHeight").value = application.height_cm || "";
+          $("onboardingWeight").value = application.current_weight_kg || "";
+          $("onboardingGoal").value = application.fitness_goal || "";
+          $("onboardingInjuries").value = application.injury_notes || "";
+
+          $("clientOnboardingMessage").textContent = "";
+
+          hideAllSections();
+          $("clientOnboardingSection").classList.remove("hidden");
+        };
+
         return;
       }
 
